@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<!-- Made by: Hazzard -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creador de personajes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: herramienta de mesa para jugadores que crean su primer personaje
+   IDEA la hoja de personaje que se llena sola mientras eliges
+   PICTURE la ficha viva, con las seis puntuaciones en escudos y PG/CA grandes
+   COLOUR carbón y rojo sangre; la ficha es pergamino de día y tinta de noche
+   TYPE Cinzel para títulos, Source Sans 3 para texto
+   LAYOUT pasos a la izquierda y ficha fija a la derecha; en teléfono, pasos, luego ficha, con barra resumen abajo */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f7,#08111c);--ink:light-dark(#0f1c2a,#e8f1f8);--mut:light-dark(#53677a,#93a8bb);--card:light-dark(#fff,#0f1c2b);--line:light-dark(#cfdde8,#1f3347);--red:light-dark(#2a5876,#8fc0dc);--redbg:light-dark(#e2eff8,#11293d);--sheet:light-dark(#f8fbfd,#0c1724);--ok:light-dark(#1f6b3a,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+header{background:linear-gradient(160deg,#0d1820 0%,#1f3a4d 55%,#4b7189 100%);color:#eef5fb;border-bottom:4px solid #b3142e;padding:22px max(4vw,16px)}
+header h1{font-size:clamp(30px,4vw,46px);font-weight:800}
+header p{margin:6px 0 0;color:#a9c3d8;max-width:70ch}
+.wrap{display:grid;gap:24px;padding:24px max(4vw,16px) 96px;max-width:1320px;margin:0 auto}
+@media(min-width:980px){.wrap{grid-template-columns:minmax(0,1fr) 410px;align-items:start}.sheet{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}.mbar{display:none!important}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+.step h2{font-size:24px;display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.step h2>span:not(.h2t){display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-size:17px;flex:none}
+.hint{color:var(--mut);margin:0 0 14px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.chip{font:inherit;color:inherit;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+.chip b{display:block;font-weight:700}.chip small{color:var(--mut);font-size:13px}
+.chip:hover{border-color:var(--red)}
+.chip[aria-pressed=true]{border-color:var(--red);background:var(--redbg)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.det{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.lead{font-size:17px;margin:0 0 12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin:0 0 12px}
+.facts dt{font-size:13px;color:var(--mut)}.facts dd{margin:0;font-weight:600}
+.traits{margin:0;padding-left:18px}.traits li{margin-bottom:6px}
+.choice{background:var(--redbg);border-radius:10px;padding:12px;margin:0 0 12px}
+.choice label{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0;min-height:32px}
+select,input[type=text],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+textarea{width:100%;min-height:80px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.btn{font:inherit;font-weight:600;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.btn[aria-pressed=true],.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-size:20px;font-weight:700}
+.pb{display:inline-flex;align-items:center;gap:6px}
+.pb button{width:40px;height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:inherit;font-size:20px;cursor:pointer}
+.pb button:disabled{opacity:.35;cursor:not-allowed}
+.dice{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.roll{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.roll s{color:var(--mut)}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 16px}
+.skills label{display:flex;gap:8px;align-items:center;min-height:40px;padding:2px 6px;border-radius:6px}
+.skills input{width:20px;height:20px;accent-color:var(--red)}
+.tag{font-size:12px;color:var(--mut);margin-left:auto}
+.count{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.pill{border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;background:var(--bg);border:1px solid var(--line)}
+.pill.done{color:var(--ok)}
+.sph{font-size:18px;margin:16px 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spells{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.spell{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);cursor:pointer}
+.spell.on{border-color:var(--red);background:var(--redbg)}
+.spell input{width:20px;height:20px;margin-top:2px;accent-color:var(--red);flex:none}
+.spell small{display:block;font-size:13px;color:var(--mut)}
+.spell em{display:block;font-style:normal;font-size:14px;margin-top:2px}
+.eqg{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0 0 10px}
+.eqg legend{font-size:13px;color:var(--mut);padding:0 4px}
+.opt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:4px 8px;border-radius:8px}
+.opt.on{background:var(--redbg)}
+.opt label{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--red)}
+.pk{display:flex;flex-wrap:wrap;gap:6px}
+.atk td small{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.atk td,.atk th{padding:6px 4px;font-size:15px}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.form label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.flash{color:var(--red);font-weight:600;min-height:1.5em;margin:8px 0 0}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-top:6px solid var(--red);border-radius:12px;padding:18px}
+.sheet h2{font-size:28px}
+.sub{color:var(--mut);margin:4px 0 12px}
+.warn{background:var(--redbg);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.warn ul{margin:4px 0 0;padding-left:18px}
+.abil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ab{border:1.5px solid var(--line);border-radius:10px 10px 22px 22px;text-align:center;padding:6px 4px 8px;background:var(--card)}
+.ab small{display:block;font-size:13px;font-weight:700;color:var(--red)}
+.ab b{display:block;font:800 30px/1.1 Cinzel,Georgia,serif}
+.ab span{font-size:14px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.st{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card)}
+.st small{display:block;font-size:13px;color:var(--mut)}.st b{font-size:20px;white-space:nowrap}
+.sheet h3{font-size:16px;margin:14px 0 6px;color:var(--red)}
+.list{list-style:none;margin:0;padding:0;font-size:15px}
+.list li{display:flex;gap:8px;padding:2px 0;border-bottom:1px dotted var(--line)}
+.list li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.list li.p{font-weight:700}
+.list li.p::before{content:"●";color:var(--red)}.list li:not(.p)::before{content:"○";color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 16px}
+.small{font-size:14px}.small p{margin:4px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.mbar{position:fixed;left:0;right:0;bottom:0;background:#0d1820;color:#eef5fb;border-top:3px solid #b3142e;display:flex;gap:12px;align-items:center;padding:10px max(4vw,16px);z-index:5}
+.mbar div{flex:1;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mbar a{color:#fff;font-weight:700;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+footer{padding:0 max(4vw,16px) 100px;color:var(--mut);font-size:13px;max-width:1320px;margin:0 auto}
+.ico{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;color:var(--red)}
+.ico .f{fill:currentColor}
+.chip.ic{display:flex;gap:10px;align-items:center}
+.chip{position:relative}
+.tip{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:20;width:max(100%,260px);max-width:min(320px,85vw);background:#0d1820;color:#eef5fb;border:1px solid #8fc0dc;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:400;line-height:1.4;box-shadow:0 8px 24px rgb(0 0 0/.35);pointer-events:none;text-align:left}
+.tip i{display:block;font-style:normal;color:#a9c3d8;margin-top:4px;font-size:13px}
+.tip::before{content:"";position:absolute;top:-6px;left:18px;width:10px;height:10px;background:#0d1820;border-left:1px solid #8fc0dc;border-top:1px solid #8fc0dc;transform:rotate(45deg)}
+.chips>.chip:nth-child(even) .tip{left:auto;right:0}.chips>.chip:nth-child(even) .tip::before{left:auto;right:18px}
+@media(hover:hover){.chip:hover .tip{display:block}}
+.chip:focus-visible .tip{display:block}
+header{position:relative}
+.langsw{position:absolute;top:16px;right:max(4vw,16px);display:flex;gap:6px}
+.langsw .btn{margin:0;min-height:36px}
+@media(max-width:600px){header h1{padding-right:96px}}
+.chead{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.badge{background:var(--redbg);border-radius:16px;padding:10px;flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.sels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 16px;margin-bottom:10px}
+.sel{display:grid;gap:4px;align-content:start}.sel label{font-weight:600;font-size:14px}.sel select{width:100%}
+.sel small{color:var(--mut);font-size:13px;min-height:1em}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.skills label.on{background:var(--redbg)}
+.skills label.lock{cursor:default}
+.skills label>span:first-of-type{flex:1}
+.skills label small{color:var(--mut)}
+.skills label em{display:block;font-style:normal;font-size:13px;color:var(--mut);line-height:1.3}
+details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.glos{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:6px 14px;font-size:15px;margin:8px 0}
+.glos dt{font-weight:700}.glos dd{margin:0}
+@media(max-width:600px){.glos{grid-template-columns:1fr}.glos dd{margin-bottom:6px}}
+body.expert .newbie,body.expert .hint,body.expert .skills label em,body.expert .spell em,body.expert .sel small{display:none}
+.btn.ghost{background:transparent;color:#eef5fb;border-color:#2f4e6b;margin-top:12px}
+.btn.ghost[aria-pressed=true]{background:#2a5876;border-color:#8fc0dc}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+table.reg small{display:block;color:var(--mut);font-size:13px}
+.racts{display:flex;flex-wrap:wrap;gap:6px}
+pre.view{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:14px/1.45 "Source Sans 3",system-ui,sans-serif;margin:8px 0}
+@media(max-width:600px){.step{padding:16px}.abil,.stats{gap:6px}.ab b{font-size:26px}
+ table.stack thead{display:none}table.stack tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}table.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}table.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}table.stack td.n{text-align:right}.chead{align-items:flex-start}.badge svg{width:64px;height:64px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="langsw" role="group" aria-label="Idioma / Language"><button class="btn ghost sm" data-act="lang" data-l="es" aria-pressed="true">ES</button><button class="btn ghost sm" data-act="lang" data-l="en" aria-pressed="false">EN</button></div>
+  <h1 data-en="Character creator">Creador de personajes</h1>
+  <p data-en="Choose race, class, ability scores, background, spells and equipment. The sheet fills itself in with everything your character can do at level 1, and at the end you save it so the DM can see it.">Elige raza, clase, puntuaciones, trasfondo, conjuros y equipo. La ficha se llena sola con todo lo que tu personaje sabe hacer a nivel 1, y al final la guardas para que el DM la vea.</p>
+  <button class="btn ghost" data-act="expert" id="expertBtn" aria-pressed="false">Ya sé jugar: ocultar explicaciones</button>
+</header>
+<main class="wrap">
+  <div id="steps">
+    <section class="step newbie"><h2><span>?</span><span class="h2t" data-en="First time?">¿Primera vez?</span></h2>
+      <p class="lead" data-en="Go step by step, top to bottom. Nothing gets lost: everything is saved in this browser as you choose, and the sheet tells you what is missing.">Ve paso por paso, de arriba abajo. Nada se pierde: todo se guarda en este navegador mientras eliges, y la ficha te dice qué te falta.</p>
+      <ol class="small" data-en="<li><b>Race</b> and <b>class</b> matter most: your class decides how you play. If unsure, fighter or barbarian are the simplest.</li><li>For <b>ability scores</b> use the standard array and the “Arrange for my class” button.</li><li>Everything else is picked from menus; each option explains what it does. Hover over a card to see a short description.</li>"><li><b>Raza</b> y <b>clase</b> son lo más importante: la clase decide cómo juegas. Si dudas, guerrero o bárbaro son los más sencillos.</li><li>En <b>puntuaciones</b> usa el arreglo estándar y el botón «Acomodar según mi clase».</li><li>Lo demás se elige con menús; cada opción explica qué hace. Pasa el mouse sobre una tarjeta para ver una descripción corta.</li></ol>
+      <details><summary data-en="Words you will hear at the table">Palabras que vas a oír en la mesa</summary><dl class="glos" data-en="
+        <dt>Ability score and modifier</dt><dd>The score (8 to 20) measures an attribute; the modifier is what you add to the die. 10 = +0, 12 = +1, 14 = +2, 16 = +3.</dd>
+        <dt>Proficiency</dt><dd>What your character is good at. You add +2 to those rolls at level 1.</dd>
+        <dt>AC (armor class)</dt><dd>How hard you are to hit. An attack hits if it equals or beats your AC.</dd>
+        <dt>HP (hit points)</dt><dd>Your life. At 0 you fall unconscious and start making death saving throws.</dd>
+        <dt>Saving throw</dt><dd>A roll to resist something: poison, a spell, a trap.</dd>
+        <dt>Advantage and disadvantage</dt><dd>You roll two d20s and keep the higher (advantage) or the lower (disadvantage).</dd>
+        <dt>DC (difficulty class)</dt><dd>The number a roll has to equal or beat.</dd>
+        <dt>Action, bonus action and reaction</dt><dd>On your turn: one action (attack, cast a spell), sometimes a bonus action, and moving. A reaction is used once per round, even outside your turn.</dd>
+        <dt>Cantrip and spell slot</dt><dd>Cantrips are cast without limit. 1st-level spells use a slot; slots come back when you rest.</dd>
+        <dt>Concentration</dt><dd>Some spells last while you concentrate. Only one at a time; if you take damage, you roll CON to keep it.</dd>
+        <dt>Short and long rest</dt><dd>Short: 1 hour, you spend hit dice to heal. Long: 8 hours, you recover everything.</dd>">
+        <dt>Puntuación y modificador</dt><dd>La puntuación (8 a 20) mide un atributo; el modificador es lo que sumas al dado. 10 = +0, 12 = +1, 14 = +2, 16 = +3.</dd>
+        <dt>Competencia</dt><dd>Lo que tu personaje sabe hacer bien. Sumas +2 a esas tiradas a nivel 1.</dd>
+        <dt>CA (clase de armadura)</dt><dd>Qué tan difícil es pegarte. Un ataque acierta si iguala o supera tu CA.</dd>
+        <dt>PG (puntos de golpe)</dt><dd>Tu vida. A 0 caes inconsciente y empiezas a tirar salvaciones de muerte.</dd>
+        <dt>Salvación</dt><dd>Tirada para resistir algo: veneno, un hechizo, una trampa.</dd>
+        <dt>Ventaja y desventaja</dt><dd>Tiras dos d20 y te quedas con el mayor (ventaja) o el menor (desventaja).</dd>
+        <dt>CD (clase de dificultad)</dt><dd>El número que hay que igualar o superar en una tirada.</dd>
+        <dt>Acción, acción adicional y reacción</dt><dd>En tu turno: una acción (atacar, lanzar un conjuro), a veces una acción adicional, y moverte. La reacción se usa una vez por ronda, incluso fuera de tu turno.</dd>
+        <dt>Truco y espacio de conjuro</dt><dd>Los trucos se lanzan sin límite. Los conjuros de nivel 1 gastan un espacio; se recuperan al descansar.</dd>
+        <dt>Concentración</dt><dd>Algunos conjuros duran mientras te concentras. Solo uno a la vez; si te dañan, tiras CON para no perderlo.</dd>
+        <dt>Descanso corto y largo</dt><dd>Corto: 1 hora, gastas dados de golpe para curarte. Largo: 8 horas, recuperas todo.</dd>
+      </dl></details>
+    </section>
+    <section class="step"><h2><span>1</span><span class="h2t" data-en="Race">Raza</span></h2><p class="hint" data-en="Defines your body, your senses and the bonuses to your ability scores.">Define tu cuerpo, tus sentidos y los bonos a tus puntuaciones.</p><div class="chips" id="raceChips"></div><div id="raceDet"></div></section>
+    <section class="step"><h2><span>2</span><span class="h2t" data-en="Class">Clase</span></h2><p class="hint" data-en="Defines how you fight, how much you can take and whether you use magic. You also choose your class skills here.">Define cómo peleas, cuánto aguantas y si usas magia. Aquí mismo eliges las habilidades de tu clase.</p><div class="chips" id="clsChips"></div><div id="clsDet"></div></section>
+    <section class="step"><h2><span>3</span><span class="h2t" data-en="Ability scores">Puntuaciones</span></h2><p class="hint" data-en="Six numbers that measure how strong, agile, tough, smart, wise and charismatic you are. The modifier is what you add to your rolls.">Seis números que miden lo fuerte, ágil, resistente, listo, sabio y carismático que eres. El modificador es lo que sumas a tus tiradas.</p><div id="scores"></div></section>
+    <section class="step"><h2><span>4</span><span class="h2t" data-en="Background and skills">Trasfondo y habilidades</span></h2><p class="hint" data-en="What you did before becoming an adventurer. It gives you two skills and languages. Below you see all your skills, with the ones from your race, class and background already checked.">Lo que hacías antes de aventurero. Te da dos habilidades e idiomas. Abajo ves todas tus habilidades, ya marcadas las de tu raza, clase y trasfondo.</p><div class="chips" id="bgChips"></div><div id="skills"></div></section>
+    <section class="step"><h2><span>5</span><span class="h2t" data-en="Spells">Conjuros</span></h2><p class="hint" data-en="Only for magic classes and some races. Each card says what the spell does, how long it takes and its range.">Solo para clases mágicas y algunas razas. Cada tarjeta dice qué hace el conjuro, cuánto tarda y su alcance.</p><div id="spells"></div></section>
+    <section class="step"><h2><span>6</span><span class="h2t" data-en="Equipment">Equipo</span></h2><p class="hint" data-en="Choose among your class options, or take gold and buy with the DM. Your armor and weapons set your AC and your attacks.">Elige entre las opciones de tu clase, o toma oro y compra con el DM. Tu armadura y tus armas definen tu CA y tus ataques.</p><div id="equip"></div></section>
+    <section class="step"><h2><span>7</span><span class="h2t" data-en="Details">Detalles</span></h2>
+      <div class="form">
+        <label for="nm"><span data-en="Character name">Nombre del personaje</span><input type="text" id="nm" maxlength="60" autocomplete="off"></label>
+        <label for="pl"><span data-en="Player">Jugador</span><input type="text" id="pl" maxlength="40" autocomplete="off"></label>
+        <label for="al"><span data-en="Alignment">Alineamiento</span><select id="al"></select></label>
+      </div>
+      <label for="notes" style="display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:12px"><span data-en="Personality, appearance, backstory">Personalidad, apariencia, historia</span><textarea id="notes" maxlength="1500"></textarea></label>
+    </section>
+    <section class="step" id="regStep"><h2><span>8</span><span class="h2t" data-en="Save and table registry">Guardar y registro de la mesa</span></h2>
+      <p class="hint" data-en="Save your sheet so the DM can see it. You can save it again whenever you change it.">Guarda tu ficha para que el DM la vea. Puedes volver a guardarla cuando la cambies.</p>
+      <div id="reg"></div>
+      <h3 class="sph" data-en="Sheet code">Código de ficha</h3>
+      <p class="hint" data-en="A piece of text that holds your whole character. Use it to move it to another device or to send it to the DM if you cannot save above.">Un texto que contiene todo tu personaje. Sirve para pasarlo a otro equipo o mandárselo al DM si no puedes guardar arriba.</p>
+      <div class="acts" style="margin-top:0"><button class="btn" data-act="code" data-en="Copy code">Copiar código</button></div>
+      <label for="codeIn" style="display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:12px"><span data-en="Paste a code">Pegar un código</span><textarea id="codeIn" rows="3" spellcheck="false"></textarea></label>
+      <div class="acts" style="margin-top:8px"><button class="btn" data-act="import" data-en="Load code">Cargar código</button></div>
+      <p class="note" id="codeMsg" aria-live="polite"></p>
+    </section>
+  </div>
+  <aside class="sheet" id="ficha" aria-live="polite"></aside>
+</main>
+<div class="mbar"><div id="mbarTxt"></div><a href="#ficha" data-en="View sheet">Ver ficha</a></div>
+<footer data-en="Rules content based on the System Reference Document 5.1 by Wizards of the Coast, under the CC-BY-4.0 license. Dungeons &amp; Dragons is a trademark of Wizards of the Coast; this tool is unofficial. Options outside the SRD (other domains, patrons and full backgrounds) are in the Player's Handbook.">Contenido de reglas basado en el System Reference Document 5.1 de Wizards of the Coast, bajo licencia CC-BY-4.0. Dungeons &amp; Dragons es marca de Wizards of the Coast; esta herramienta no es oficial. Las opciones de fuera del SRD (otros dominios, patrones y trasfondos completos) están en el Manual del jugador.</footer>
+<script>
+// Made by: Hazzard
+{
+const AB=['fue','des','con','int','sab','car'];
+const ABN={fue:'Fuerza',des:'Destreza',con:'Constitución',int:'Inteligencia',sab:'Sabiduría',car:'Carisma'};
+const ABS={fue:'FUE',des:'DES',con:'CON',int:'INT',sab:'SAB',car:'CAR'};
+const SK=[['acr','Acrobacias','des'],['arc','Arcanos','int'],['atl','Atletismo','fue'],['eng','Engaño','car'],['his','Historia','int'],['inp','Interpretación','car'],['itm','Intimidación','car'],['inv','Investigación','int'],['jdm','Juego de manos','des'],['med','Medicina','sab'],['nat','Naturaleza','int'],['per','Percepción','sab'],['psp','Perspicacia','sab'],['prs','Persuasión','car'],['rel','Religión','int'],['sig','Sigilo','des'],['sup','Supervivencia','sab'],['tca','Trato con animales','sab']];
+const SKN=Object.fromEntries(SK.map(s=>[s[0],s[1]]));
+const DV=['Visión en la oscuridad','Ves hasta 18 m (60 pies) en la oscuridad como si fuera luz tenue, en tonos de gris.'];
+const FEY=['Linaje feérico','Ventaja en salvaciones contra quedar hechizado, y la magia no puede dormirte.'];
+const RACES=[
+ {id:'enano',n:'Enano de las colinas',bon:{con:2,sab:1},size:'Mediano',spd:25,dv:1,hp:1,lang:['Común','Enano'],lx:0,sk:[],desc:'Duro, terco y difícil de tumbar. Combina bien con clérigo, guerrero, druida y paladín.',wp:'Hacha de batalla, hacha de mano, martillo ligero, martillo de guerra',tl:'Una herramienta de artesano: herrero, cervecero o albañil',tr:[DV,['Resistencia enana','Ventaja en salvaciones contra veneno y resistencia al daño de veneno.'],['Afinidad con la piedra','Duplicas tu competencia en Historia sobre el origen de trabajos en piedra.'],['Dureza enana','+1 punto de golpe máximo por nivel (ya sumado).'],['Paso firme','La armadura pesada no reduce tu velocidad.']]},
+ {id:'elfo',n:'Elfo alto',bon:{des:2,int:1},size:'Mediano',spd:30,dv:1,lang:['Común','Élfico'],lx:1,sk:['per'],desc:'Ágil, longevo y con talento para la magia. Combina bien con mago, pícaro y explorador.',wp:'Espada larga, espada corta, arco corto, arco largo',tl:'',tr:[DV,['Sentidos agudos','Competencia en Percepción (ya marcada).'],FEY,['Trance','Meditas 4 horas en lugar de dormir 8.'],['Truco','Conoces un truco de mago a tu elección; lo lanzas con Inteligencia.']]},
+ {id:'mediano',n:'Mediano piesligeros',bon:{des:2,car:1},size:'Pequeño',spd:25,dv:0,lang:['Común','Mediano'],lx:0,sk:[],desc:'Pequeño, simpático y con una suerte enorme. Combina bien con pícaro, bardo y brujo.',wp:'',tl:'',tr:[['Afortunado','Si sacas 1 en el d20 de un ataque, prueba o salvación, repites la tirada.'],['Valiente','Ventaja en salvaciones contra quedar asustado.'],['Agilidad mediana','Puedes cruzar el espacio de criaturas más grandes que tú.'],['Sigilo natural','Puedes esconderte detrás de una criatura al menos un tamaño más grande.']]},
+ {id:'humano',n:'Humano',bon:{fue:1,des:1,con:1,int:1,sab:1,car:1},size:'Mediano',spd:30,dv:0,lang:['Común'],lx:1,sk:[],desc:'Versátil y ambicioso. Sirve para cualquier clase.',wp:'',tl:'',tr:[['Versátil','+1 a las seis puntuaciones (ya sumado).']]},
+ {id:'draconido',n:'Dracónido',bon:{fue:2,car:1},size:'Mediano',spd:30,dv:0,lang:['Común','Dracónico'],lx:0,sk:[],anc:1,desc:'Descendiente de dragones que escupe su elemento. Combina bien con paladín, guerrero, hechicero y bardo.',wp:'',tl:'',tr:[['Linaje dracónico','El color de tu ancestro define tu aliento y tu resistencia.']]},
+ {id:'gnomo',n:'Gnomo de las rocas',bon:{int:2,con:1},size:'Pequeño',spd:25,dv:1,lang:['Común','Gnomo'],lx:0,sk:[],desc:'Inventor curioso e incansable, como los de Gnomengarde. Combina bien con mago.',wp:'',tl:'Herramientas de hojalatero',tr:[DV,['Astucia gnoma','Ventaja en salvaciones de INT, SAB y CAR contra magia.'],['Saber del artífice','Duplicas tu competencia en Historia sobre objetos mágicos, alquímicos o tecnológicos.'],['Manitas','Construyes pequeños juguetes mecánicos: un juguete, un encendedor o una caja de música.']]},
+ {id:'semielfo',n:'Semielfo',bon:{car:2},hef:1,size:'Mediano',spd:30,dv:1,lang:['Común','Élfico'],lx:1,sk:[],sx:2,desc:'Entre dos mundos, encantador y flexible. Combina bien con bardo, brujo, paladín y hechicero.',wp:'',tl:'',tr:[DV,FEY,['Versatilidad en habilidades','Ganas dos habilidades a tu elección (paso 4).'],['Mente abierta','+1 a dos puntuaciones que no sean Carisma (elígelas abajo).']]},
+ {id:'semiorco',n:'Semiorco',bon:{fue:2,con:1},size:'Mediano',spd:30,dv:1,lang:['Común','Orco'],lx:0,sk:['itm'],desc:'Fuerte, intimidante y muy difícil de matar. Combina bien con bárbaro, guerrero y paladín.',wp:'',tl:'',tr:[DV,['Amenazador','Competencia en Intimidación (ya marcada).'],['Aguante incansable','Cuando bajas a 0 PG sin morir, te quedas en 1 PG. Una vez por descanso largo.'],['Ataques salvajes','En un crítico cuerpo a cuerpo tiras un dado de daño extra del arma.']]},
+ {id:'tiflin',n:'Tiflin',bon:{car:2,int:1},size:'Mediano',spd:30,dv:1,lang:['Común','Infernal'],lx:0,sk:[],desc:'Marcado por un linaje infernal, desconfiado del mundo. Combina bien con brujo, hechicero y bardo.',wp:'',tl:'',tr:[DV,['Resistencia infernal','Resistencia al daño de fuego.'],['Legado infernal','Conoces el truco taumaturgia. A nivel 3, reprensión infernal y a nivel 5, oscuridad, una vez por día cada uno (con Carisma).']]}
+];
+const ANC=[['negro','Negro','ácido','línea de 1,5 × 9 m','DES'],['azul','Azul','rayo','línea de 1,5 × 9 m','DES'],['laton','Latón','fuego','línea de 1,5 × 9 m','DES'],['bronce','Bronce','rayo','línea de 1,5 × 9 m','DES'],['cobre','Cobre','ácido','línea de 1,5 × 9 m','DES'],['oro','Oro','fuego','cono de 4,5 m','DES'],['verde','Verde','veneno','cono de 4,5 m','CON'],['rojo','Rojo','fuego','cono de 4,5 m','DES'],['plata','Plata','frío','cono de 4,5 m','CON'],['blanco','Blanco','frío','cono de 4,5 m','CON']];
+const CAST=(ab,tr,cj,esp)=>({ab,tr,cj,esp});
+const CLS=[
+ {id:'barbaro',n:'Bárbaro',hd:12,sv:['fue','con'],ar:'Ligera, intermedia y escudos',wp:'Sencillas y marciales',tl:'',pick:2,list:['tca','atl','itm','nat','per','sup'],key:'Fuerza',prio:['fue','con','des','sab','car','int'],desc:'Guerrero salvaje que entra en furia y aguanta castigo como nadie.',ac:m=>[10+m.des+m.con,'sin armadura: 10 + DES + CON'],eq:'Hacha a dos manos, dos hachas de mano, cuatro jabalinas y paquete de explorador.',ft:[['Furia','Dos veces por descanso largo, como acción adicional: ventaja en pruebas y salvaciones de Fuerza, +2 al daño cuerpo a cuerpo con Fuerza y resistencia a daño contundente, cortante y perforante. Dura 1 minuto.'],['Defensa sin armadura','Sin armadura, tu CA es 10 + DES + CON.']]},
+ {id:'bardo',n:'Bardo',hd:8,sv:['des','car'],ar:'Ligera',wp:'Sencillas, ballesta de mano, espada larga, estoque, espada corta',tl:'Tres instrumentos musicales',pick:3,list:'any',key:'Carisma',prio:['car','des','con','sab','int','fue'],desc:'Artista con magia en la voz; apoya, cura y engaña.',ac:m=>[11+m.des,'armadura de cuero'],eq:'Estoque, armadura de cuero, daga, un instrumento musical y paquete de artista.',cast:CAST('car',2,'4 conjuros conocidos',2),ft:[['Lanzamiento de conjuros','Conjuros de bardo con Carisma.'],['Inspiración bárdica','Como acción adicional das a un aliado un d6 para sumar a una tirada. Tantas veces como tu mod. de CAR (mín. 1) por descanso largo.']]},
+ {id:'clerigo',n:'Clérigo',hd:8,sv:['sab','car'],ar:'Ligera, intermedia, pesada y escudos',wp:'Sencillas',tl:'',pick:2,list:['his','psp','med','prs','rel'],key:'Sabiduría',prio:['sab','con','fue','des','car','int'],desc:'Sanador y guerrero al servicio de un dios.',ac:()=>[18,'cota de malla + escudo'],eq:'Maza, cota de malla, escudo, ballesta ligera con 20 virotes, símbolo sagrado y paquete de sacerdote.',cast:CAST('sab',3,'Preparas mod. SAB + 1 conjuros al día',2),ft:[['Lanzamiento de conjuros','Conjuros de clérigo con Sabiduría.'],['Dominio de la Vida','Competencia con armadura pesada. Siempre tienes preparados bendición y curar heridas.'],['Discípulo de la vida','Cuando curas con un conjuro, el objetivo recupera 2 + nivel del conjuro PG extra.']]},
+ {id:'druida',n:'Druida',hd:8,sv:['int','sab'],ar:'Ligera, intermedia y escudos (nunca de metal)',wp:'Garrote, daga, dardo, jabalina, maza, bastón, cimitarra, hoz, honda, lanza',tl:'Kit de herbolario',pick:2,list:['arc','tca','psp','med','nat','per','rel','sup'],key:'Sabiduría',prio:['sab','con','des','int','car','fue'],desc:'Guardián de la naturaleza que usa su magia.',ac:m=>[13+m.des,'cuero + escudo de madera'],eq:'Escudo de madera, cimitarra, armadura de cuero, foco druídico y paquete de explorador.',cast:CAST('sab',2,'Preparas mod. SAB + 1 conjuros al día',2),ft:[['Druídico','Conoces el idioma secreto de los druidas.'],['Lanzamiento de conjuros','Conjuros de druida con Sabiduría.']]},
+ {id:'guerrero',n:'Guerrero',hd:10,sv:['fue','con'],ar:'Todas y escudos',wp:'Sencillas y marciales',tl:'',pick:2,list:['acr','tca','atl','his','psp','itm','per','sup'],key:'Fuerza o Destreza',prio:['fue','con','des','sab','car','int'],desc:'Maestro de las armas y las armaduras. La opción más sencilla para empezar.',ac:()=>[18,'cota de malla + escudo'],eq:'Cota de malla, un arma marcial y escudo, ballesta ligera con 20 virotes, dos hachas de mano y paquete de explorador.',ft:[['Estilo de combate','Elige uno: Defensa (+1 CA con armadura), Duelo (+2 daño con un arma a una mano), Gran arma (repites 1 y 2 de daño), Tiro con arco (+2 a distancia), Protección o Dos armas.'],['Tomar aliento','Como acción adicional recuperas 1d10 + 1 PG. Una vez por descanso corto o largo.']]},
+ {id:'monje',n:'Monje',hd:8,sv:['fue','des'],ar:'Ninguna',wp:'Sencillas y espada corta',tl:'Una herramienta de artesano o un instrumento',pick:2,list:['acr','atl','his','psp','rel','sig'],key:'Destreza y Sabiduría',prio:['des','sab','con','fue','int','car'],desc:'Artista marcial que pelea con puños y agilidad.',ac:m=>[10+m.des+m.sab,'sin armadura: 10 + DES + SAB'],eq:'Espada corta, 10 dardos y paquete de explorador.',ft:[['Defensa sin armadura','Sin armadura ni escudo, tu CA es 10 + DES + SAB.'],['Artes marciales','Usas DES con golpes sin armas y armas de monje, que hacen 1d4. Tras atacar puedes dar un golpe sin armas extra como acción adicional.']]},
+ {id:'paladin',n:'Paladín',hd:10,sv:['sab','car'],ar:'Todas y escudos',wp:'Sencillas y marciales',tl:'',pick:2,list:['atl','psp','itm','med','prs','rel'],key:'Fuerza y Carisma',prio:['fue','car','con','sab','des','int'],desc:'Caballero sagrado que jura proteger y castigar.',ac:()=>[18,'cota de malla + escudo'],eq:'Arma marcial y escudo, cinco jabalinas, cota de malla, símbolo sagrado y paquete de sacerdote.',ft:[['Sentido divino','Detectas celestiales, infernales y muertos vivientes a 18 m. 1 + mod. CAR veces por descanso largo.'],['Imposición de manos','Una reserva de 5 PG por descanso largo para curar con el toque.']]},
+ {id:'explorador',n:'Explorador',hd:10,sv:['fue','des'],ar:'Ligera, intermedia y escudos',wp:'Sencillas y marciales',tl:'',pick:3,list:['tca','atl','psp','inv','nat','per','sig','sup'],key:'Destreza y Sabiduría',prio:['des','sab','con','fue','int','car'],desc:'Cazador y rastreador de las tierras salvajes.',ac:m=>[Math.max(14+Math.min(m.des,2),11+m.des),'armadura de escamas o de cuero, la mejor'],eq:'Armadura de escamas, dos espadas cortas, arco largo con 20 flechas y paquete de explorador.',ft:[['Enemigo predilecto','Elige un tipo de criatura: ventaja para rastrearla y recordar datos de ella, y aprendes uno de sus idiomas.'],['Explorador nato','Elige un terreno: viajas, rastreas y buscas comida mejor en él.']]},
+ {id:'picaro',n:'Pícaro',hd:8,sv:['des','int'],ar:'Ligera',wp:'Sencillas, ballesta de mano, espada larga, estoque, espada corta',tl:'Herramientas de ladrón',pick:4,list:['acr','atl','eng','psp','itm','inv','per','inp','prs','jdm','sig'],key:'Destreza',prio:['des','con','int','sab','car','fue'],desc:'Sigiloso y certero; golpea donde más duele.',ac:m=>[11+m.des,'armadura de cuero'],eq:'Estoque, arco corto con 20 flechas, armadura de cuero, dos dagas, herramientas de ladrón y paquete de ladrón.',ft:[['Pericia','Elige dos habilidades en las que seas competente (o las herramientas de ladrón): su competencia se duplica.'],['Ataque furtivo','Una vez por turno, +1d6 de daño si tienes ventaja o un aliado está junto al objetivo.'],['Jerga de ladrones','Un código secreto para pasar mensajes ocultos.']]},
+ {id:'hechicero',n:'Hechicero',hd:6,hp:1,sv:['con','car'],ar:'Ninguna',wp:'Daga, dardo, honda, bastón, ballesta ligera',tl:'',pick:2,list:['arc','eng','psp','itm','prs','rel'],key:'Carisma',prio:['car','con','des','sab','int','fue'],desc:'Magia innata que corre por su sangre.',ac:m=>[13+m.des,'escamas dracónicas: 13 + DES'],eq:'Ballesta ligera con 20 virotes, foco arcano, dos dagas y paquete de explorador.',cast:CAST('car',4,'2 conjuros conocidos',2),ft:[['Lanzamiento de conjuros','Conjuros de hechicero con Carisma.'],['Linaje dracónico','+1 PG por nivel (ya sumado); sin armadura tu CA es 13 + DES; hablas dracónico.']]},
+ {id:'brujo',n:'Brujo',hd:8,sv:['sab','car'],ar:'Ligera',wp:'Sencillas',tl:'',pick:2,list:['arc','eng','his','itm','inv','nat','rel'],key:'Carisma',prio:['car','con','des','sab','int','fue'],desc:'Obtuvo su poder de un pacto con un ser de otro mundo.',ac:m=>[11+m.des,'armadura de cuero'],eq:'Ballesta ligera con 20 virotes, foco arcano, armadura de cuero, dos dagas y paquete de erudito.',cast:CAST('car',2,'2 conjuros conocidos','1 (vuelve con descanso corto)'),ft:[['Patrón: el Infernal','Cuando dejas a 0 PG a un enemigo, ganas PG temporales = mod. CAR + nivel.'],['Magia de pacto','Conjuros de brujo con Carisma; tu espacio se recupera con un descanso corto.']]},
+ {id:'mago',n:'Mago',hd:6,sv:['int','sab'],ar:'Ninguna',wp:'Daga, dardo, honda, bastón, ballesta ligera',tl:'',pick:2,list:['arc','his','psp','inv','med','rel'],key:'Inteligencia',prio:['int','con','des','sab','car','fue'],desc:'Estudioso de la magia arcana, frágil pero poderoso.',ac:m=>[10+m.des,'sin armadura (13 + DES con armadura de mago)'],eq:'Bastón, foco arcano, libro de conjuros y paquete de erudito.',cast:CAST('int',3,'Libro con 6 conjuros; preparas mod. INT + 1',2),ft:[['Lanzamiento de conjuros','Conjuros de mago con Inteligencia, desde tu libro.'],['Recuperación arcana','Tras un descanso corto recuperas un espacio de conjuro. Una vez al día.']]}
+];
+const CX={barbaro:['Tanque y daño cuerpo a cuerpo','Fácil'],bardo:['Apoyo, magia y conversación','Media'],clerigo:['Sanación y apoyo','Media'],druida:['Magia de la naturaleza y control','Difícil'],guerrero:['Daño y defensa con armas','Fácil'],monje:['Daño ágil y movilidad','Media'],paladin:['Tanque y sanación','Media'],explorador:['Daño a distancia y exploración','Media'],picaro:['Daño certero, sigilo y habilidades','Media'],hechicero:['Daño mágico','Media'],brujo:['Daño mágico constante','Media'],mago:['Magia versátil y control','Difícil']};
+const SKA=Object.fromEntries(SK.map(s=>[s[0],s[2]]));
+const SKD={acr:'Mantener el equilibrio, hacer piruetas y caer de pie.',arc:'Saber de magia, conjuros, objetos mágicos y otros planos.',atl:'Trepar, saltar, nadar y forcejear.',eng:'Mentir de forma convincente.',his:'Recordar reinos, guerras, leyendas y personajes.',inp:'Actuar, cantar, tocar o contar historias.',itm:'Amenazar para conseguir lo que quieres.',inv:'Buscar pistas y deducir qué pasó.',jdm:'Robar bolsillos y hacer trucos con las manos.',med:'Estabilizar a un herido y diagnosticar males.',nat:'Saber de plantas, animales y clima.',per:'Notar cosas: emboscadas, ruidos, detalles. La que más se usa.',psp:'Saber si alguien miente o qué siente.',prs:'Convencer con buenas maneras.',rel:'Saber de dioses, ritos y símbolos sagrados.',sig:'Esconderte y moverte sin que te vean.',sup:'Rastrear, cazar y orientarte en la naturaleza.',tca:'Calmar, entrenar o montar animales.'};
+const STY=[['defensa','Defensa','+1 a la CA mientras llevas armadura.'],['duelo','Duelo','+2 al daño con un arma cuerpo a cuerpo en una mano, si no usas otra arma.'],['granarma','Gran arma','Con un arma a dos manos (o versátil a dos manos) repites los 1 y 2 de los dados de daño.'],['arco','Combate con arco','+2 a las tiradas de ataque con armas a distancia.'],['proteccion','Protección','Con escudo, usas tu reacción para dar desventaja a un ataque contra un aliado a 1,5 m.'],['dosarmas','Combate con dos armas','Al atacar con tu segunda arma ligera también sumas tu modificador al daño.']];
+const ENEM=['Aberraciones','Bestias','Celestiales','Constructos','Dragones','Elementales','Feéricos','Gigantes','Infernales','Monstruosidades','Muertos vivientes','Cienos','Plantas','Dos razas de humanoides (por ejemplo goblins y orcos)'];
+const TERR=['Ártico','Bosque','Costa','Desierto','Montaña','Pantano','Pradera','Infraoscuridad'];
+const LANGS=['Común','Enano','Élfico','Gigante','Gnomo','Goblin','Mediano','Orco','Abisal','Celestial','Dracónico','Habla profunda','Infernal','Primordial','Silvano','Infracomún'];
+const EXOTIC=LANGS.slice(8);
+const CLANG={druida:['Druídico'],picaro:['Jerga de ladrones'],hechicero:['Dracónico']};
+const DTOOL=['Herramientas de herrero','Utensilios de cervecero','Herramientas de albañil'];
+const ICO={
+ barbaro:'<line x1="24" y1="6" x2="24" y2="44"/><path class="f" d="M24 12C14 8 8 14 8 20C8 26 14 30 24 26Z"/><path class="f" d="M24 12C34 8 40 14 40 20C40 26 34 30 24 26Z"/>',
+ bardo:'<ellipse cx="19" cy="31" rx="11" ry="12"/><circle cx="19" cy="31" r="3" class="f"/><line x1="26" y1="22" x2="40" y2="8" stroke-width="5"/><line x1="37" y1="5" x2="43" y2="11"/><line x1="14" y1="38" x2="38" y2="10" stroke-width="1"/>',
+ clerigo:'<circle cx="24" cy="24" r="8" class="f"/>'+Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);return `<line x1="${(24+13*c).toFixed(1)}" y1="${(24+13*s).toFixed(1)}" x2="${(24+20*c).toFixed(1)}" y2="${(24+20*s).toFixed(1)}"/>`}).join(''),
+ druida:'<path class="f" d="M9 39C9 19 21 8 40 8C40 27 29 39 9 39Z"/><line x1="9" y1="39" x2="31" y2="17" stroke="var(--card)"/>',
+ guerrero:'<path class="f" d="M24 4L28 10L28 31L20 31L20 10Z"/><line x1="13" y1="32" x2="35" y2="32"/><line x1="24" y1="32" x2="24" y2="41"/><circle cx="24" cy="44" r="2" class="f"/>',
+ monje:'<rect x="11" y="13" width="26" height="15" rx="6"/><line x1="18" y1="13" x2="18" y2="21"/><line x1="24" y1="13" x2="24" y2="21"/><line x1="30" y1="13" x2="30" y2="21"/><path d="M11 23C11 30 18 31 23 28"/><rect x="15" y="28" width="18" height="14" rx="3"/>',
+ paladin:'<path class="f" d="M24 4L40 10V24C40 34 32 41 24 44C16 41 8 34 8 24V10Z"/><line x1="24" y1="13" x2="24" y2="35" stroke="var(--card)" stroke-width="4"/><line x1="16" y1="21" x2="32" y2="21" stroke="var(--card)" stroke-width="4"/>',
+ explorador:'<path d="M14 6C34 14 34 34 14 42"/><line x1="14" y1="6" x2="14" y2="42" stroke-width="1.5"/><line x1="6" y1="24" x2="42" y2="24"/><path d="M42 24L35 20M42 24L35 28M9 24L5 20M9 24L5 28"/>',
+ picaro:'<path class="f" d="M38 5L43 10L21 32L16 27Z"/><line x1="12" y1="25" x2="23" y2="36"/><line x1="17" y1="31" x2="9" y2="39"/><circle cx="7" cy="41" r="2.5" class="f"/>',
+ hechicero:'<path class="f" d="M24 4C30 14 38 20 38 30C38 38 32 44 24 44C16 44 10 38 10 30C10 22 18 18 18 10C22 14 22 20 24 22C26 16 26 10 24 4Z"/><path d="M24 29C28 33 28 39 24 39C20 39 20 33 24 29Z" fill="var(--card)" stroke="none"/>',
+ brujo:'<path class="f" d="M4 24C12 12 36 12 44 24C36 36 12 36 4 24Z"/><circle cx="24" cy="24" r="7" fill="var(--card)" stroke="none"/><ellipse cx="24" cy="24" rx="2.2" ry="6" class="f"/>',
+ mago:'<path class="f" d="M14 36L24 5L34 36Z"/><line x1="6" y1="38" x2="42" y2="38" stroke-width="4"/><circle cx="22" cy="25" r="1.8" fill="var(--card)" stroke="none"/><circle cx="27" cy="17" r="1.4" fill="var(--card)" stroke="none"/>'
+};
+const ico=(id,s)=>`<svg class="ico" viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${ICO[id]}</svg>`;
+const BG=[
+ {id:'acolito',n:'Acólito',sk:['psp','rel'],lx:2,tl:'',d:'Serviste en un templo; te dan refugio y curación en él.'},
+ {id:'animador',n:'Animador',sk:['acr','inp'],lx:0,tl:'Kit de disfraz, un instrumento musical',d:'Actuabas ante el público; siempre encuentras dónde presentarte.'},
+ {id:'artesano',n:'Artesano gremial',sk:['psp','prs'],lx:1,tl:'Una herramienta de artesano',d:'Miembro de un gremio que te apoya y te da contactos.'},
+ {id:'charlatan',n:'Charlatán',sk:['eng','jdm'],lx:0,tl:'Kit de disfraz, kit de falsificación',d:'Vivías de estafas; tienes una identidad falsa lista.'},
+ {id:'criminal',n:'Criminal',sk:['eng','sig'],lx:0,tl:'Herramientas de ladrón, un juego',d:'Tienes un contacto de confianza en el bajo mundo.'},
+ {id:'ermitano',n:'Ermitaño',sk:['med','rel'],lx:1,tl:'Kit de herbolario',d:'Viviste aislado y descubriste un secreto importante.'},
+ {id:'forastero',n:'Forastero',sk:['atl','sup'],lx:1,tl:'Un instrumento musical',d:'Creciste lejos de la civilización; nunca te pierdes.'},
+ {id:'heroe',n:'Héroe del pueblo',sk:['tca','sup'],lx:0,tl:'Una herramienta de artesano, vehículos terrestres',d:'La gente común te admira y te esconde si hace falta.'},
+ {id:'marinero',n:'Marinero',sk:['atl','per'],lx:0,tl:'Herramientas de navegante, vehículos acuáticos',d:'Te consigues pasaje gratis en barcos.'},
+ {id:'noble',n:'Noble',sk:['his','prs'],lx:1,tl:'Un juego',d:'De buena familia; la alta sociedad te abre la puerta.'},
+ {id:'pilluelo',n:'Pilluelo',sk:['jdm','sig'],lx:0,tl:'Kit de disfraz, herramientas de ladrón',d:'Creciste en la calle; te mueves por la ciudad el doble de rápido.'},
+ {id:'sabio',n:'Sabio',sk:['arc','his'],lx:2,tl:'',d:'Estudioso; si no sabes algo, sabes dónde averiguarlo.'},
+ {id:'soldado',n:'Soldado',sk:['atl','itm'],lx:0,tl:'Un juego, vehículos terrestres',d:'Tienes rango militar; los soldados te respetan.'}
+];
+const SP={
+ acido:['Salpicadura de ácido','Acción','18 m',0,'Uno o dos objetivos juntos hacen salvación de DES o reciben 1d6 de ácido.'],
+ toque:['Toque helado','Acción','36 m',0,'Ataque de conjuro: 1d8 necrótico y el objetivo no recupera PG hasta tu siguiente turno.'],
+ luces:['Luces danzantes','Acción','36 m',1,'Hasta cuatro luces flotantes que mueves a voluntad.'],
+ fuego:['Descarga de fuego','Acción','36 m',0,'Ataque de conjuro: 1d10 de fuego. Prende objetos.'],
+ luz:['Luz','Acción','Toque',0,'Un objeto brilla como una antorcha durante 1 hora.'],
+ mano:['Mano de mago','Acción','9 m',0,'Una mano espectral mueve objetos ligeros, abre puertas o recoge cosas.'],
+ reparar:['Reparar','1 minuto','Toque',0,'Arregla una rotura pequeña en un objeto.'],
+ mensaje:['Mensaje','Acción','36 m',0,'Susurras un mensaje a una criatura y ella te puede responder.'],
+ ilusion:['Ilusión menor','Acción','9 m',0,'Un sonido o una imagen pequeña e inmóvil durante 1 minuto.'],
+ veneno:['Rociada venenosa','Acción','3 m',0,'Salvación de CON o 1d12 de veneno.'],
+ presti:['Prestidigitación','Acción','3 m',0,'Trucos menores: limpiar, encender una vela, calentar comida, chispas, marcas.'],
+ escarcha:['Rayo de escarcha','Acción','18 m',0,'Ataque de conjuro: 1d8 de frío y le quitas 3 m de velocidad.'],
+ agarre:['Agarre electrizante','Acción','Toque',0,'Ataque de conjuro (ventaja contra armadura de metal): 1d8 de rayo y no puede usar reacciones.'],
+ certero:['Impacto certero','Acción','9 m',1,'Tu próximo ataque contra el objetivo tiene ventaja.'],
+ burla:['Burla cruel','Acción','18 m',0,'Salvación de SAB o 1d4 psíquico y desventaja en su próximo ataque.'],
+ guia:['Orientación divina','Acción','Toque',1,'El objetivo suma 1d4 a una prueba de característica.'],
+ resist:['Resistencia','Acción','Toque',1,'El objetivo suma 1d4 a una tirada de salvación.'],
+ llama:['Llama sagrada','Acción','18 m',0,'Salvación de DES o 1d8 radiante; ignora la cobertura.'],
+ piedad:['Piedad con los moribundos','Acción','Toque',0,'Estabilizas a una criatura con 0 PG.'],
+ tauma:['Taumaturgia','Acción','9 m',0,'Señales prodigiosas: voz atronadora, temblores, llamas que parpadean, puertas que se abren.'],
+ druid:['Saber druídico','Acción','9 m',0,'Efectos naturales menores: predecir el clima, hacer florecer, chispas, olores.'],
+ producir:['Producir llama','Acción adicional','Propio',0,'Una llama en tu mano que alumbra; puedes lanzarla a 9 m: 1d8 de fuego.'],
+ garrote:['Garrote','Acción adicional','Toque',0,'Tu garrote o bastón usa tu característica mágica y hace 1d8.'],
+ sobrenat:['Descarga sobrenatural','Acción','36 m',0,'Ataque de conjuro: 1d10 de fuerza. El truco de daño típico del brujo.'],
+ amistad:['Amistad con los animales','Acción','9 m',0,'Una bestia poco inteligente hace salvación de SAB o queda hechizada 24 horas.'],
+ perdicion:['Perdición','Acción','9 m',1,'Hasta tres enemigos restan 1d4 a sus ataques y salvaciones.'],
+ hechizar:['Hechizar persona','Acción','9 m',0,'Un humanoide hace salvación de SAB o te trata como amigo durante 1 hora.'],
+ idiomas:['Comprensión idiomática','Acción (ritual)','Propio',0,'Entiendes cualquier idioma hablado o escrito durante 1 hora.'],
+ curar:['Curar heridas','Acción','Toque',0,'Curas 1d8 + tu modificador mágico.'],
+ detmagia:['Detectar magia','Acción (ritual)','Propio',1,'Sientes la magia a 9 m y ves su aura.'],
+ disfraz:['Disfrazarse','Acción','Propio',0,'Cambias tu apariencia durante 1 hora.'],
+ feerico:['Fuego feérico','Acción','18 m',1,'Las criaturas en un cubo de 6 m brillan: los ataques contra ellas tienen ventaja.'],
+ pluma:['Caída de pluma','Reacción','18 m',0,'Hasta cinco criaturas caen despacio y sin daño.'],
+ palabra:['Palabra de curación','Acción adicional','18 m',0,'Curas 1d4 + tu modificador mágico a distancia.'],
+ heroismo:['Heroísmo','Acción','Toque',1,'El objetivo no puede quedar asustado y gana PG temporales cada turno.'],
+ risa:['Risa horrible','Acción','9 m',1,'Salvación de SAB o cae al suelo riendo, incapacitado.'],
+ identificar:['Identificar','1 minuto (ritual)','Toque',0,'Descubres qué hace un objeto mágico.'],
+ escritura:['Escritura ilusoria','1 minuto (ritual)','Toque',0,'Un mensaje escrito que solo leen quienes tú elijas.'],
+ zancada:['Zancada prodigiosa','Acción','Toque',0,'+3 m de velocidad durante 1 hora.'],
+ imagen:['Imagen silenciosa','Acción','18 m',1,'Una ilusión visual de hasta 4,5 m que puedes mover.'],
+ dormir:['Dormir','Acción','27 m',0,'Duerme criaturas que sumen hasta 5d8 PG, empezando por la más débil.'],
+ hablar:['Hablar con los animales','Acción (ritual)','Propio',0,'Hablas con las bestias durante 10 minutos.'],
+ onda:['Onda atronadora','Acción','Cubo de 4,5 m',0,'Salvación de CON o 2d8 de trueno y empujón de 3 m.'],
+ sirviente:['Sirviente invisible','Acción (ritual)','18 m',0,'Una fuerza invisible hace tareas simples durante 1 hora.'],
+ bendicion:['Bendición','Acción','9 m',1,'Hasta tres aliados suman 1d4 a sus ataques y salvaciones.'],
+ orden:['Orden imperiosa','Acción','18 m',0,'Una palabra (huye, suelta, al suelo, alto): salvación de SAB o la cumple.'],
+ agua:['Crear o destruir agua','Acción','9 m',0,'Creas o eliminas hasta 40 litros de agua.'],
+ detbien:['Detectar el bien y el mal','Acción','Propio',1,'Sientes celestiales, infernales, feéricos, elementales, aberraciones y muertos vivientes a 9 m.'],
+ detveneno:['Detectar venenos y enfermedades','Acción (ritual)','Propio',1,'Sientes venenos y enfermedades a 9 m.'],
+ saeta:['Saeta guía','Acción','36 m',0,'Ataque de conjuro: 4d6 radiante y el siguiente ataque contra él tiene ventaja.'],
+ infligir:['Infligir heridas','Acción','Toque',0,'Ataque de conjuro: 3d10 necrótico.'],
+ proteccion:['Protección contra el bien y el mal','Acción','Toque',1,'Protege a un aliado de celestiales, infernales, feéricos, elementales, aberraciones y muertos vivientes.'],
+ purificar:['Purificar comida y bebida','Acción (ritual)','3 m',0,'Quita veneno y podredumbre de la comida y la bebida.'],
+ santuario:['Santuario','Acción adicional','9 m',0,'Quien quiera atacar al objetivo debe superar una salvación de SAB.'],
+ escudofe:['Escudo de fe','Acción adicional','18 m',1,'+2 a la CA de una criatura durante 10 minutos.'],
+ enmaranar:['Enmarañar','Acción','27 m',1,'Plantas en un cuadrado de 6 m: salvación de FUE o queda apresado.'],
+ niebla:['Nube de oscurecimiento','Acción','36 m',1,'Una esfera de niebla de 6 m de radio que tapa la vista.'],
+ bayas:['Bayas buenas','Acción','Toque',0,'Diez bayas: cada una cura 1 PG y alimenta un día.'],
+ salto:['Salto','Acción','Toque',0,'Triplica la distancia de salto durante 1 minuto.'],
+ ardientes:['Manos ardientes','Acción','Cono de 4,5 m',0,'Salvación de DES o 3d6 de fuego.'],
+ color:['Rociada de color','Acción','Cono de 4,5 m',0,'Ciega a criaturas que sumen hasta 6d10 PG, empezando por la más débil.'],
+ retirada:['Retirada expeditiva','Acción adicional','Propio',1,'Puedes correr como acción adicional cada turno.'],
+ falsavida:['Falsa vida','Acción','Propio',0,'Ganas 1d4 + 4 PG temporales durante 1 hora.'],
+ armadura:['Armadura de mago','Acción','Toque',0,'Sin armadura, la CA pasa a 13 + DES durante 8 horas.'],
+ proyectil:['Proyectil mágico','Acción','36 m',0,'Tres dardos que siempre aciertan: 1d4 + 1 de fuerza cada uno.'],
+ escudo:['Escudo','Reacción','Propio',0,'+5 a la CA hasta tu siguiente turno; anula proyectil mágico.'],
+ reprension:['Reprensión infernal','Reacción','18 m',0,'Quien te dañó hace salvación de DES o recibe 2d10 de fuego.'],
+ alarma:['Alarma','1 minuto (ritual)','9 m',0,'Te avisa si alguien entra en una zona durante 8 horas.'],
+ familiar:['Encontrar familiar','1 hora (ritual)','3 m',0,'Un espíritu con forma de animal pequeño que te sirve.'],
+ disco:['Disco flotante','Acción (ritual)','9 m',0,'Un disco que carga hasta 250 kg y te sigue.'],
+ grasa:['Grasa','Acción','18 m',0,'Un cuadrado de 3 m resbaloso: salvación de DES o cae.']
+};
+const WTR=['acido','toque','luces','fuego','luz','mano','reparar','mensaje','ilusion','veneno','presti','escarcha','agarre','certero'];
+const SPL={
+ bardo:{tr:['luces','luz','mano','reparar','mensaje','ilusion','presti','certero','burla'],c1:['amistad','perdicion','hechizar','idiomas','curar','detmagia','disfraz','feerico','pluma','palabra','heroismo','risa','identificar','escritura','zancada','imagen','dormir','hablar','onda','sirviente'],n1:()=>4,lab:'conjuros conocidos'},
+ clerigo:{tr:['guia','luz','reparar','resist','llama','piedad','tauma'],c1:['perdicion','bendicion','orden','agua','curar','detbien','detmagia','detveneno','saeta','palabra','infligir','proteccion','purificar','santuario','escudofe'],fx:['bendicion','curar'],n1:k=>k.score.sab==null?null:Math.max(1,k.m.sab+1),lab:'conjuros preparados (SAB + 1); los cambias tras cada descanso largo'},
+ druida:{tr:['druid','guia','reparar','veneno','producir','resist','garrote'],c1:['amistad','hechizar','agua','curar','detmagia','detveneno','enmaranar','feerico','niebla','bayas','palabra','salto','zancada','purificar','hablar','onda'],n1:k=>k.score.sab==null?null:Math.max(1,k.m.sab+1),lab:'conjuros preparados (SAB + 1); los cambias tras cada descanso largo'},
+ hechicero:{tr:WTR,c1:['ardientes','hechizar','color','idiomas','detmagia','disfraz','retirada','falsavida','pluma','niebla','salto','armadura','proyectil','escudo','imagen','dormir','onda'],n1:()=>2,lab:'conjuros conocidos'},
+ brujo:{tr:['toque','sobrenat','mano','ilusion','veneno','presti','certero'],c1:['ardientes','orden','hechizar','idiomas','retirada','reprension','escritura','proteccion','sirviente'],n1:()=>2,lab:'conjuros conocidos (manos ardientes y orden imperiosa vienen de tu patrón)'},
+ mago:{tr:WTR,c1:['alarma','ardientes','hechizar','color','idiomas','detmagia','disfraz','retirada','falsavida','pluma','familiar','disco','niebla','grasa','risa','identificar','escritura','salto','zancada','armadura','proyectil','proteccion','escudo','imagen','dormir','onda','sirviente'],n1:()=>6,lab:'conjuros en tu libro; cada día preparas INT + 1 de ellos'}
+};
+function spInfo(k){
+  const L=SPL[st.cls],c=k.c,racial=k.r&&k.r.id==='tiflin'?['tauma']:[];
+  return {L,racial,trN:L?c.cast.tr:0,n1:L?L.n1(k):0,fx:L&&L.fx||[],elf:!!(k.r&&k.r.id==='elfo')};
+}
+const WP={
+ garrote:['Garrote','1d4','contundente','s','cc','ligera'],daga:['Daga','1d4','perforante','s','cc','sutil, ligera, arrojadiza (6/18 m)'],grangarrote:['Gran garrote','1d8','contundente','s','cc','a dos manos'],hachamano:['Hacha de mano','1d6','cortante','s','cc','ligera, arrojadiza (6/18 m)'],jabalina:['Jabalina','1d6','perforante','s','cc','arrojadiza (9/36 m)'],martilloligero:['Martillo ligero','1d4','contundente','s','cc','ligera, arrojadiza (6/18 m)'],maza:['Maza','1d6','contundente','s','cc',''],baston:['Bastón','1d6','contundente','s','cc','versátil (1d8)'],hoz:['Hoz','1d4','cortante','s','cc','ligera'],lanza:['Lanza','1d6','perforante','s','cc','arrojadiza (6/18 m), versátil (1d8)'],
+ ballestaligera:['Ballesta ligera','1d8','perforante','s','d','munición (24/96 m), recarga, a dos manos'],dardo:['Dardo','1d4','perforante','s','d','sutil, arrojadiza (6/18 m)'],arcocorto:['Arco corto','1d6','perforante','s','d','munición (24/96 m), a dos manos'],honda:['Honda','1d4','contundente','s','d','munición (9/36 m)'],
+ hachabatalla:['Hacha de batalla','1d8','cortante','m','cc','versátil (1d10)'],mangual:['Mangual','1d8','contundente','m','cc',''],guja:['Guja','1d10','cortante','m','cc','pesada, alcance, a dos manos'],hachados:['Hacha a dos manos','1d12','cortante','m','cc','pesada, a dos manos'],espadon:['Espadón','2d6','cortante','m','cc','pesada, a dos manos'],alabarda:['Alabarda','1d10','cortante','m','cc','pesada, alcance, a dos manos'],espadalarga:['Espada larga','1d8','cortante','m','cc','versátil (1d10)'],mazo:['Mazo','2d6','contundente','m','cc','pesada, a dos manos'],lucero:['Lucero del alba','1d8','perforante','m','cc',''],pica:['Pica','1d10','perforante','m','cc','pesada, alcance, a dos manos'],estoque:['Estoque','1d8','perforante','m','cc','sutil'],cimitarra:['Cimitarra','1d6','cortante','m','cc','sutil, ligera'],espadacorta:['Espada corta','1d6','perforante','m','cc','sutil, ligera'],tridente:['Tridente','1d6','perforante','m','cc','arrojadiza (6/18 m), versátil (1d8)'],picoguerra:['Pico de guerra','1d8','perforante','m','cc',''],martilloguerra:['Martillo de guerra','1d8','contundente','m','cc','versátil (1d10)'],latigo:['Látigo','1d4','cortante','m','cc','sutil, alcance'],
+ ballestamano:['Ballesta de mano','1d6','perforante','m','d','ligera, munición (9/36 m), recarga'],ballestapesada:['Ballesta pesada','1d10','perforante','m','d','pesada, munición (30/120 m), recarga, a dos manos'],arcolargo:['Arco largo','1d8','perforante','m','d','pesada, munición (45/180 m), a dos manos']
+};
+const WPF={barbaro:'sm',bardo:'s+ballestamano,espadalarga,estoque,espadacorta',clerigo:'s',druida:'garrote,daga,dardo,jabalina,maza,baston,cimitarra,hoz,honda,lanza',guerrero:'sm',monje:'s+espadacorta',paladin:'sm',explorador:'sm',picaro:'s+ballestamano,espadalarga,estoque,espadacorta',hechicero:'daga,dardo,honda,baston,ballestaligera',brujo:'s',mago:'daga,dardo,honda,baston,ballestaligera'};
+const RWP={enano:['hachabatalla','hachamano','martilloligero','martilloguerra'],elfo:['espadalarga','espadacorta','arcocorto','arcolargo']};
+const APF={barbaro:'li',bardo:'l',clerigo:'lip',druida:'li',guerrero:'lip',monje:'',paladin:'lip',explorador:'li',picaro:'l',hechicero:'',brujo:'l',mago:''};
+const ARM={cuero:{n:'Armadura de cuero',t:'l',b:11,d:9},escamas:{n:'Cota de escamas',t:'i',b:14,d:2,sig:1},malla:{n:'Cota de malla',t:'p',b:16,d:0,sig:1,fue:13}};
+const PK={explorador:['Paquete de explorador','mochila, saco de dormir, kit de cocina, yesquero, 10 antorchas, 10 días de raciones, odre y 15 m de cuerda de cáñamo'],mazmorras:['Paquete de explorador de mazmorras','mochila, palanca, martillo, 10 pitones, 10 antorchas, yesquero, 10 días de raciones, odre y 15 m de cuerda de cáñamo'],sacerdote:['Paquete de sacerdote','mochila, manta, 10 velas, yesquero, caja de limosnas, 2 bloques de incienso, incensario, vestimentas, 2 días de raciones y odre'],erudito:['Paquete de erudito','mochila, libro de saber, tinta, pluma, 10 hojas de pergamino, saquito de arena y cuchillo pequeño'],artista:['Paquete de artista','mochila, saco de dormir, 2 disfraces, 5 velas, 5 días de raciones, odre y kit de disfraz'],ladron:['Paquete de ladrón','mochila, 1000 bolas de rodamiento, 3 m de cordel, campana, 5 velas, palanca, martillo, 10 pitones, linterna sorda, 2 frascos de aceite, 5 días de raciones, yesquero, odre y 15 m de cuerda de cáñamo'],diplomatico:['Paquete de diplomático','cofre, 2 estuches para mapas, ropa fina, tinta, pluma, lámpara, 2 frascos de aceite, 5 hojas de papel, perfume, lacre y jabón']};
+const O=(l,...it)=>({l,it});
+const PACKS2=(a,b)=>[O(PK[a][0],'k:'+a),O(PK[b][0],'k:'+b)];
+const FOCO=[O('Bolsa de componentes','g:Bolsa de componentes'),O('Foco arcano','g:Foco arcano')];
+const BALL=O('Ballesta ligera y 20 virotes','w:ballestaligera','g:20 virotes');
+const EQ={
+ barbaro:{g:[[O('Hacha a dos manos','w:hachados'),O('Un arma marcial cuerpo a cuerpo','p:mm')],[O('Dos hachas de mano','w:hachamano:2'),O('Un arma sencilla','p:s')]],fx:['k:explorador','w:jabalina:4'],gold:[2,10]},
+ bardo:{g:[[O('Estoque','w:estoque'),O('Espada larga','w:espadalarga'),O('Un arma sencilla','p:s')],PACKS2('diplomatico','artista'),[O('Laúd','g:Laúd'),O('Otro instrumento musical','g:Un instrumento musical a elegir')]],fx:['a:cuero','w:daga'],gold:[5,10]},
+ clerigo:{g:[[O('Maza','w:maza'),O('Martillo de guerra','w:martilloguerra')],[O('Cota de escamas','a:escamas'),O('Armadura de cuero','a:cuero'),O('Cota de malla','a:malla')],[BALL,O('Un arma sencilla','p:s')],PACKS2('sacerdote','explorador')],fx:['sh:Escudo','g:Símbolo sagrado'],gold:[5,10]},
+ druida:{g:[[O('Escudo de madera','sh:Escudo de madera'),O('Un arma sencilla','p:s')],[O('Cimitarra','w:cimitarra'),O('Un arma sencilla cuerpo a cuerpo','p:sm')]],fx:['a:cuero','k:explorador','g:Foco druídico'],gold:[2,10]},
+ guerrero:{g:[[O('Cota de malla','a:malla'),O('Armadura de cuero, arco largo y 20 flechas','a:cuero','w:arcolargo','g:20 flechas')],[O('Un arma marcial y un escudo','p:m','sh:Escudo'),O('Dos armas marciales','p:m','p:m')],[BALL,O('Dos hachas de mano','w:hachamano:2')],PACKS2('mazmorras','explorador')],fx:[],gold:[5,10]},
+ monje:{g:[[O('Espada corta','w:espadacorta'),O('Un arma sencilla','p:s')],PACKS2('mazmorras','explorador')],fx:['w:dardo:10'],gold:[5,1]},
+ paladin:{g:[[O('Un arma marcial y un escudo','p:m','sh:Escudo'),O('Dos armas marciales','p:m','p:m')],[O('Cinco jabalinas','w:jabalina:5'),O('Un arma sencilla cuerpo a cuerpo','p:sm')],PACKS2('sacerdote','explorador')],fx:['a:malla','g:Símbolo sagrado'],gold:[5,10]},
+ explorador:{g:[[O('Cota de escamas','a:escamas'),O('Armadura de cuero','a:cuero')],[O('Dos espadas cortas','w:espadacorta:2'),O('Dos armas sencillas cuerpo a cuerpo','p:sm','p:sm')],PACKS2('mazmorras','explorador')],fx:['w:arcolargo','g:Carcaj con 20 flechas'],gold:[5,10]},
+ picaro:{g:[[O('Estoque','w:estoque'),O('Espada corta','w:espadacorta')],[O('Arco corto y carcaj con 20 flechas','w:arcocorto','g:Carcaj con 20 flechas'),O('Espada corta','w:espadacorta')],[O(PK.ladron[0],'k:ladron'),O(PK.mazmorras[0],'k:mazmorras'),O(PK.explorador[0],'k:explorador')]],fx:['a:cuero','w:daga:2','g:Herramientas de ladrón'],gold:[4,10]},
+ hechicero:{g:[[BALL,O('Un arma sencilla','p:s')],FOCO,PACKS2('mazmorras','explorador')],fx:['w:daga:2'],gold:[3,10]},
+ brujo:{g:[[BALL,O('Un arma sencilla','p:s')],FOCO,PACKS2('erudito','mazmorras')],fx:['a:cuero','p:s','w:daga:2'],gold:[4,10]},
+ mago:{g:[[O('Bastón','w:baston'),O('Daga','w:daga')],FOCO,PACKS2('erudito','explorador')],fx:['g:Libro de conjuros'],gold:[4,10]}
+};
+const BGEQ={acolito:['símbolo sagrado, devocionario, 5 varitas de incienso, vestimentas y ropa común',15],animador:['instrumento musical, regalo de un admirador y disfraz',15],artesano:['herramientas de artesano, carta de presentación del gremio y ropa de viajero',15],charlatan:['ropa fina, kit de disfraz y herramientas de estafa',15],criminal:['palanca y ropa común oscura con capucha',15],ermitano:['estuche con tus notas, manta de invierno, ropa común y kit de herbolario',5],forastero:['bastón, trampa de caza, trofeo de un animal y ropa de viajero',10],heroe:['herramientas de artesano, pala, olla de hierro y ropa común',10],marinero:['cabilla, 15 m de cuerda de seda, amuleto de la suerte y ropa común',10],noble:['ropa fina, anillo de sello y pergamino de linaje',25],pilluelo:['cuchillo pequeño, mapa de tu ciudad natal, ratón mascota, recuerdo de tus padres y ropa común',10],sabio:['tinta, pluma, cuchillo pequeño, carta de un colega fallecido y ropa común',10],soldado:['insignia de rango, trofeo de un enemigo, un juego de dados o cartas y ropa común',10]};
+// ---- Idioma: español (base) e inglés (capa encima; el estado siempre guarda ids y textos en español) ----
+let LANG='es';
+const t=(es,en)=>LANG==='en'?en:es,tx=t;
+const W={
+ 'Común':'Common','Enano':'Dwarvish','Élfico':'Elvish','Gigante':'Giant','Gnomo':'Gnomish','Goblin':'Goblin','Mediano':'Halfling','Orco':'Orc','Abisal':'Abyssal','Celestial':'Celestial','Dracónico':'Draconic','Habla profunda':'Deep Speech','Infernal':'Infernal','Primordial':'Primordial','Silvano':'Sylvan','Infracomún':'Undercommon','Druídico':'Druidic','Jerga de ladrones':"Thieves' Cant",
+ 'Aberraciones':'Aberrations','Bestias':'Beasts','Celestiales':'Celestials','Constructos':'Constructs','Dragones':'Dragons','Elementales':'Elementals','Feéricos':'Fey','Gigantes':'Giants','Infernales':'Fiends','Monstruosidades':'Monstrosities','Muertos vivientes':'Undead','Cienos':'Oozes','Plantas':'Plants','Dos razas de humanoides (por ejemplo goblins y orcos)':'Two humanoid races (for example goblins and orcs)',
+ 'Ártico':'Arctic','Bosque':'Forest','Costa':'Coast','Desierto':'Desert','Montaña':'Mountain','Pantano':'Swamp','Pradera':'Grassland','Infraoscuridad':'Underdark',
+ 'Herramientas de herrero':"Smith's tools",'Utensilios de cervecero':"Brewer's supplies",'Herramientas de albañil':"Mason's tools",
+ 'Legal bueno':'Lawful good','Neutral bueno':'Neutral good','Caótico bueno':'Chaotic good','Legal neutral':'Lawful neutral','Neutral':'Neutral','Caótico neutral':'Chaotic neutral','Legal malvado':'Lawful evil','Neutral malvado':'Neutral evil','Caótico malvado':'Chaotic evil',
+ 'Hacha a dos manos':'Greataxe','Un arma marcial cuerpo a cuerpo':'Any martial melee weapon','Dos hachas de mano':'Two handaxes','Un arma sencilla':'Any simple weapon','Estoque':'Rapier','Espada larga':'Longsword','Laúd':'Lute','Otro instrumento musical':'Another musical instrument','Un instrumento musical a elegir':'A musical instrument of your choice','Maza':'Mace','Martillo de guerra':'Warhammer','Cota de escamas':'Scale mail','Armadura de cuero':'Leather armor','Cota de malla':'Chain mail','Ballesta ligera y 20 virotes':'Light crossbow and 20 bolts','Escudo de madera':'Wooden shield','Escudo':'Shield','Cimitarra':'Scimitar','Un arma sencilla cuerpo a cuerpo':'Any simple melee weapon','Armadura de cuero, arco largo y 20 flechas':'Leather armor, longbow and 20 arrows','Un arma marcial y un escudo':'A martial weapon and a shield','Dos armas marciales':'Two martial weapons','Espada corta':'Shortsword','Cinco jabalinas':'Five javelins','Dos espadas cortas':'Two shortswords','Dos armas sencillas cuerpo a cuerpo':'Two simple melee weapons','Arco corto y carcaj con 20 flechas':'Shortbow and quiver of 20 arrows','Bolsa de componentes':'Component pouch','Foco arcano':'Arcane focus','Bastón':'Quarterstaff','Daga':'Dagger','Símbolo sagrado':'Holy symbol','Foco druídico':'Druidic focus','20 flechas':'20 arrows','20 virotes':'20 bolts','Carcaj con 20 flechas':'Quiver with 20 arrows','Herramientas de ladrón':"Thieves' tools",'Libro de conjuros':'Spellbook',
+ 'Acción':'Action','Acción adicional':'Bonus action','Reacción':'Reaction','1 minuto':'1 minute','Acción (ritual)':'Action (ritual)','1 minuto (ritual)':'1 minute (ritual)','1 hora (ritual)':'1 hour (ritual)',
+ '18 m':'60 ft','36 m':'120 ft','9 m':'30 ft','3 m':'10 ft','27 m':'90 ft','Toque':'Touch','Propio':'Self','Cubo de 4,5 m':'15 ft cube','Cono de 4,5 m':'15 ft cone',
+ 'contundente':'bludgeoning','perforante':'piercing','cortante':'slashing',
+ 'Estilo de combate':'Fighting Style','Pericia':'Expertise','Enemigo predilecto':'Favored Enemy','Explorador nato':'Natural Explorer'
+};
+const x=s=>LANG==='en'&&W[s]||s;
+const xs=s=>LANG!=='en'?s:String(s).replace(/(\d+)\/(\d+) m\)/g,(_,a,b)=>`${Math.round(a/0.3)}/${Math.round(b/0.3)} ft)`).replace(/a dos manos/g,'two-handed').replace(/versátil/g,'versatile').replace(/sutil/g,'finesse').replace(/ligera/g,'light').replace(/arrojadiza/g,'thrown').replace(/pesada/g,'heavy').replace(/alcance/g,'reach').replace(/munición/g,'ammunition').replace(/recarga/g,'loading');
+const DVE=['Darkvision','You see up to 60 ft (18 m) in darkness as if it were dim light, in shades of gray.'],FEYE=['Fey Ancestry',"Advantage on saves against being charmed, and magic can't put you to sleep."];
+const EN={
+ races:{
+  enano:{n:'Hill Dwarf',desc:'Tough, stubborn and hard to knock down. Pairs well with cleric, fighter, druid and paladin.',wp:'Battleaxe, handaxe, light hammer, warhammer',tl:"One artisan's tool: smith's, brewer's or mason's",tr:[DVE,['Dwarven Resilience','Advantage on saves against poison and resistance to poison damage.'],['Stonecunning','Double proficiency on History checks about the origin of stonework.'],['Dwarven Toughness','+1 hit point maximum per level (already added).'],['Steady Footing','Heavy armor does not reduce your speed.']]},
+  elfo:{n:'High Elf',desc:'Agile, long-lived and gifted with magic. Pairs well with wizard, rogue and ranger.',wp:'Longsword, shortsword, shortbow, longbow',tl:'',tr:[DVE,['Keen Senses','Proficiency in Perception (already checked).'],FEYE,['Trance','You meditate 4 hours instead of sleeping 8.'],['Cantrip','You know one wizard cantrip of your choice; you cast it with Intelligence.']]},
+  mediano:{n:'Lightfoot Halfling',desc:'Small, friendly and very lucky. Pairs well with rogue, bard and warlock.',wp:'',tl:'',tr:[['Lucky','When you roll a 1 on the d20 for an attack, check or save, you reroll it.'],['Brave','Advantage on saves against being frightened.'],['Halfling Nimbleness','You can move through the space of creatures larger than you.'],['Naturally Stealthy','You can hide behind a creature at least one size larger than you.']]},
+  humano:{n:'Human',desc:'Versatile and ambitious. Fits any class.',wp:'',tl:'',tr:[['Versatile','+1 to all six scores (already added).']]},
+  draconido:{n:'Dragonborn',desc:'Descendant of dragons who breathes their element. Pairs well with paladin, fighter, sorcerer and bard.',wp:'',tl:'',tr:[['Draconic Ancestry',"Your ancestor's color sets your breath weapon and your resistance."]]},
+  gnomo:{n:'Rock Gnome',desc:'Curious, tireless inventor, like the ones in Gnomengarde. Pairs well with wizard.',wp:'',tl:"Tinker's tools",tr:[DVE,['Gnome Cunning','Advantage on INT, WIS and CHA saves against magic.'],["Artificer's Lore",'Double proficiency on History checks about magic, alchemical or technological items.'],['Tinker','You build small clockwork devices: a toy, a fire starter or a music box.']]},
+  semielfo:{n:'Half-Elf',desc:'Between two worlds, charming and flexible. Pairs well with bard, warlock, paladin and sorcerer.',wp:'',tl:'',tr:[DVE,FEYE,['Skill Versatility','You gain two skills of your choice (step 4).'],['Ability Score Increase','+1 to two scores other than Charisma (choose below).']]},
+  semiorco:{n:'Half-Orc',desc:'Strong, intimidating and very hard to kill. Pairs well with barbarian, fighter and paladin.',wp:'',tl:'',tr:[DVE,['Menacing','Proficiency in Intimidation (already checked).'],['Relentless Endurance','When you drop to 0 HP without dying, you stay at 1 HP. Once per long rest.'],['Savage Attacks','On a melee critical hit, roll one extra weapon damage die.']]},
+  tiflin:{n:'Tiefling',desc:'Marked by an infernal bloodline, wary of the world. Pairs well with warlock, sorcerer and bard.',wp:'',tl:'',tr:[DVE,['Hellish Resistance','Resistance to fire damage.'],['Infernal Legacy','You know the thaumaturgy cantrip. At level 3, hellish rebuke, and at level 5, darkness, once per day each (with Charisma).']]}
+ },
+ cls:{
+  barbaro:{n:'Barbarian',ar:'Light, medium and shields',wp:'Simple and martial',tl:'',key:'Strength',desc:'Wild warrior who rages and takes punishment like no one else.',ft:[['Rage','Twice per long rest, as a bonus action: advantage on Strength checks and saves, +2 to melee damage with Strength and resistance to bludgeoning, piercing and slashing damage. Lasts 1 minute.'],['Unarmored Defense','Without armor, your AC is 10 + DEX + CON.']]},
+  bardo:{n:'Bard',ar:'Light',wp:'Simple, hand crossbow, longsword, rapier, shortsword',tl:'Three musical instruments',key:'Charisma',desc:'Performer with magic in their voice; supports, heals and deceives.',ft:[['Spellcasting','Bard spells with Charisma.'],['Bardic Inspiration','As a bonus action you give an ally a d6 to add to a roll. As many times as your CHA modifier (min. 1) per long rest.']],cj:'4 spells known'},
+  clerigo:{n:'Cleric',ar:'Light, medium, heavy and shields',wp:'Simple',tl:'',key:'Wisdom',desc:'Healer and warrior in the service of a god.',ft:[['Spellcasting','Cleric spells with Wisdom.'],['Life Domain','Proficiency with heavy armor. You always have bless and cure wounds prepared.'],['Disciple of Life','When you heal with a spell, the target regains 2 + the spell level extra HP.']],cj:'Prepare WIS mod. + 1 spells each day'},
+  druida:{n:'Druid',ar:'Light, medium and shields (never metal)',wp:'Club, dagger, dart, javelin, mace, quarterstaff, scimitar, sickle, sling, spear',tl:'Herbalism kit',key:'Wisdom',desc:'Guardian of nature who wields its magic.',ft:[['Druidic','You know the secret language of druids.'],['Spellcasting','Druid spells with Wisdom.']],cj:'Prepare WIS mod. + 1 spells each day'},
+  guerrero:{n:'Fighter',ar:'All armor and shields',wp:'Simple and martial',tl:'',key:'Strength or Dexterity',desc:'Master of weapons and armor. The simplest option to start with.',ft:[['Fighting Style','Choose one: Defense (+1 AC in armor), Dueling (+2 damage with a one-handed weapon), Great Weapon Fighting (reroll 1s and 2s on damage), Archery (+2 ranged), Protection or Two-Weapon Fighting.'],['Second Wind','As a bonus action you regain 1d10 + 1 HP. Once per short or long rest.']]},
+  monje:{n:'Monk',ar:'None',wp:'Simple and shortsword',tl:"One artisan's tool or one musical instrument",key:'Dexterity and Wisdom',desc:'Martial artist who fights with fists and agility.',ft:[['Unarmored Defense','Without armor or shield, your AC is 10 + DEX + WIS.'],['Martial Arts','You use DEX for unarmed strikes and monk weapons, which deal 1d4. After attacking you can make an extra unarmed strike as a bonus action.']]},
+  paladin:{n:'Paladin',ar:'All armor and shields',wp:'Simple and martial',tl:'',key:'Strength and Charisma',desc:'Holy knight sworn to protect and to smite.',ft:[['Divine Sense','You detect celestials, fiends and undead within 60 ft. 1 + CHA mod. times per long rest.'],['Lay on Hands','A pool of 5 HP per long rest to heal by touch.']]},
+  explorador:{n:'Ranger',ar:'Light, medium and shields',wp:'Simple and martial',tl:'',key:'Dexterity and Wisdom',desc:'Hunter and tracker of the wilds.',ft:[['Favored Enemy','Choose a type of creature: advantage to track it and recall facts about it, and you learn one of its languages.'],['Natural Explorer','Choose a terrain: you travel, track and forage better in it.']]},
+  picaro:{n:'Rogue',ar:'Light',wp:'Simple, hand crossbow, longsword, rapier, shortsword',tl:"Thieves' tools",key:'Dexterity',desc:'Stealthy and precise; strikes where it hurts most.',ft:[['Expertise',"Choose two skills you are proficient in (or thieves' tools): your proficiency bonus is doubled."],['Sneak Attack','Once per turn, +1d6 damage if you have advantage or an ally is next to the target.'],["Thieves' Cant",'A secret code for passing hidden messages.']]},
+  hechicero:{n:'Sorcerer',ar:'None',wp:'Dagger, dart, sling, quarterstaff, light crossbow',tl:'',key:'Charisma',desc:'Innate magic runs in their blood.',ft:[['Spellcasting','Sorcerer spells with Charisma.'],['Draconic Bloodline','+1 HP per level (already added); without armor your AC is 13 + DEX; you speak Draconic.']],cj:'2 spells known'},
+  brujo:{n:'Warlock',ar:'Light',wp:'Simple',tl:'',key:'Charisma',desc:'Gained their power from a pact with an otherworldly being.',ft:[['Patron: the Fiend','When you drop an enemy to 0 HP, you gain temporary HP equal to CHA mod. + level.'],['Pact Magic','Warlock spells with Charisma; your slot comes back on a short rest.']],cj:'2 spells known',esp:'1 (returns on a short rest)'},
+  mago:{n:'Wizard',ar:'None',wp:'Dagger, dart, sling, quarterstaff, light crossbow',tl:'',key:'Intelligence',desc:'Scholar of arcane magic, fragile but powerful.',ft:[['Spellcasting','Wizard spells with Intelligence, from your spellbook.'],['Arcane Recovery','After a short rest you recover one spell slot. Once per day.']],cj:'Spellbook with 6 spells; prepare INT mod. + 1'}
+ },
+ cx:{barbaro:['Tank and melee damage','Easy'],bardo:['Support, magic and talking','Medium'],clerigo:['Healing and support','Medium'],druida:['Nature magic and control','Hard'],guerrero:['Damage and defense with weapons','Easy'],monje:['Agile damage and mobility','Medium'],paladin:['Tank and healing','Medium'],explorador:['Ranged damage and exploration','Medium'],picaro:['Precise damage, stealth and skills','Medium'],hechicero:['Magic damage','Medium'],brujo:['Steady magic damage','Medium'],mago:['Versatile magic and control','Hard']},
+ skn:{acr:'Acrobatics',arc:'Arcana',atl:'Athletics',eng:'Deception',his:'History',inp:'Performance',itm:'Intimidation',inv:'Investigation',jdm:'Sleight of Hand',med:'Medicine',nat:'Nature',per:'Perception',psp:'Insight',prs:'Persuasion',rel:'Religion',sig:'Stealth',sup:'Survival',tca:'Animal Handling'},
+ skd:{acr:'Keep your balance, tumble and land on your feet.',arc:'Know about magic, spells, magic items and other planes.',atl:'Climb, jump, swim and grapple.',eng:'Lie convincingly.',his:'Recall kingdoms, wars, legends and famous people.',inp:'Act, sing, play or tell stories.',itm:'Threaten to get what you want.',inv:'Search for clues and work out what happened.',jdm:'Pick pockets and do tricks with your hands.',med:'Stabilize the wounded and diagnose illness.',nat:'Know about plants, animals and weather.',per:'Notice things: ambushes, sounds, details. The most used skill.',psp:'Tell whether someone is lying or what they feel.',prs:'Convince with good manners.',rel:'Know about gods, rites and holy symbols.',sig:'Hide and move without being seen.',sup:'Track, hunt and find your way in the wild.',tca:'Calm, train or ride animals.'},
+ abn:{fue:'Strength',des:'Dexterity',con:'Constitution',int:'Intelligence',sab:'Wisdom',car:'Charisma'},
+ abs:{fue:'STR',des:'DEX',con:'CON',int:'INT',sab:'WIS',car:'CHA'},
+ sty:{defensa:['Defense','+1 to AC while you wear armor.'],duelo:['Dueling','+2 damage with a one-handed melee weapon when you wield no other weapon.'],granarma:['Great Weapon Fighting','With a two-handed (or versatile, held in two hands) weapon you reroll 1s and 2s on damage dice.'],arco:['Archery','+2 to attack rolls with ranged weapons.'],proteccion:['Protection','With a shield, use your reaction to impose disadvantage on an attack against an ally within 5 ft.'],dosarmas:['Two-Weapon Fighting','When you attack with your second light weapon you also add your modifier to the damage.']},
+ anc:{negro:['Black','acid','5 × 30 ft line','DEX'],azul:['Blue','lightning','5 × 30 ft line','DEX'],laton:['Brass','fire','5 × 30 ft line','DEX'],bronce:['Bronze','lightning','5 × 30 ft line','DEX'],cobre:['Copper','acid','5 × 30 ft line','DEX'],oro:['Gold','fire','15 ft cone','DEX'],verde:['Green','poison','15 ft cone','CON'],rojo:['Red','fire','15 ft cone','DEX'],plata:['Silver','cold','15 ft cone','CON'],blanco:['White','cold','15 ft cone','CON']},
+ bg:{acolito:['Acolyte','','You served in a temple; you get shelter and healing there.'],animador:['Entertainer','Disguise kit, one musical instrument','You performed for audiences; you always find a place to perform.'],artesano:['Guild Artisan',"One artisan's tool",'Member of a guild that supports you and gives you contacts.'],charlatan:['Charlatan','Disguise kit, forgery kit','You lived off scams; you have a false identity ready.'],criminal:['Criminal',"Thieves' tools, one gaming set",'You have a trusted contact in the underworld.'],ermitano:['Hermit','Herbalism kit','You lived in seclusion and discovered an important secret.'],forastero:['Outlander','One musical instrument','You grew up far from civilization; you never get lost.'],heroe:['Folk Hero',"One artisan's tool, land vehicles",'Common folk admire you and hide you if needed.'],marinero:['Sailor',"Navigator's tools, water vehicles",'You get free passage on ships.'],noble:['Noble','One gaming set','From a good family; high society opens its doors to you.'],pilluelo:['Urchin',"Disguise kit, thieves' tools",'You grew up on the streets; you move through the city twice as fast.'],sabio:['Sage','',"Scholar; if you don't know something, you know where to find out."],soldado:['Soldier','One gaming set, land vehicles','You hold a military rank; soldiers respect you.']},
+ bgeq:{acolito:'holy symbol, prayer book, 5 sticks of incense, vestments and common clothes',animador:'musical instrument, a favor from an admirer and costume',artesano:"artisan's tools, letter of introduction from your guild and traveler's clothes",charlatan:'fine clothes, disguise kit and con tools',criminal:'crowbar and dark common clothes with a hood',ermitano:'scroll case full of notes, winter blanket, common clothes and herbalism kit',forastero:"staff, hunting trap, trophy from an animal and traveler's clothes",heroe:"artisan's tools, shovel, iron pot and common clothes",marinero:'belaying pin, 50 ft of silk rope, lucky charm and common clothes',noble:'fine clothes, signet ring and scroll of pedigree',pilluelo:'small knife, map of your home city, pet mouse, token from your parents and common clothes',sabio:'ink, quill, small knife, letter from a dead colleague and common clothes',soldado:'insignia of rank, trophy from a fallen enemy, a set of dice or cards and common clothes'},
+ sp:{acido:['Acid Splash','One target, or two next to each other, make a DEX save or take 1d6 acid.'],toque:['Chill Touch',"Spell attack: 1d8 necrotic and the target can't regain HP until your next turn."],luces:['Dancing Lights','Up to four floating lights you move at will.'],fuego:['Fire Bolt','Spell attack: 1d10 fire. Ignites objects.'],luz:['Light','An object shines like a torch for 1 hour.'],mano:['Mage Hand','A spectral hand moves light objects, opens doors or picks things up.'],reparar:['Mending','Fixes a small break in an object.'],mensaje:['Message','You whisper a message to a creature and it can reply.'],ilusion:['Minor Illusion','A sound or a small still image for 1 minute.'],veneno:['Poison Spray','CON save or 1d12 poison.'],presti:['Prestidigitation','Minor tricks: clean, light a candle, warm food, sparks, marks.'],escarcha:['Ray of Frost','Spell attack: 1d8 cold and its speed drops by 10 ft.'],agarre:['Shocking Grasp',"Spell attack (advantage against metal armor): 1d8 lightning and it can't take reactions."],certero:['True Strike','Your next attack against the target has advantage.'],burla:['Vicious Mockery','WIS save or 1d4 psychic and disadvantage on its next attack.'],guia:['Guidance','The target adds 1d4 to one ability check.'],resist:['Resistance','The target adds 1d4 to one saving throw.'],llama:['Sacred Flame','DEX save or 1d8 radiant; ignores cover.'],piedad:['Spare the Dying','You stabilize a creature at 0 HP.'],tauma:['Thaumaturgy','Wondrous signs: booming voice, tremors, flickering flames, doors flying open.'],druid:['Druidcraft','Minor nature effects: predict the weather, make a flower bloom, sparks, scents.'],producir:['Produce Flame','A flame in your hand that sheds light; you can throw it 30 ft: 1d8 fire.'],garrote:['Shillelagh','Your club or staff uses your spellcasting ability and deals 1d8.'],sobrenat:['Eldritch Blast',"Spell attack: 1d10 force. The warlock's signature damage cantrip."],amistad:['Animal Friendship','A beast of low intelligence makes a WIS save or is charmed for 24 hours.'],perdicion:['Bane','Up to three enemies subtract 1d4 from their attacks and saves.'],hechizar:['Charm Person','A humanoid makes a WIS save or treats you as a friend for 1 hour.'],idiomas:['Comprehend Languages','You understand any spoken or written language for 1 hour.'],curar:['Cure Wounds','You heal 1d8 + your spellcasting modifier.'],detmagia:['Detect Magic','You sense magic within 30 ft and see its aura.'],disfraz:['Disguise Self','You change your appearance for 1 hour.'],feerico:['Faerie Fire','Creatures in a 20 ft cube glow: attacks against them have advantage.'],pluma:['Feather Fall','Up to five creatures fall slowly and take no damage.'],palabra:['Healing Word','You heal 1d4 + your spellcasting modifier at range.'],heroismo:['Heroism',"The target can't be frightened and gains temporary HP each turn."],risa:['Hideous Laughter','WIS save or it falls prone laughing, incapacitated.'],identificar:['Identify','You learn what a magic item does.'],escritura:['Illusory Script','A written message that only the people you choose can read.'],zancada:['Longstrider','+10 ft of speed for 1 hour.'],imagen:['Silent Image','A visual illusion up to 15 ft across that you can move.'],dormir:['Sleep','Puts to sleep creatures totaling up to 5d8 HP, starting with the weakest.'],hablar:['Speak with Animals','You talk with beasts for 10 minutes.'],onda:['Thunderwave','CON save or 2d8 thunder and pushed 10 ft.'],sirviente:['Unseen Servant','An invisible force does simple tasks for 1 hour.'],bendicion:['Bless','Up to three allies add 1d4 to their attacks and saves.'],orden:['Command','One word (flee, drop, grovel, halt): WIS save or it obeys.'],agua:['Create or Destroy Water','You create or remove up to 10 gallons of water.'],detbien:['Detect Evil and Good','You sense celestials, fiends, fey, elementals, aberrations and undead within 30 ft.'],detveneno:['Detect Poison and Disease','You sense poisons and diseases within 30 ft.'],saeta:['Guiding Bolt','Spell attack: 4d6 radiant and the next attack against it has advantage.'],infligir:['Inflict Wounds','Spell attack: 3d10 necrotic.'],proteccion:['Protection from Evil and Good','Protects an ally from celestials, fiends, fey, elementals, aberrations and undead.'],purificar:['Purify Food and Drink','Removes poison and rot from food and drink.'],santuario:['Sanctuary','Anyone who wants to attack the target must succeed on a WIS save.'],escudofe:['Shield of Faith','+2 AC to a creature for 10 minutes.'],enmaranar:['Entangle','Plants in a 20 ft square: STR save or restrained.'],niebla:['Fog Cloud','A 20 ft radius sphere of fog that blocks vision.'],bayas:['Goodberry','Ten berries: each heals 1 HP and feeds you for a day.'],salto:['Jump','Triples your jump distance for 1 minute.'],ardientes:['Burning Hands','DEX save or 3d6 fire.'],color:['Color Spray','Blinds creatures totaling up to 6d10 HP, starting with the weakest.'],retirada:['Expeditious Retreat','You can Dash as a bonus action each turn.'],falsavida:['False Life','You gain 1d4 + 4 temporary HP for 1 hour.'],armadura:['Mage Armor','Without armor, your AC becomes 13 + DEX for 8 hours.'],proyectil:['Magic Missile','Three darts that always hit: 1d4 + 1 force each.'],escudo:['Shield','+5 AC until your next turn; blocks magic missile.'],reprension:['Hellish Rebuke','Whoever damaged you makes a DEX save or takes 2d10 fire.'],alarma:['Alarm','Warns you if someone enters an area for 8 hours.'],familiar:['Find Familiar','A spirit in the shape of a small animal that serves you.'],disco:['Floating Disk','A disk that carries up to 500 lb and follows you.'],grasa:['Grease','A slippery 10 ft square: DEX save or fall prone.']},
+ spl:{bardo:'spells known',clerigo:'prepared spells (WIS + 1); you change them after each long rest',druida:'prepared spells (WIS + 1); you change them after each long rest',hechicero:'spells known',brujo:'spells known (burning hands and command come from your patron)',mago:'spells in your spellbook; each day you prepare INT + 1 of them'},
+ wp:{garrote:'Club',daga:'Dagger',grangarrote:'Greatclub',hachamano:'Handaxe',jabalina:'Javelin',martilloligero:'Light hammer',maza:'Mace',baston:'Quarterstaff',hoz:'Sickle',lanza:'Spear',ballestaligera:'Light crossbow',dardo:'Dart',arcocorto:'Shortbow',honda:'Sling',hachabatalla:'Battleaxe',mangual:'Flail',guja:'Glaive',hachados:'Greataxe',espadon:'Greatsword',alabarda:'Halberd',espadalarga:'Longsword',mazo:'Maul',lucero:'Morningstar',pica:'Pike',estoque:'Rapier',cimitarra:'Scimitar',espadacorta:'Shortsword',tridente:'Trident',picoguerra:'War pick',martilloguerra:'Warhammer',latigo:'Whip',ballestamano:'Hand crossbow',ballestapesada:'Heavy crossbow',arcolargo:'Longbow'},
+ arm:{cuero:'Leather armor',escamas:'Scale mail',malla:'Chain mail'},
+ pk:{explorador:["Explorer's Pack",'backpack, bedroll, mess kit, tinderbox, 10 torches, 10 days of rations, waterskin and 50 ft of hempen rope'],mazmorras:["Dungeoneer's Pack",'backpack, crowbar, hammer, 10 pitons, 10 torches, tinderbox, 10 days of rations, waterskin and 50 ft of hempen rope'],sacerdote:["Priest's Pack",'backpack, blanket, 10 candles, tinderbox, alms box, 2 blocks of incense, censer, vestments, 2 days of rations and waterskin'],erudito:["Scholar's Pack",'backpack, book of lore, ink, ink pen, 10 sheets of parchment, little bag of sand and small knife'],artista:["Entertainer's Pack",'backpack, bedroll, 2 costumes, 5 candles, 5 days of rations, waterskin and disguise kit'],ladron:["Burglar's Pack",'backpack, bag of 1,000 ball bearings, 10 ft of string, bell, 5 candles, crowbar, hammer, 10 pitons, hooded lantern, 2 flasks of oil, 5 days of rations, tinderbox, waterskin and 50 ft of hempen rope'],diplomatico:["Diplomat's Pack",'chest, 2 cases for maps and scrolls, fine clothes, ink, ink pen, lamp, 2 flasks of oil, 5 sheets of paper, perfume, sealing wax and soap']}
+};
+for(const id in PK)W[PK[id][0]]=EN.pk[id][0];
+function swap(o,en){
+  if(!o||!en)return;
+  if(!o.__es)Object.defineProperty(o,'__es',{value:{},enumerable:false});
+  for(const f in en){if(!(f in o.__es))o.__es[f]=o[f];o[f]=LANG==='en'?en[f]:o.__es[f]}
+}
+const orig=(o,f)=>o.__es&&f in o.__es?o.__es[f]:o[f];
+function applyLang(){
+  RACES.forEach(r=>swap(r,EN.races[r.id]));
+  CLS.forEach(c=>{const e=EN.cls[c.id];swap(c,{n:e.n,ar:e.ar,wp:e.wp,tl:e.tl,key:e.key,desc:e.desc,ft:e.ft});if(c.cast){const ce={};if(e.cj)ce.cj=e.cj;if(e.esp)ce.esp=e.esp;swap(c.cast,ce)}});
+  swap(CX,EN.cx);swap(SKN,EN.skn);swap(SKD,EN.skd);swap(ABN,EN.abn);swap(ABS,EN.abs);
+  STY.forEach(s=>swap(s,{1:EN.sty[s[0]][0],2:EN.sty[s[0]][1]}));
+  ANC.forEach(a=>{const e=EN.anc[a[0]];swap(a,{1:e[0],2:e[1],3:e[2],4:e[3]})});
+  BG.forEach(b=>{const e=EN.bg[b.id];swap(b,{n:e[0],tl:e[1],d:e[2]})});
+  for(const id in BGEQ)swap(BGEQ[id],{0:EN.bgeq[id]});
+  for(const id in SP){const s=SP[id],e=EN.sp[id];swap(s,{0:e[0],4:e[1],1:W[orig(s,1)]||orig(s,1),2:W[orig(s,2)]||orig(s,2)})}
+  for(const id in SPL)swap(SPL[id],{lab:EN.spl[id]});
+  for(const id in WP){const w=WP[id];swap(w,{0:EN.wp[id],2:W[orig(w,2)]||orig(w,2)})}
+  for(const id in ARM)swap(ARM[id],{n:EN.arm[id]});
+  for(const id in PK)swap(PK[id],{0:EN.pk[id][0],1:EN.pk[id][1]});
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.es==null)el.dataset.es=el.innerHTML;el.innerHTML=LANG==='en'?el.dataset.en:el.dataset.es});
+  document.title=t('Creador de personajes','Character creator');
+  document.querySelectorAll('[data-act=lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
+}
+function wProf(k,id){
+  if(k.r&&(RWP[k.r.id]||[]).includes(id))return true;
+  const f=k.c&&WPF[k.c.id];if(!f)return false;
+  const [cat,list]=f.includes('+')?f.split('+'):(/^[sm]+$/.test(f)?[f,'']:['',f]);
+  return cat.includes(WP[id][3])||list.split(',').includes(id);
+}
+const aProf=(k,a)=>!!(k.c&&APF[k.c.id].includes(ARM[a].t));
+function pickList(k,t){return Object.keys(WP).filter(id=>{const w=WP[id];return w[3]===t[0]&&(t.length<2||w[4]==='cc')&&wProf(k,id)})}
+function visOpts(k,gi){
+  return EQ[k.c.id].g[gi].map((o,oi)=>oi).filter(oi=>EQ[k.c.id].g[gi][oi].it.every(code=>{const [t,a]=code.split(':');return t==='w'?wProf(k,a):t==='a'?aProf(k,a):true}));
+}
+function selOpt(k,gi){const v=visOpts(k,gi),s=st.eq.ch[gi];return v.includes(s)?s:v[0]}
+function inv(k){
+  const out={w:{},armor:null,shield:null,gear:[],packs:[],pickMiss:0};
+  const E=k.c&&EQ[k.c.id];
+  if(!E||st.eq.mode!=='pack')return out;
+  const add=(code,key)=>{const [t,a,b]=code.split(':');
+    if(t==='w')out.w[a]=(out.w[a]||0)+(+b||1);
+    else if(t==='a')out.armor=a;
+    else if(t==='sh')out.shield=a;
+    else if(t==='g')out.gear.push(a);
+    else if(t==='k')out.packs.push(a);
+    else if(t==='p'){const v=st.eq.pk[key];if(v&&pickList(k,a).includes(v))out.w[v]=(out.w[v]||0)+1;else out.pickMiss++}};
+  E.g.forEach((g,gi)=>{const oi=selOpt(k,gi);g[oi].it.forEach((code,ii)=>add(code,`${gi}-${oi}-${ii}`))});
+  E.fx.forEach((code,ii)=>add(code,'f-'+ii));
+  return out;
+}
+function acCalc(k,I){
+  const m=k.m,c=k.c;let ac,lab;
+  if(I.armor){const A=ARM[I.armor];ac=A.b+(A.d===9?m.des:Math.min(m.des,A.d));lab=A.n}
+  else if(c.id==='barbaro'){ac=10+m.des+m.con;lab=t('defensa sin armadura (10 + DES + CON)','unarmored defense (10 + DEX + CON)')}
+  else if(c.id==='monje'){ac=10+m.des+m.sab;lab=t('defensa sin armadura (10 + DES + SAB)','unarmored defense (10 + DEX + WIS)')}
+  else if(c.id==='hechicero'){ac=13+m.des;lab=t('escamas dracónicas (13 + DES)','draconic scales (13 + DEX)')}
+  else{ac=10+m.des;lab=t('sin armadura (10 + DES)','no armor (10 + DEX)')}
+  if(I.shield){ac+=2;lab+=' + '+x(I.shield).toLowerCase()}
+  if(I.armor&&st.cstyle==='defensa'){ac+=1;lab+=t(' + estilo Defensa',' + Defense style')}
+  return [ac,lab];
+}
+function attacks(k,I){
+  const m=k.m,c=k.c,small=k.r&&k.r.size==='Pequeño',rows=[];
+  for(const [id,q] of Object.entries(I.w)){
+    const w=WP[id],monkW=c&&c.id==='monje'&&(id==='espadacorta'||(w[3]==='s'&&w[4]==='cc'&&!/dos manos|pesada/.test(w[5])));
+    const ab=w[4]==='d'?'des':(w[5].includes('sutil')||monkW)?(m.des>m.fue?'des':'fue'):'fue';
+    const mod=m[ab],p=wProf(k,id),rng=w[4]==='d';
+    const bon=rng&&st.cstyle==='arco'?2:0,extra=[];
+    if(bon)extra.push(t('+2 por Combate con arco','+2 from Archery'));
+    if(!rng&&st.cstyle==='duelo'&&!w[5].includes('dos manos'))extra.push(t('+2 al daño si es tu única arma (Duelo)','+2 damage if it is your only weapon (Dueling)'));
+    if(!rng&&st.cstyle==='granarma'&&/dos manos|versátil/.test(w[5]))extra.push(t('repites 1 y 2 de daño a dos manos (Gran arma)','reroll 1s and 2s on damage two-handed (Great Weapon Fighting)'));
+    const pr=[xs(w[5]),p?'':t('sin competencia','not proficient'),small&&w[5].includes('pesada')?t('desventaja por ser Pequeño','disadvantage for being Small'):'',...extra].filter(Boolean).join('; ');
+    rows.push({n:w[0]+(q>1?' ×'+q:''),at:sg(mod+(p?2:0)+bon),dm:w[1]+(mod?sg(mod):'')+' '+w[2],pr});
+  }
+  if(c&&c.id==='monje'){const mod=Math.max(m.fue,m.des);rows.push({n:t('Golpe sin armas','Unarmed strike'),at:sg(mod+2),dm:'1d4'+sg(mod)+' '+x('contundente'),pr:t('artes marciales','martial arts')})}
+  return rows;
+}
+const ALIGN=['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'];
+const ARR=[15,14,13,12,10,8];
+const PBC={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
+const KEY='creador-pj-v1';
+const EX={ex:1,race:'enano',anc:'',hef:[],cls:'clerigo',method:'array',asg:{sab:0,con:1,fue:2,des:3,car:4,int:5},pb:{fue:8,des:8,con:8,int:8,sab:8,car:8},rolls:[],bg:'acolito',picks:[],cs:['med','his'],cstyle:'',exp:[],fenemy:'',fterrain:'',langs:['Celestial','Gnomo'],dtool:'Herramientas de herrero',docId:'',spT:['guia','llama','piedad'],sp1:['saeta','palabra','santuario','escudofe'],spE:[],eq:{cls:'clerigo',mode:'pack',ch:[0,2,0,0],pk:{},gold:null},nm:'Dorna Piedrahonda',pl:'',al:'Legal bueno',notes:'Ejemplo: sacerdotisa enana que cuida un pequeño templo cerca de Phandalin.'};
+const blank=()=>({ex:0,race:'',anc:'',hef:[],cls:'',method:'array',asg:{fue:-1,des:-1,con:-1,int:-1,sab:-1,car:-1},pb:{fue:8,des:8,con:8,int:8,sab:8,car:8},rolls:[],bg:'',picks:[],cs:[],cstyle:'',exp:[],fenemy:'',fterrain:'',langs:[],dtool:'',docId:'',spT:[],sp1:[],spE:[],eq:{cls:'',mode:'pack',ch:[],pk:{},gold:null},nm:'',pl:'',al:'',notes:''});
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
+if(!st||typeof st!=='object'||!st.asg)st=JSON.parse(JSON.stringify(EX));
+for(const f of ['spT','sp1','spE','cs','exp','langs','picks','hef'])if(!Array.isArray(st[f]))st[f]=[];
+for(const f of ['cstyle','fenemy','fterrain','dtool','docId'])if(typeof st[f]!=='string')st[f]='';
+const eqBlank=()=>({cls:st.cls,mode:'pack',ch:[],pk:{},gold:null});
+if(!st.eq||typeof st.eq!=='object')st.eq=eqBlank();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>Math.floor((s-10)/2);
+const sg=n=>(n>=0?'+':'')+n;
+const $=id=>document.getElementById(id);
+const pool=()=>st.method==='roll'?st.rolls.map(r=>r.v):ARR;
+const bonText=r=>Object.entries(r.bon).map(([k,v])=>r.id==='humano'?null:ABS[k]+' +'+v).filter(Boolean).join(', ')+(r.id==='humano'?t('+1 a todas','+1 to all'):'')+(r.hef?t(', +1 a dos',', +1 to two'):'');
+const pies=p=>LANG==='en'?p+' ft ('+String(p*0.3)+' m)':p+' pies ('+String(p*0.3).replace('.',',')+' m)';
+const sizeT=r=>r.size==='Pequeño'?t('Pequeño','Small'):t('Mediano','Medium');
+const andJ=a=>a.join(t(' y ',' and '));
+
+function calc(){
+  const r=RACES.find(x=>x.id===st.race),c=CLS.find(x=>x.id===st.cls),b=BG.find(x=>x.id===st.bg);
+  const base={},bonus={},score={},m={},miss=[];
+  const p=pool();
+  for(const a of AB){
+    bonus[a]=(r&&r.bon[a]||0)+(r&&r.hef&&st.hef.includes(a)?1:0);
+    if(st.method==='pb')base[a]=st.pb[a];
+    else base[a]=st.asg[a]>=0&&st.asg[a]<p.length?p[st.asg[a]]:null;
+    score[a]=base[a]==null?null:base[a]+bonus[a];
+    m[a]=score[a]==null?0:md(score[a]);
+  }
+  const fixed=new Map();
+  if(r)r.sk.forEach(s=>fixed.set(s,r.n));
+  const N=c?c.pick:0;
+  const clsList=c?(c.list==='any'?SK.map(s=>s[0]):c.list):[];
+  const cs=st.cs.slice(0,N).filter(Boolean);
+  let overlap=0;
+  if(b)b.sk.forEach(s=>{if(fixed.has(s)||cs.includes(s))overlap++;fixed.set(s,fixed.has(s)?fixed.get(s)+t(' y ',' and ')+b.n:b.n)});
+  const free=(r&&r.sx||0)+overlap;
+  const baseLangs=[...new Set([...(r?r.lang:[]),...(c&&CLANG[c.id]||[])])];
+  const lx=(r?r.lx:0)+(b?b.lx:0);
+  if(!r)miss.push(t('Elige una raza.','Choose a race.'));
+  if(r&&r.anc&&!st.anc)miss.push(t('Elige el color de tu ancestro dracónico.','Choose the color of your draconic ancestor.'));
+  if(r&&r.hef&&st.hef.length<2)miss.push(t('Elige dos puntuaciones para el +1 del semielfo.','Choose two scores for the half-elf +1.'));
+  if(r&&r.id==='enano'&&!st.dtool)miss.push(t('Elige tu herramienta de enano (paso 1).','Choose your dwarf tool (step 1).'));
+  if(!c)miss.push(t('Elige una clase.','Choose a class.'));
+  if(c&&cs.length<N)miss.push(t(`Elige ${N} habilidades de clase en el paso 2 (${cs.length}/${N}).`,`Choose ${N} class skills in step 2 (${cs.length}/${N}).`));
+  if(c&&c.id==='guerrero'&&!st.cstyle)miss.push(t('Elige tu estilo de combate (paso 2).','Choose your fighting style (step 2).'));
+  if(c&&c.id==='picaro'&&st.exp.filter(Boolean).length<2)miss.push(t('Elige tus dos pericias (paso 2).','Choose your two expertise picks (step 2).'));
+  if(c&&c.id==='explorador'&&(!st.fenemy||!st.fterrain))miss.push(t('Elige tu enemigo predilecto y tu terreno (paso 2).','Choose your favored enemy and terrain (step 2).'));
+  {const f=free-st.picks.length;if(f>0)miss.push(t(`Elige ${f} habilidad${f>1?'es':''} libre${f>1?'s':''} en el paso 4.`,`Choose ${f} free skill${f>1?'s':''} in step 4.`))}
+  {const n=st.langs.filter(Boolean).length;if(n<lx)miss.push(t(`Elige ${lx} idioma${lx>1?'s':''} extra en el paso 4 (${n}/${lx}).`,`Choose ${lx} extra language${lx>1?'s':''} in step 4 (${n}/${lx}).`))}
+  const un=AB.filter(a=>base[a]==null);
+  if(un.length)miss.push(t('Asigna: ','Assign: ')+un.map(a=>ABN[a]).join(', ')+'.');
+  if(st.method==='roll'&&!st.rolls.length)miss.push(t('Tira los dados de tus puntuaciones.','Roll the dice for your scores.'));
+  const left=27-AB.reduce((s,a)=>s+PBC[st.pb[a]],0);
+  if(st.method==='pb'&&left>0)miss.push(t('Te quedan '+left+' puntos por gastar.','You have '+left+' points left to spend.'));
+  if(!b)miss.push(t('Elige un trasfondo.','Choose a background.'));
+  const k={r,c,b,base,bonus,score,m,fixed,free,overlap,N,cs,clsList,baseLangs,lx,miss,left,un};
+  k.sp=spInfo(k);
+  const sp=k.sp;
+  if(sp.L){
+    if(st.spT.length<sp.trN)miss.push(t(`Elige ${sp.trN} trucos (${st.spT.length}/${sp.trN}).`,`Choose ${sp.trN} cantrips (${st.spT.length}/${sp.trN}).`));
+    if(sp.n1!=null&&st.sp1.length<sp.n1)miss.push(t(`Elige ${sp.n1} conjuros de nivel 1 (${st.sp1.length}/${sp.n1}).`,`Choose ${sp.n1} 1st-level spells (${st.sp1.length}/${sp.n1}).`));
+  }
+  if(sp.elf&&!st.spE.length)miss.push(t('Elige el truco de mago de tu raza élfica.','Choose the wizard cantrip from your elf race.'));
+  if(c&&st.eq.cls===st.cls){
+    k.inv=inv(k);
+    const pm=k.inv.pickMiss;
+    if(st.eq.mode==='pack'&&pm)miss.push(t(`Elige ${pm===1?'1 arma':pm+' armas'} en el paso de equipo.`,`Choose ${pm===1?'1 weapon':pm+' weapons'} in the equipment step.`));
+    if(st.eq.mode==='gold'&&st.eq.gold==null)miss.push(t('Tira tu oro inicial en el paso de equipo.','Roll your starting gold in the equipment step.'));
+  }else k.inv=inv({c:null});
+  return k;
+}
+const posList=(arr,n,ok)=>{const out=[];for(let i=0;i<n;i++){const v=arr[i];out.push(typeof v==='string'&&v&&ok(v)&&!out.includes(v)?v:'')}return out};
+const profPool=k=>[...new Set([...k.fixed.keys(),...k.cs,...st.picks]),'tl'];
+function prune(){
+  const k0=calc();
+  st.cs=posList(st.cs,k0.N,s=>k0.clsList.includes(s)&&!(k0.r&&k0.r.sk.includes(s)));
+  let k=calc();
+  st.picks=[...new Set(st.picks)].filter(s=>SKN[s]&&!k.fixed.has(s)&&!k.cs.includes(s)).slice(0,k.free);
+  k=calc();
+  const pp=profPool(k);
+  st.exp=k.c&&k.c.id==='picaro'?posList(st.exp,2,s=>pp.includes(s)):[];
+  if(!(k.c&&k.c.id==='guerrero'&&STY.some(s=>s[0]===st.cstyle)))st.cstyle='';
+  if(!(k.c&&k.c.id==='explorador')){st.fenemy='';st.fterrain=''}
+  if(!ENEM.includes(st.fenemy))st.fenemy='';
+  if(!TERR.includes(st.fterrain))st.fterrain='';
+  if(!(k.r&&k.r.id==='enano'&&DTOOL.includes(st.dtool)))st.dtool='';
+  st.langs=posList(st.langs,k.lx,v=>LANGS.includes(v)&&!k.baseLangs.includes(v));
+  if(!(k.r&&k.r.hef))st.hef=[];
+  if(!(k.r&&k.r.anc))st.anc='';
+  const sp=k.sp;
+  if(!sp.L){st.spT=[];st.sp1=[]}
+  else{
+    st.spT=st.spT.filter(s=>sp.L.tr.includes(s)&&!sp.racial.includes(s)).slice(0,sp.trN);
+    st.sp1=st.sp1.filter(s=>sp.L.c1.includes(s)&&!sp.fx.includes(s));
+    if(sp.n1!=null)st.sp1=st.sp1.slice(0,sp.n1);
+  }
+  st.spE=sp.elf?st.spE.filter(s=>WTR.includes(s)&&!st.spT.includes(s)).slice(0,1):[];
+  if(st.eq.cls!==st.cls)st.eq=eqBlank();
+}
+function itemLabel(k,code,key){
+  const [ty,a,b]=code.split(':');
+  if(ty==='w')return (+b>1?b+' × ':'')+WP[a][0];
+  if(ty==='a')return ARM[a].n;
+  if(ty==='sh'||ty==='g')return x(a);
+  if(ty==='k')return PK[a][0];
+  return pickSel(k,a,key);
+}
+const RECW={
+ enano:['hachabatalla','martilloguerra','picoguerra','hachados','mazo','hachamano','martilloligero','maza','lanza'],
+ elfo:['espadalarga','estoque','cimitarra','espadacorta','arcolargo','daga','lanza','arcocorto'],
+ mediano:['espadacorta','estoque','cimitarra','ballestamano','daga','hachamano','martilloligero','lanza','honda'],
+ humano:['espadalarga','hachabatalla','espadon','lucero','alabarda','mangual','maza','lanza','jabalina','baston'],
+ draconido:['espadon','hachados','guja','espadalarga','martilloguerra','alabarda','maza','jabalina','lanza'],
+ gnomo:['espadacorta','estoque','ballestamano','cimitarra','daga','martilloligero','maza','baston','ballestaligera'],
+ semielfo:['espadalarga','estoque','cimitarra','espadacorta','arcolargo','daga','lanza','baston'],
+ semiorco:['hachados','espadon','mazo','hachabatalla','guja','grangarrote','maza','jabalina','lanza'],
+ tiflin:['estoque','cimitarra','tridente','espadalarga','latigo','ballestamano','daga','lanza','baston']
+};
+const recFor=(k,ty)=>{const all=pickList(k,ty),rec=k.r?(RECW[k.r.id]||[]).filter(id=>all.includes(id)):[];return{all,rec,use:!st.allW&&rec.length>=2}};
+function pickSel(k,ty,key){
+  const L=LANG==='en'?{s:'a simple weapon',sm:'a simple melee weapon',m:'a martial weapon',mm:'a martial melee weapon'}[ty]:{s:'arma sencilla',sm:'arma sencilla cuerpo a cuerpo',m:'arma marcial',mm:'arma marcial cuerpo a cuerpo'}[ty];
+  const R=recFor(k,ty),cur=st.eq.pk[key],ch=t('Elige ','Choose ');
+  const list=R.use?R.rec.concat(cur&&R.all.includes(cur)&&!R.rec.includes(cur)?[cur]:[]):R.all;
+  return `<select data-pk="${key}" aria-label="${ch+L}"><option value="">${ch+L}…</option>${list.map(id=>`<option value="${id}"${st.eq.pk[key]===id?' selected':''}>${WP[id][0]} (${WP[id][1]})</option>`).join('')}</select>`;
+}
+function renderEquip(k){
+  const c=k.c,b=k.b;
+  if(!c){$('equip').innerHTML=`<p class="note">${t('Elige una clase para ver su equipo.','Choose a class to see its equipment.')}</p>`;return}
+  const E=EQ[c.id];
+  const seg=[['pack',t('Equipo de clase','Class equipment')],['gold',t('Oro para comprar','Gold to buy gear')]].map(([v,l])=>`<button class="btn" data-act="eqmode" data-m="${v}" aria-pressed="${st.eq.mode===v}">${l}</button>`).join('');
+  let h=`<div class="seg">${seg}</div>`;
+  if(st.eq.mode==='pack'){
+    h+=E.g.map((g,gi)=>{const sel=selOpt(k,gi);return `<fieldset class="eqg"><legend>${t('Elige una opción','Choose one option')}</legend>${visOpts(k,gi).map(oi=>{const o=g[oi],on=oi===sel,picks=on?o.it.map((code,ii)=>code.startsWith('p:')?itemLabel(k,code,`${gi}-${oi}-${ii}`):'').join(''):'';return `<div class="opt${on?' on':''}"><label><input type="radio" name="eq-${gi}" data-eqg="${gi}" value="${oi}"${on?' checked':''}> ${x(o.l)}</label>${picks?`<div class="pk">${picks}</div>`:''}</div>`}).join('')}</fieldset>`}).join('');
+    if(E.fx.length)h+=`<p><b>${t('Además recibes:','You also get:')}</b> ${E.fx.map((code,ii)=>itemLabel(k,code,'f-'+ii)).join(', ')}.</p>`;
+    if(h.includes('data-pk='))h+=`<p class="note">${st.allW?t('Estás viendo todas las armas que sabes usar.','You are seeing every weapon you can use.'):t(`Los menús de armas muestran las típicas de ${k.r?'un '+k.r.n.toLowerCase():'tu raza'}, para no abrumarte.`,`Weapon menus show the ones typical of ${k.r?'a '+k.r.n:'your race'}, to keep it simple.`)} <button class="btn sm" data-act="allw">${st.allW?t('Ver solo las recomendadas','Show only recommended'):t('Ver todas las armas','Show all weapons')}</button></p>`;
+    const I=k.inv;
+    if(I.packs.length)h+=I.packs.map(p=>`<p class="note">${PK[p][0]}: ${PK[p][1]}.</p>`).join('');
+  }else{
+    const dice=`${E.gold[0]}d4${E.gold[1]>1?' × '+E.gold[1]:''}`;
+    h+=`<p>${t(`Tiras ${dice} piezas de oro y compras tu equipo con el DM, usando la lista de precios de las Basic Rules.`,`Roll ${dice} gold pieces and buy your gear with the DM, using the Basic Rules price list.`)}</p><button class="btn pri" data-act="gold">${st.eq.gold==null?t('Tirar oro','Roll gold'):t('Tirar otra vez','Roll again')}</button>${st.eq.gold!=null?` <span class="big">${st.eq.gold} ${t('po','gp')}</span>`:''}`;
+  }
+  const be=b&&BGEQ[b.id];
+  h+=`<p style="margin-top:14px"><b>${t('De tu trasfondo','From your background')}${b?' ('+b.n+')':''}:</b> ${be?be[0]+t(' y ',' and ')+be[1]+' '+t('po','gp'):t('elige un trasfondo en el paso 4','choose a background in step 4')}.</p><p class="flash" id="eqFlash"></p>`;
+  $('equip').innerHTML=h;
+}
+function spCard(id,g,on,dis){
+  const s=SP[id];
+  return `<label class="spell${on?' on':''}"><input type="checkbox" data-sp="${g}" value="${id}"${on?' checked':''}${dis?' disabled':''}><span><b>${s[0]}</b><small>${s[1]} · ${s[2]}${s[3]?t(' · concentración',' · concentration'):''}</small><em>${s[4]}</em></span></label>`;
+}
+function spGroup(title,ids,g,arr,max,note){
+  const full=max!=null&&arr.length>=max;
+  const pill=max==null?`<span class="pill">${t('Asigna tus puntuaciones primero','Assign your scores first')}</span>`:`<span class="pill${full?' done':''}">${arr.length}/${max}</span>`;
+  return `<h3 class="sph">${title} ${pill}</h3>${note?`<p class="note" style="margin:0 0 8px">${note}</p>`:''}<div class="spells">${ids.map(id=>spCard(id,g,arr.includes(id),!arr.includes(id)&&(max==null||full))).join('')}</div>`;
+}
+function renderSpells(k){
+  const sp=k.sp,c=k.c;let h='';
+  if(sp.racial.length)h+=`<p class="choice">${t('<b>Tiflin:</b> ya conoces el truco <b>taumaturgia</b> (usa Carisma).','<b>Tiefling:</b> you already know the <b>thaumaturgy</b> cantrip (uses Charisma).')}</p>`;
+  if(sp.L){
+    const mod=k.score[c.cast.ab]==null?null:k.m[c.cast.ab];
+    h+=`<p class="lead">${t('Lanzas con','You cast with')} <b>${ABN[c.cast.ab]}</b>${mod==null?'':`: ${t('CD de salvación','save DC')} <b>${10+mod}</b>, ${t('ataque de conjuro','spell attack')} <b>${sg(2+mod)}</b>`}. ${t('Espacios de nivel 1','1st-level slots')}: <b>${c.cast.esp}</b>. ${t('Los trucos se lanzan sin gastar espacios.','Cantrips cost no slots.')}</p>`;
+    h+=spGroup(t('Trucos','Cantrips'),sp.L.tr.filter(s=>!sp.racial.includes(s)),'T',st.spT,sp.trN,'');
+    h+=spGroup(t('Conjuros de nivel 1','1st-level spells'),sp.L.c1.filter(s=>!sp.fx.includes(s)),'1',st.sp1,sp.n1,sp.L.lab.charAt(0).toUpperCase()+sp.L.lab.slice(1)+'.'+(sp.fx.length?t(' Además, siempre tienes preparados bendición y curar heridas por tu dominio.',' Your domain also keeps bless and cure wounds always prepared.'):''));
+  }else if(c){
+    h+=`<p class="note">${['paladin','explorador'].includes(c.id)?t('Tu clase gana conjuros a partir del nivel 2.','Your class gains spells from level 2.'):t('Tu clase no usa conjuros.','Your class does not use spells.')}</p>`;
+  }else h+=`<p class="note">${t('Elige una clase para ver sus conjuros.','Choose a class to see its spells.')}</p>`;
+  if(sp.elf)h+=spGroup(t('Truco de elfo alto','High elf cantrip'),WTR.filter(s=>!st.spT.includes(s)),'E',st.spE,1,t('Un truco de mago a tu elección; lo lanzas con Inteligencia.','One wizard cantrip of your choice; you cast it with Intelligence.'));
+  $('spells').innerHTML=h+'<p class="flash" id="spFlash"></p>';
+}
+function chips(list,cur,act,sub,icon,tip){
+  return list.map(o=>`<button class="chip${icon?' ic':''}" data-act="${act}" data-id="${o.id}" aria-pressed="${cur===o.id}"${tip?` aria-describedby="tip-${act}-${o.id}"`:''}>${icon?icon(o):''}<span><b>${o.n}</b><small>${sub(o)}</small></span>${tip?`<span class="tip" role="tooltip" id="tip-${act}-${o.id}">${tip(o)}</span>`:''}</button>`).join('');
+}
+const pill=(n,max)=>`<span class="pill${n>=max?' done':''}">${n}/${max}</span>`;
+const selBox=(id,lab,data,opts,cur,help)=>`<div class="sel"><label for="${id}">${lab}</label><select id="${id}"${data}><option value="">${t('Elige…','Choose…')}</option>${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===cur?' selected':''}>${esc(o[1])}</option>`).join('')}</select>${help!=null?`<small>${help}</small>`:''}</div>`;
+function renderRace(k){
+  $('raceChips').innerHTML=chips(RACES,st.race,'race',bonText,null,o=>`${o.desc} <i>${sizeT(o)} · ${pies(o.spd)}${o.dv?' · '+t('visión en la oscuridad','darkvision'):''}</i>`);
+  const r=k.r;
+  if(!r){$('raceDet').innerHTML=`<p class="note">${t('Toca una raza para ver qué te da.','Tap a race to see what it gives you.')}</p>`;return}
+  let extra='';
+  if(r.anc)extra=`<div class="choice"><label for="anc"><b>${t('Color del ancestro','Ancestor color')}</b></label> <select id="anc"><option value="">${t('Elige…','Choose…')}</option>${ANC.map(a=>`<option value="${a[0]}"${st.anc===a[0]?' selected':''}>${a[1]}: ${a[2]}, ${a[3]}</option>`).join('')}</select></div>`;
+  if(r.hef)extra=`<div class="choice"><b>${t('+1 a dos puntuaciones','+1 to two scores')}</b> (${st.hef.length}/2)<br>${AB.filter(a=>a!=='car').map(a=>`<label><input type="checkbox" data-hef="${a}"${st.hef.includes(a)?' checked':''}${!st.hef.includes(a)&&st.hef.length>=2?' disabled':''}> ${ABN[a]}</label>`).join('')}</div>`;
+  if(r.id==='enano')extra+=`<div class="choice">${selBox('dtool',t('<b>Herramienta de artesano</b> (eres competente con ella)',"<b>Artisan's tool</b> (you are proficient with it)"),'',DTOOL.map(v=>[v,x(v)]),st.dtool,null)}</div>`;
+  const langs=r.lang.map(x).join(', ')+(r.lx?' + '+r.lx+t(' a elegir (paso 4)',' of your choice (step 4)'):'');
+  $('raceDet').innerHTML=`<div class="det"><p class="lead">${r.desc}</p><dl class="facts"><div><dt>${t('Puntuaciones','Ability scores')}</dt><dd>${bonText(r)}</dd></div><div><dt>${t('Tamaño','Size')}</dt><dd>${sizeT(r)}</dd></div><div><dt>${t('Velocidad','Speed')}</dt><dd>${pies(r.spd)}</dd></div><div><dt>${t('Idiomas','Languages')}</dt><dd>${langs}</dd></div>${r.wp?`<div><dt>${t('Armas','Weapons')}</dt><dd>${r.wp}</dd></div>`:''}${r.tl?`<div><dt>${t('Herramientas','Tools')}</dt><dd>${r.tl}</dd></div>`:''}</dl>${extra}<ul class="traits">${r.tr.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')}</ul></div>`;
+}
+function renderCls(k){
+  $('clsChips').innerHTML=chips(CLS,st.cls,'cls',c=>CX[c.id][1]+' · d'+c.hd,c=>ico(c.id,34),c=>`${c.desc} <i>${CX[c.id][0]}. ${t('Puntuación clave','Key ability')}: ${c.key}.${c.cast?' '+t('Usa magia.','Uses magic.'):''}</i>`);
+  const c=k.c;
+  if(!c){$('clsDet').innerHTML=`<p class="note">${t('Toca una clase para ver qué te da.','Tap a class to see what it gives you.')}</p>`;return}
+  const cast=c.cast?`<div class="choice">${t(`<b>Magia.</b> Usa ${ABN[c.cast.ab]}. Trucos: ${c.cast.tr}. Conjuros: ${c.cast.cj}. Espacios de nivel 1: ${c.cast.esp}.`,`<b>Magic.</b> Uses ${ABN[c.cast.ab]}. Cantrips: ${c.cast.tr}. Spells: ${c.cast.cj}. 1st-level slots: ${c.cast.esp}.`)}</div>`:'';
+  const rs=k.r?k.r.sk:[],bs=k.b?k.b.sk:[];
+  const sels=Array.from({length:k.N},(_,i)=>{const cur=st.cs[i]||'';
+    const opts=k.clsList.filter(s=>!rs.includes(s)&&(s===cur||!st.cs.includes(s))).map(s=>[s,`${SKN[s]} (${ABS[SKA[s]]})${bs.includes(s)?t(' · ya te la da tu trasfondo',' · your background already gives it'):''}`]);
+    return selBox('cs-'+i,t('Habilidad ','Skill ')+(i+1),` data-cs="${i}"`,opts,cur,cur?SKD[cur]:'');}).join('');
+  const raceNote=rs.filter(s=>k.clsList.includes(s)).map(s=>SKN[s]);
+  let ch=`<h3 class="sph">${t(`Elige ${k.N} habilidades de tu clase`,`Choose ${k.N} class skills`)} ${pill(k.cs.length,k.N)}</h3><p class="hint">${t('Eres bueno en ellas: sumas +2 a esas tiradas. En el paso 4 aparecen ya marcadas.','You are good at them: you add +2 to those rolls. They show up already checked in step 4.')}${raceNote.length?' '+andJ(raceNote)+t(' ya te la da tu raza, por eso no aparece.',' already comes from your race, so it is not listed.'):''}</p><div class="sels">${sels}</div><details class="newbie"><summary>${t('¿Qué hace cada habilidad?','What does each skill do?')}</summary><dl class="glos">${k.clsList.map(s=>`<dt>${SKN[s]} (${ABS[SKA[s]]})</dt><dd>${SKD[s]}</dd>`).join('')}</dl></details>`;
+  if(c.id==='guerrero')ch+=`<h3 class="sph">${t('Estilo de combate','Fighting style')} ${pill(st.cstyle?1:0,1)}</h3><p class="hint newbie">${t('¿Escudo y armadura pesada? Defensa o Protección. ¿Arma grande a dos manos? Gran arma. ¿Arco? Combate con arco. ¿Espada y escudo para pegar fuerte? Duelo.','Shield and heavy armor? Defense or Protection. Big two-handed weapon? Great Weapon Fighting. Bow? Archery. Sword and shield to hit hard? Dueling.')}</p><div class="styles">${STY.map(s=>`<label class="spell${st.cstyle===s[0]?' on':''}"><input type="radio" name="cstyle" data-style="${s[0]}"${st.cstyle===s[0]?' checked':''}><span><b>${s[1]}</b><em>${s[2]}</em></span></label>`).join('')}</div>`;
+  if(c.id==='picaro'){const pp=profPool(k);
+    ch+=`<h3 class="sph">${t('Pericia','Expertise')} ${pill(st.exp.filter(Boolean).length,2)}</h3><p class="hint">${t('Dos habilidades en las que ya eres competente (o tus herramientas de ladrón): sumas el doble de competencia (+4). Si eliges tu trasfondo después, vuelve aquí: aparecerán sus habilidades.',"Two skills you are already proficient in (or your thieves' tools): you add double proficiency (+4). If you choose your background later, come back here: its skills will show up.")}</p><div class="sels">${[0,1].map(i=>{const cur=st.exp[i]||'';return selBox('ex-'+i,t('Pericia ','Expertise ')+(i+1),` data-exp="${i}"`,pp.filter(s=>s===cur||!st.exp.includes(s)).map(s=>[s,s==='tl'?x('Herramientas de ladrón'):SKN[s]]),cur,null)}).join('')}</div>`}
+  if(c.id==='explorador')ch+=`<h3 class="sph">${t('Tu presa y tu terreno','Your prey and your terrain')} ${pill((st.fenemy?1:0)+(st.fterrain?1:0),2)}</h3><p class="hint newbie">${t('En la zona de Phandalin abundan orcos, goblins, bestias y dragones; bosque y montaña son buenos terrenos. Pregúntale al DM si dudas.','Around Phandalin you will meet plenty of orcs, goblins, beasts and dragons; forest and mountain are good terrains. Ask the DM if unsure.')}</p><div class="sels">${selBox('fenemy',t('Enemigo predilecto','Favored enemy'),'',ENEM.map(v=>[v,x(v)]),st.fenemy,null)}${selBox('fterrain',t('Terreno predilecto','Favored terrain'),'',TERR.map(v=>[v,x(v)]),st.fterrain,null)}</div>`;
+  $('clsDet').innerHTML=`<div class="det"><div class="chead"><div class="badge">${ico(c.id,96)}</div><div><div class="tags"><span class="pill">${CX[c.id][0]}</span><span class="pill">${t('Dificultad','Difficulty')}: ${CX[c.id][1]}</span></div><p class="lead">${c.desc}</p></div></div><dl class="facts"><div><dt>${t('Dado de golpe','Hit die')}</dt><dd>d${c.hd} (${t('PG a nivel 1','HP at level 1')}: ${c.hd} + CON)</dd></div><div><dt>${t('Puntuación clave','Key ability')}</dt><dd>${c.key}</dd></div><div><dt>${t('Salvaciones','Saving throws')}</dt><dd>${c.sv.map(a=>ABN[a]).join(', ')}</dd></div><div><dt>${t('Armadura','Armor')}</dt><dd>${c.ar}</dd></div><div><dt>${t('Armas','Weapons')}</dt><dd>${c.wp}</dd></div>${c.tl?`<div><dt>${t('Herramientas','Tools')}</dt><dd>${c.tl}</dd></div>`:''}</dl>${cast}<ul class="traits">${c.ft.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')}<li>${t('<b>Equipo inicial.</b> Lo eliges en el paso 6.','<b>Starting equipment.</b> You choose it in step 6.')}</li></ul>${ch}<p class="flash" id="clsFlash"></p></div>`;
+}
+function renderScores(k){
+  const p=pool();
+  const seg=[['array',t('Arreglo estándar','Standard array')],['pb',t('Compra de puntos','Point buy')],['roll',t('Tirar dados','Roll dice')]].map(([v,l])=>`<button class="btn" data-act="method" data-m="${v}" aria-pressed="${st.method===v}">${l}</button>`).join('');
+  const help=(LANG==='en'?{array:'Spread 15, 14, 13, 12, 10 and 8. The fastest and most balanced.',pb:'All start at 8; you have 27 points. Raising to 14 or 15 costs more.',roll:'Roll 4d6 six times and drop the lowest die. More excitement, more risk.'}:{array:'Reparte 15, 14, 13, 12, 10 y 8. Lo más rápido y parejo.',pb:'Todas empiezan en 8; tienes 27 puntos. Subir a 14 o 15 cuesta más.',roll:'Tira 4d6 seis veces y quita el dado más bajo. Más emoción, más riesgo.'})[st.method];
+  let top='';
+  if(st.method==='pb')top=`<p class="big">${t('Puntos restantes','Points left')}: ${k.left} / 27</p>`;
+  if(st.method==='roll')top=`<button class="btn pri" data-act="roll">${st.rolls.length?t('Tirar otra vez','Roll again'):t('Tirar 4d6 × 6','Roll 4d6 × 6')}</button>${st.rolls.length?`<div class="dice">${st.rolls.map(r=>`<span class="roll">${r.d.map((d,i)=>i===r.low?`<s>${d}</s>`:d).join(' ')} = <b>${r.v}</b></span>`).join('')}</div>`:''}`;
+  if(st.method!=='pb'&&k.c)top+=` <button class="btn" data-act="suggest">${t('Acomodar según mi clase','Arrange for my class')}</button>`;
+  const used=AB.map(a=>st.asg[a]);
+  const rows=AB.map(a=>{
+    let ctl;
+    if(st.method==='pb'){const v=st.pb[a],next=v<15?PBC[v+1]-PBC[v]:99;ctl=`<span class="pb"><button data-act="pb" data-ab="${a}" data-d="-1" aria-label="${t('Bajar','Lower')} ${ABN[a]}"${v<=8?' disabled':''}>−</button><b class="big">${v}</b><button data-act="pb" data-ab="${a}" data-d="1" aria-label="${t('Subir','Raise')} ${ABN[a]}"${v>=15||next>k.left?' disabled':''}>+</button></span>`}
+    else ctl=`<select id="as-${a}" data-ab="${a}" aria-label="${ABN[a]}"${!p.length?' disabled':''}><option value="-1">—</option>${p.map((v,i)=>`<option value="${i}"${st.asg[a]===i?' selected':''}${used.includes(i)&&st.asg[a]!==i?' disabled':''}>${v}</option>`).join('')}</select>`;
+    const sc=k.score[a];
+    return `<tr><td><b>${ABN[a]}</b></td><td>${ctl}</td><td class="n">${k.bonus[a]?sg(k.bonus[a]):'—'}</td><td class="n big">${sc??'—'}</td><td class="n big">${sc==null?'—':sg(md(sc))}</td></tr>`;
+  }).join('');
+  $('scores').innerHTML=`<div class="seg">${seg}</div><p class="hint">${help}</p>${top}<div class="scroll"><table><thead><tr><th>${t('Puntuación','Ability')}</th><th>Base</th><th class="n">${t('Raza','Race')}</th><th class="n">Total</th><th class="n">Mod.</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function renderSkills(k){
+  $('bgChips').innerHTML=chips(BG,st.bg,'bg',b=>b.sk.map(s=>SKN[s]).join(', '),null,b=>`${b.d}${b.tl?` <i>${t('Herramientas','Tools')}: ${b.tl}.</i>`:''}${b.lx?` <i>${t('Idiomas extra','Extra languages')}: ${b.lx}.</i>`:''}`);
+  const pills=[];
+  if(k.c)pills.push(`<span class="pill${k.cs.length>=k.N?' done':''}">${t('De clase (paso 2)','Class (step 2)')}: ${k.cs.length}/${k.N}</span>`);
+  if(k.free)pills.push(`<span class="pill${st.picks.length>=k.free?' done':''}">${t('Libres','Free')}: ${st.picks.length}/${k.free}</span>`);
+  const b=k.b;
+  const info=b?`<p class="lead" style="margin-top:14px">${b.d}${b.tl?' '+t('Herramientas','Tools')+': '+b.tl+'.':''}${b.lx?' '+t('Idiomas extra','Extra languages')+': '+b.lx+'.':''}</p>`:`<p class="note">${t('Toca un trasfondo.','Tap a background.')}</p>`;
+  const notes=[];
+  if(k.r&&k.r.sx)notes.push(t('Como semielfo eliges 2 habilidades libres.','As a half-elf you choose 2 free skills.'));
+  if(k.overlap)notes.push(LANG==='en'?`Your background repeats ${k.overlap===1?'a skill':k.overlap+' skills'} you already had: you choose ${k.overlap===1?'a free one':k.overlap+' free ones'} instead.`:`Tu trasfondo repite ${k.overlap===1?'una habilidad':k.overlap+' habilidades'} que ya tenías: a cambio eliges ${k.overlap===1?'una libre':k.overlap+' libres'}.`);
+  if(k.free)notes.push(t('Toca las casillas libres para elegir.','Tap the free boxes to choose.'));
+  else notes.push(t('Las marcadas vienen de tu raza, tu clase y tu trasfondo. Las de clase se cambian en el paso 2.','Checked ones come from your race, class and background. Class skills are changed in step 2.'));
+  const list=SK.map(([id,,a])=>{
+    const tags=[],fx=k.fixed.get(id);if(fx)tags.push(fx);if(k.cs.includes(id))tags.push(t('Clase','Class'));
+    const lock=tags.length>0,pk=st.picks.includes(id),on=lock||pk;
+    if(pk)tags.push(t('Libre','Free'));
+    const dis=lock||(!pk&&st.picks.length>=k.free);
+    return `<label for="sk-${id}" class="${lock?'lock':''}${on?' on':''}"><input type="checkbox" id="sk-${id}" data-sk="${id}"${on?' checked':''}${dis?' disabled':''}><span>${SKN[id]} <small>(${ABS[a]})</small><em>${SKD[id]}</em></span><span class="tag">${esc(andJ(tags))}</span></label>`;
+  }).join('');
+  let lang='';
+  if(k.r){
+    const sels=Array.from({length:k.lx},(_,i)=>{const cur=st.langs[i]||'';return selBox('lg-'+i,t('Idioma ','Language ')+(i+1),` data-lang="${i}"`,LANGS.filter(l=>!k.baseLangs.includes(l)&&(l===cur||!st.langs.includes(l))).map(l=>[l,x(l)+(EXOTIC.includes(l)?t(' (exótico)',' (exotic)'):'')]),cur,null)}).join('');
+    lang=`<h3 class="sph">${t('Idiomas','Languages')}${k.lx?' '+pill(st.langs.filter(Boolean).length,k.lx):''}</h3><p>${t('Ya hablas','You already speak')}: <b>${k.baseLangs.map(x).join(', ')}</b>.</p>${k.lx?`<div class="sels">${sels}</div><p class="note newbie">${t('Los exóticos son raros; pregúntale al DM antes de elegir uno.','Exotic languages are rare; ask the DM before choosing one.')}</p>`:''}`;
+  }
+  $('skills').innerHTML=`${info}<div class="count">${pills.join('')}</div><p class="hint">${notes.join(' ')}</p><div class="skills">${list}</div><p class="flash" id="flash"></p>${lang}`;
+}
+function sheetData(k){
+  const r=k.r,c=k.c,m=k.m,ok=!k.un.length;
+  const prof=2,profSk=new Set([...k.fixed.keys(),...k.cs,...st.picks]),exS=new Set(st.exp.filter(Boolean));
+  const hp=c&&ok?c.hd+m.con+(r&&r.hp||0)+(c.hp||0):null;
+  const I=k.inv,ac=c&&ok?acCalc(k,I):null;
+  const A=I.armor&&ARM[I.armor],eqNotes=[];
+  let spdP=r?r.spd:null;
+  if(A&&A.fue&&ok&&k.score.fue<A.fue&&!(r&&r.id==='enano')){spdP-=10;eqNotes.push(t(`${A.n} sin FUE ${A.fue}: −3 m de velocidad.`,`${A.n} without STR ${A.fue}: −10 ft of speed.`))}
+  if(A&&A.sig)eqNotes.push(t(`${A.n}: desventaja en Sigilo.`,`${A.n}: disadvantage on Stealth.`));
+  if(!I.armor&&ok&&st.sp1.includes('armadura'))eqNotes.push(t(`Con armadura de mago tu CA sube a ${13+m.des}.`,`With mage armor your AC rises to ${13+m.des}.`));
+  const atks=ok?attacks(k,I):[];
+  const be=k.b&&BGEQ[k.b.id];
+  const gold=(be?be[1]:0)+(st.eq.mode==='gold'&&st.eq.gold!=null?st.eq.gold:0);
+  const items=[A&&A.n,I.shield&&x(I.shield),...Object.entries(I.w).map(([id,q])=>(q>1?q+' × ':'')+WP[id][0]),...I.gear.map(x),...I.packs.map(p=>PK[p][0]+' ('+PK[p][1]+')'),be&&be[0].charAt(0).toUpperCase()+be[0].slice(1)].filter(Boolean);
+  const sk=SK.map(([id,,a])=>({n:SKN[id]+(exS.has(id)?' ★':''),p:profSk.has(id),v:m[a]+(profSk.has(id)?prof*(exS.has(id)?2:1):0),id}));
+  const per=sk.find(s=>s.id==='per');
+  const sv=AB.map(a=>({n:ABN[a],p:!!(c&&c.sv.includes(a)),v:m[a]+(c&&c.sv.includes(a)?prof:0)}));
+  const anc=ANC.find(a=>a[0]===st.anc);
+  const sty=STY.find(s=>s[0]===st.cstyle);
+  const exN=[...exS].map(s=>s==='tl'?x('Herramientas de ladrón').toLowerCase():SKN[s]);
+  const is=(f,es)=>f[0]===es||f[0]===W[es];
+  const traits=[...(r?r.tr:[]),...(c?c.ft:[]).map(f=>
+    is(f,'Estilo de combate')&&sty?[x('Estilo de combate')+': '+sty[1],sty[2]]:
+    is(f,'Pericia')&&exN.length?[x('Pericia'),t(`Competencia doble (★) en ${andJ(exN)}.`,`Double proficiency (★) in ${andJ(exN)}.`)]:
+    is(f,'Enemigo predilecto')&&st.fenemy?[x('Enemigo predilecto')+': '+x(st.fenemy),f[1]]:
+    is(f,'Explorador nato')&&st.fterrain?[x('Explorador nato')+': '+x(st.fterrain),f[1]]:f)];
+  if(anc)traits.push(
+    [t('Arma de aliento','Breath Weapon'),t(`Acción: ${anc[2]} en ${anc[3]}. Salvación de ${anc[4]} CD ${8+m.con+prof}; 2d6 de daño, la mitad si la supera. Una vez por descanso corto.`,`Action: ${anc[2]} in a ${anc[3]}. ${anc[4]} save DC ${8+m.con+prof}; 2d6 damage, half on a success. Once per short rest.`)],
+    [t('Resistencia dracónica','Draconic Resistance'),t('Resistencia al daño de '+anc[2]+'.','Resistance to '+anc[2]+' damage.')]);
+  const chosen=st.langs.filter(Boolean),pend=k.lx-chosen.length;
+  const langs=[...k.baseLangs,...chosen].map(x).join(', ')+(pend>0?' + '+pend+t(' por elegir',' to choose'):'');
+  const tools=[c&&c.tl,r&&(r.id==='enano'?(st.dtool?x(st.dtool):r.tl):r.tl),k.b&&k.b.tl].filter(Boolean).join('; ');
+  const weap=[c&&c.wp,r&&r.wp].filter(Boolean).join('; ');
+  const cast=c&&c.cast&&ok?{ab:ABN[c.cast.ab],dc:8+prof+m[c.cast.ab],at:prof+m[c.cast.ab],tr:c.cast.tr+(r&&r.id==='elfo'&&c.id==='mago'?t(' (+1 de elfo)',' (+1 from elf)'):''),cj:c.cast.cj,esp:c.cast.esp}:null;
+  const nm=a=>a.map(s=>SP[s][0]);
+  const spells={tr:[...nm(st.spT),...nm(k.sp.racial).map(v=>v+t(' (tiflin, CAR)',' (tiefling, CHA)')),...nm(st.spE).map(v=>v+t(' (elfo, INT)',' (elf, INT)'))],c1:nm(st.sp1),fx:nm(k.sp.fx)};
+  return {hp,ac,sk,sv,per:per.v,traits,langs,tools,weap,cast,ok,prof,spells,spd:spdP==null?'—':pies(spdP),eqNotes,atks,gold,items};
+}
+function renderSheet(k){
+  const d=sheetData(k),r=k.r,c=k.c,b=k.b;
+  const name=st.nm.trim()||t('Sin nombre','No name');
+  const line=[r&&r.n,c&&c.n+t(' nivel 1',' level 1'),b&&b.n,st.al&&x(st.al)].filter(Boolean).map(esc).join(' · ')||t('Elige raza y clase','Choose race and class');
+  const warn=k.miss.length?`<div class="warn"><b>${t('Falta para terminar:','Still to do:')}</b><ul>${k.miss.map(v=>`<li>${v}</li>`).join('')}</ul></div>`:'';
+  const abil=AB.map(a=>`<div class="ab"><small>${ABS[a]}</small><b>${k.score[a]==null?'—':sg(k.m[a])}</b><span>${k.score[a]??t('sin asignar','unassigned')}</span></div>`).join('');
+  const q=v=>v==null?'—':v;
+  const spd=d.spd;
+  const atk=d.atks.length?`<h3>${t('Ataques','Attacks')}</h3><div class="scroll"><table class="atk"><thead><tr><th>${t('Arma','Weapon')}</th><th class="n">${t('Ataque','Attack')}</th><th>${t('Daño','Damage')}</th></tr></thead><tbody>${d.atks.map(a=>`<tr><td><b>${a.n}</b>${a.pr?`<small>${a.pr}</small>`:''}</td><td class="n big">${a.at}</td><td>${a.dm}</td></tr>`).join('')}</tbody></table></div>`:'';
+  const eqh=`<h3>${t('Equipo','Equipment')}</h3><div class="small">${d.items.length?`<ul class="traits">${d.items.map(v=>`<li>${v}</li>`).join('')}</ul>`:`<p>${t('Elige clase y trasfondo.','Choose class and background.')}</p>`}<p><b>${t('Oro','Gold')}:</b> ${d.gold} ${t('po','gp')}</p>${d.eqNotes.map(v=>`<p>${v}</p>`).join('')}</div>`;
+  const stats=`<div class="st"><small>${t('Clase de armadura','Armor class')}</small><b>${d.ac?d.ac[0]:'—'}</b></div><div class="st"><small>${t('Puntos de golpe','Hit points')}</small><b>${q(d.hp)}</b></div><div class="st"><small>${t('Iniciativa','Initiative')}</small><b>${d.ok?sg(k.m.des):'—'}</b></div><div class="st"><small>${t('Velocidad','Speed')}</small><b style="font-size:16px">${spd}</b></div><div class="st"><small>${t('Competencia','Proficiency')}</small><b>+2</b></div><div class="st"><small>${t('Percepción pasiva','Passive Perception')}</small><b>${d.ok?10+d.per:'—'}</b></div>`;
+  const li=v=>`<li class="${v.p?'p':''}">${v.n}<b>${d.ok?sg(v.v):'—'}</b></li>`;
+  const S=d.spells,hasSp=S.tr.length||S.c1.length||S.fx.length;
+  const dom=t(' (dominio)',' (domain)');
+  const cast=d.cast||hasSp?`<h3>${t('Magia','Magic')}</h3><div class="small">${d.cast?`<p>${t('Característica','Ability')}: <b>${d.cast.ab}</b> · ${t('CD de salvación','Save DC')} <b>${d.cast.dc}</b> · ${t('Ataque de conjuro','Spell attack')} <b>${sg(d.cast.at)}</b> · ${t('Espacios de nivel 1','1st-level slots')}: <b>${d.cast.esp}</b></p>`:''}${S.tr.length?`<p><b>${t('Trucos','Cantrips')}:</b> ${S.tr.join(', ')}</p>`:''}${S.c1.length||S.fx.length?`<p><b>${t('Nivel 1','Level 1')}:</b> ${[...S.fx.map(v=>v+dom),...S.c1].join(', ')}</p>`:''}</div>`:'';
+  const notes=st.notes.trim()?`<h3>${t('Personalidad e historia','Personality and backstory')}</h3><p class="small" style="white-space:pre-wrap">${esc(st.notes)}</p>`:'';
+  $('ficha').innerHTML=`<h2>${esc(name)}</h2><p class="sub">${line}${st.pl.trim()?' · '+t('Jugador','Player')+': '+esc(st.pl):''}</p>${st.ex?`<p class="note" style="margin-top:-6px">${t('Personaje de ejemplo: toca «Empezar de nuevo» para crear el tuyo.','Sample character: tap “Start over” to create yours.')}</p>`:''}${warn}<div class="abil">${abil}</div><div class="stats">${stats}</div>${d.ac?`<p class="note" style="margin-top:-8px">${t('CA con','AC with')} ${d.ac[1]}.</p>`:''}<div class="two"><div><h3>${t('Salvaciones','Saving throws')}</h3><ul class="list">${d.sv.map(li).join('')}</ul></div><div><h3>${t('Habilidades','Skills')}</h3><ul class="list">${d.sk.map(li).join('')}</ul>${st.exp.some(Boolean)?`<p class="note">${t('★ = pericia: competencia doble.','★ = expertise: double proficiency.')}</p>`:''}</div></div>${atk}${cast}<h3>${t('Rasgos','Traits')}</h3><ul class="traits small">${d.traits.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')||`<li>${t('Elige raza y clase.','Choose race and class.')}</li>`}</ul><h3>${t('Competencias e idiomas','Proficiencies and languages')}</h3><div class="small"><p><b>${t('Armadura','Armor')}:</b> ${c?c.ar:'—'}</p><p><b>${t('Armas','Weapons')}:</b> ${d.weap||'—'}</p><p><b>${t('Herramientas','Tools')}:</b> ${d.tools||'—'}</p><p><b>${t('Idiomas','Languages')}:</b> ${d.langs||'—'}</p></div>${eqh}${notes}<div class="acts"><button class="btn pri" data-act="copy">${t('Copiar ficha','Copy sheet')}</button><a class="btn" href="#regStep">${t('Guardar para el DM','Save for the DM')}</a><button class="btn" data-act="reset" id="resetBtn">${t('Empezar de nuevo','Start over')}</button></div><p class="note" id="copyMsg"></p><div id="copyBox"></div>`;
+  $('mbarTxt').textContent=`${name} · ${[r&&r.n,c&&c.n].filter(Boolean).join(' ')||t('sin raza ni clase','no race or class')} · ${t('CA','AC')} ${d.ac?d.ac[0]:'—'} · ${t('PG','HP')} ${q(d.hp)}`;
+}
+function sheetText(k){
+  const d=sheetData(k),r=k.r,c=k.c,b=k.b;
+  const L=[],dom=t(' (dominio)',' (domain)');
+  L.push((st.nm.trim()||t('Sin nombre','No name'))+(st.pl.trim()?t(' (jugador: ',' (player: ')+st.pl.trim()+')':''));
+  L.push([r&&r.n,c&&c.n+t(' nivel 1',' level 1'),b&&b.n,st.al&&x(st.al)].filter(Boolean).join(' · '));
+  L.push('');
+  L.push(AB.map(a=>ABS[a]+' '+(k.score[a]??'—')+(k.score[a]==null?'':' ('+sg(k.m[a])+')')).join('  '));
+  L.push(`${t('CA','AC')} ${d.ac?d.ac[0]+' ('+d.ac[1]+')':'—'} · ${t('PG','HP')} ${d.hp??'—'} · ${t('Iniciativa','Initiative')} ${d.ok?sg(k.m.des):'—'} · ${t('Velocidad','Speed')} ${d.spd} · ${t('Competencia','Proficiency')} +2 · ${t('Percepción pasiva','Passive Perception')} ${d.ok?10+d.per:'—'}`);
+  L.push(t('Salvaciones competentes: ','Proficient saves: ')+(d.sv.filter(v=>v.p).map(v=>v.n+' '+sg(v.v)).join(', ')||'—'));
+  L.push(t('Habilidades competentes: ','Proficient skills: ')+(d.sk.filter(v=>v.p).map(v=>v.n+' '+sg(v.v)).join(', ')||'—'));
+  if(d.cast)L.push(t(`Magia: ${d.cast.ab}, CD ${d.cast.dc}, ataque ${sg(d.cast.at)}, espacios nv1 ${d.cast.esp}`,`Magic: ${d.cast.ab}, DC ${d.cast.dc}, attack ${sg(d.cast.at)}, 1st-level slots ${d.cast.esp}`));
+  if(d.spells.tr.length)L.push(t('Trucos: ','Cantrips: ')+d.spells.tr.join(', '));
+  if(d.spells.c1.length||d.spells.fx.length)L.push(t('Conjuros nivel 1: ','1st-level spells: ')+[...d.spells.fx.map(v=>v+dom),...d.spells.c1].join(', '));
+  L.push(t('Rasgos: ','Traits: ')+d.traits.map(f=>f[0]).join(', '));
+  L.push(t('Armadura: ','Armor: ')+(c?c.ar:'—')+t(' | Armas: ',' | Weapons: ')+(d.weap||'—'));
+  L.push(t('Herramientas: ','Tools: ')+(d.tools||'—')+t(' | Idiomas: ',' | Languages: ')+(d.langs||'—'));
+  if(d.atks.length)L.push(t('Ataques: ','Attacks: ')+d.atks.map(a=>`${a.n} ${a.at} (${a.dm})`).join('; '));
+  L.push(t('Equipo: ','Equipment: ')+(d.items.join(', ')||'—')+t('. Oro: ','. Gold: ')+d.gold+' '+t('po','gp')+'.');
+  if(d.eqNotes.length)L.push(t('Notas: ','Notes: ')+d.eqNotes.join(' '));
+  if(st.notes.trim())L.push('',t('Historia: ','Backstory: ')+st.notes.trim());
+  if(k.miss.length)L.push('',t('PENDIENTE: ','PENDING: ')+k.miss.join(' '));
+  return L.join('\n');
+}
+function render(){prune();const k=calc();renderRace(k);renderCls(k);renderScores(k);renderSkills(k);renderSpells(k);renderEquip(k);renderSheet(k);save();if(typeof renderReg==='function')renderReg()}
+function fillDetails(){
+  $('al').innerHTML=`<option value="">${t('Elige…','Choose…')}</option>`+ALIGN.map(a=>`<option value="${a}"${st.al===a?' selected':''}>${x(a)}</option>`).join('');
+  $('nm').value=st.nm;$('pl').value=st.pl;$('notes').value=st.notes;
+}
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return 1+a[0]%n};
+let resetArm=0;
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act,id=t.dataset.id;
+  if(a!=='reset')resetArm=0;
+  if(a==='race'){st.race=id;st.ex=0}
+  else if(a==='cls'){st.cls=id;st.ex=0}
+  else if(a==='bg'){st.bg=id;st.ex=0}
+  else if(a==='method'){if(st.method!==t.dataset.m){st.method=t.dataset.m;AB.forEach(x=>st.asg[x]=-1)}}
+  else if(a==='pb'){const ab=t.dataset.ab,v=st.pb[ab]+(+t.dataset.d);if(v>=8&&v<=15)st.pb[ab]=v}
+  else if(a==='roll'){st.rolls=Array.from({length:6},()=>{const d=[rnd(6),rnd(6),rnd(6),rnd(6)];const low=d.indexOf(Math.min(...d));return{d,low,v:d.reduce((s,x)=>s+x,0)-d[low]}});AB.forEach(x=>st.asg[x]=-1)}
+  else if(a==='suggest'){const c=CLS.find(x=>x.id===st.cls),p=pool();if(c&&p.length){const idx=p.map((v,i)=>[v,i]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);c.prio.forEach((ab,i)=>st.asg[ab]=idx[i])}}
+  else if(a==='allw'){st.allW=!st.allW}
+  else if(a==='eqmode'){st.eq.mode=t.dataset.m;st.ex=0}
+  else if(a==='gold'){const E=EQ[st.cls];if(E){let s=0;for(let i=0;i<E.gold[0];i++)s+=rnd(4);st.eq.gold=s*E.gold[1];st.ex=0}}
+  else if(a==='copy'){const txt=sheetText(calc());const ok=()=>{$('copyMsg').textContent=tx('Ficha copiada. Pégala en el chat del grupo o mándasela al DM.','Sheet copied. Paste it in the group chat or send it to the DM.')};
+    const fail=()=>{$('copyMsg').textContent=tx('Tu navegador no dejó copiar. Selecciona el texto y cópialo a mano:','Your browser blocked copying. Select the text and copy it by hand:');const ta=document.createElement('textarea');ta.value=txt;ta.rows=12;ta.readOnly=true;$('copyBox').replaceChildren(ta);ta.select()};
+    try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(err){fail()}return}
+  else if(a==='reset'){if(!resetArm){resetArm=1;t.textContent=tx('¿Seguro? Toca otra vez','Sure? Tap again');return}resetArm=0;st=blank();fillDetails()}
+  else if(a==='lang'){setLang(t.dataset.l);return}
+  else if(a==='expert'){setExpert(!document.body.classList.contains('expert'));return}
+  else if(a==='code'){const txt='PJ1:'+JSON.stringify({...st,docId:'',ex:0});
+    const fail=()=>{$('codeIn').value=txt;$('codeIn').select();$('codeMsg').textContent=tx('Tu navegador no dejó copiar: el código quedó en el cuadro, cópialo a mano.','Your browser blocked copying: the code is in the box, copy it by hand.')};
+    try{navigator.clipboard.writeText(txt).then(()=>{$('codeMsg').textContent=tx('Código copiado. Pégalo en el chat del grupo o mándaselo al DM.','Code copied. Paste it in the group chat or send it to the DM.')},fail)}catch(err){fail()}return}
+  else if(a==='import'){const raw=$('codeIn').value.trim();let o=null;
+    try{o=JSON.parse(raw.replace(/^PJ1:/,''))}catch(err){o=null}
+    if(!o||typeof o!=='object'){$('codeMsg').textContent=tx('Ese código no es válido. Revisa que lo copiaste completo, desde «PJ1:».','That code is not valid. Check that you copied all of it, starting at “PJ1:”.');return}
+    st=sanitize(o);st.docId='';fillDetails();$('codeIn').value='';$('codeMsg').textContent=tx('Personaje cargado: ','Character loaded: ')+(st.nm||tx('sin nombre','no name'))+'.'}
+  else if(a&&a.startsWith('reg')){regAct(a,t);return}
+  render();
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.ab&&t.tagName==='SELECT'){st.asg[t.dataset.ab]=+t.value;st.ex=0;render()}
+  else if(t.id==='anc'){st.anc=t.value;render()}
+  else if(t.dataset.hef){const a=t.dataset.hef;st.hef=t.checked?[...new Set([...st.hef,a])].slice(0,2):st.hef.filter(x=>x!==a);render()}
+  else if(t.dataset.sk){const s=t.dataset.sk,k=calc();
+    if(t.checked){if(st.picks.length<k.free){st.picks=[...st.picks,s];st.ex=0;render()}else{t.checked=false;$('flash').textContent=tx('No te quedan habilidades libres.','You have no free skills left.')}}
+    else{st.picks=st.picks.filter(x=>x!==s);render()}}
+  else if('cs' in t.dataset){st.cs[+t.dataset.cs]=t.value;st.ex=0;render()}
+  else if(t.dataset.style){st.cstyle=t.dataset.style;st.ex=0;render()}
+  else if('exp' in t.dataset){st.exp[+t.dataset.exp]=t.value;st.ex=0;render()}
+  else if('lang' in t.dataset){st.langs[+t.dataset.lang]=t.value;st.ex=0;render()}
+  else if(['fenemy','fterrain','dtool'].includes(t.id)){st[t.id]=t.value;st.ex=0;render()}
+  else if(t.dataset.sp){const g=t.dataset.sp,f={T:'spT','1':'sp1',E:'spE'}[g],k=calc(),max=g==='T'?k.sp.trN:g==='1'?k.sp.n1:1;
+    if(t.checked){if(max!=null&&st[f].length<max){st[f]=[...st[f],t.value];st.ex=0;render()}else{t.checked=false;$('spFlash').textContent=tx('Ya elegiste todos. Desmarca uno para cambiarlo.','You already chose them all. Uncheck one to change it.')}}
+    else{st[f]=st[f].filter(x=>x!==t.value);render()}}
+  else if(t.dataset.eqg){st.eq.ch[+t.dataset.eqg]=+t.value;st.ex=0;render()}
+  else if(t.dataset.pk){if(t.value)st.eq.pk[t.dataset.pk]=t.value;else delete st.eq.pk[t.dataset.pk];st.ex=0;render()}
+  else if(t.id==='al'){st.al=t.value;st.ex=0;render()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target,f={nm:'nm',pl:'pl',notes:'notes'}[t.id];
+  if(!f)return;st[f]=t.value;st.ex=0;save();renderSheet(calc());
+});
+// ---- Código de ficha: valida todo lo que entra de fuera ----
+function sanitize(o){
+  const s=blank(),str=(v,max)=>typeof v==='string'?v.slice(0,max):'',arr=(v,n)=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,n):[];
+  s.race=RACES.some(x=>x.id===o.race)?o.race:'';
+  s.cls=CLS.some(x=>x.id===o.cls)?o.cls:'';
+  s.bg=BG.some(x=>x.id===o.bg)?o.bg:'';
+  s.anc=ANC.some(x=>x[0]===o.anc)?o.anc:'';
+  s.hef=arr(o.hef,2).filter(a=>AB.includes(a));
+  s.method=['array','pb','roll'].includes(o.method)?o.method:'array';
+  if(o.asg&&typeof o.asg==='object')AB.forEach(a=>{const v=o.asg[a];s.asg[a]=Number.isInteger(v)&&v>=-1&&v<6?v:-1});
+  if(o.pb&&typeof o.pb==='object')AB.forEach(a=>{const v=o.pb[a];s.pb[a]=Number.isInteger(v)&&v>=8&&v<=15?v:8});
+  if(Array.isArray(o.rolls)&&o.rolls.length===6&&o.rolls.every(r=>r&&Array.isArray(r.d)&&r.d.length===4&&r.d.every(d=>Number.isInteger(d)&&d>=1&&d<=6)))
+    s.rolls=o.rolls.map(r=>{const d=r.d.slice(),low=d.indexOf(Math.min(...d));return{d,low,v:d.reduce((x,y)=>x+y,0)-d[low]}});
+  for(const f of ['picks','cs','exp','langs'])s[f]=arr(o[f],8);
+  for(const f of ['spT','sp1','spE'])s[f]=arr(o[f],12).filter(x=>SP[x]);
+  for(const f of ['cstyle','fenemy','fterrain','dtool'])s[f]=str(o[f],80);
+  s.allW=o.allW===true;
+  s.nm=str(o.nm,60);s.pl=str(o.pl,40);s.notes=str(o.notes,1500);s.al=ALIGN.includes(o.al)?o.al:'';
+  const e=o.eq;
+  if(e&&typeof e==='object'){
+    s.eq={cls:s.cls,mode:e.mode==='gold'?'gold':'pack',ch:Array.isArray(e.ch)?e.ch.filter(Number.isInteger).slice(0,6):[],pk:{},gold:Number.isInteger(e.gold)&&e.gold>=0&&e.gold<=400?e.gold:null};
+    if(e.pk&&typeof e.pk==='object')for(const [kk,v] of Object.entries(e.pk))if(/^(f|\d+)-\d+(-\d+)?$/.test(kk)&&WP[v])s.eq.pk[kk]=v;
+  }else s.eq.cls=s.cls;
+  return s;
+}
+// ---- Modo experto ----
+const UIKEY='creador-pj-ui';
+function setExpert(on){document.body.classList.toggle('expert',on);const b=$('expertBtn');b.setAttribute('aria-pressed',on);b.textContent=on?t('Mostrar explicaciones','Show explanations'):t('Ya sé jugar: ocultar explicaciones','I know how to play: hide explanations');try{localStorage.setItem(UIKEY,on?'1':'0')}catch(e){}}
+// ---- Registro de la mesa (db compartida) ----
+let DB=null,UID='',IS_OWNER=false,CAN_W=false,regArm='';
+const REG={state:'loading',docs:[],err:'',view:'',msg:''};
+const fmtAt=s=>{const d=new Date(s);return isNaN(d)?'—':d.toLocaleString(LANG==='en'?'en-US':'es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+async function initDb(){
+  const use=window.claude&&window.claude.use;
+  if(typeof use!=='function'){REG.state='none';renderReg();return}
+  const timer=setTimeout(()=>{if(REG.state==='loading'){REG.state='slow';renderReg()}},10000);
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db){clearTimeout(timer);REG.state='none';renderReg();return}
+    DB=db;
+    if(user){
+      try{UID=String(await user.id()||'')}catch(e){}
+      try{IS_OWNER=typeof user.isOwner==='function'?!!(await user.isOwner()):false}catch(e){}
+      try{CAN_W=typeof user.can==='function'?!!(await user.can('data.write')):true}catch(e){CAN_W=true}
+    }
+    DB.collection('fichas').orderBy('at','desc').onSnapshot(snap=>{
+      clearTimeout(timer);REG.state='ok';REG.err='';
+      REG.docs=snap.docs.map(d=>({...d.data(),id:d.id}));renderReg();
+    },err=>{clearTimeout(timer);REG.state='err';REG.err=String(err&&(err.code||err.message)||err);renderReg()});
+  }catch(e){clearTimeout(timer);REG.state='none';renderReg()}
+}
+function renderReg(){
+  const el=$('reg');if(!el)return;
+  if(REG.state==='none'){el.innerHTML=`<p class="warn">${t('El registro compartido solo funciona al abrir esta página desde su enlace de Claude con tu sesión iniciada. Usa «Copiar ficha» o el código de abajo y mándaselo al DM.','The shared registry only works when this page is opened from its Claude link while signed in. Use “Copy sheet” or the code below and send it to the DM.')}</p>`;return}
+  let h='';
+  if(REG.state==='loading')h+=`<p class="note">${t('Cargando el registro…','Loading the registry…')}</p>`;
+  if(REG.state==='slow')h+=`<p class="warn">${t('El registro está tardando. Puedes seguir creando tu personaje; si no carga, usa el código de abajo.','The registry is taking a while. You can keep building your character; if it does not load, use the code below.')}</p>`;
+  if(REG.state==='err')h+=`<p class="warn">${t('No se pudo leer el registro','Could not read the registry')} (${esc(REG.err)}). ${t('Usa el código de abajo.','Use the code below.')}</p>`;
+  const k=calc(),mine=st.docId&&st.docId===UID;
+  if(DB&&UID){
+    const btns=[];
+    if(!IS_OWNER||!st.docId||mine)btns.push(`<button class="btn pri" data-act="regsave" data-to="self">${REG.docs.some(d=>d.id===UID)?t('Actualizar mi ficha','Update my sheet'):t('Guardar mi ficha','Save my sheet')}</button>`);
+    if(IS_OWNER&&st.docId&&!mine)btns.push(`<button class="btn pri" data-act="regsave" data-to="cur">${t('Actualizar esta ficha','Update this sheet')}</button>`);
+    if(IS_OWNER)btns.push(`<button class="btn" data-act="regsave" data-to="new">${t('Guardar como ficha nueva','Save as a new sheet')}</button>`);
+    h+=`<div class="acts" style="margin-top:0">${btns.join('')}</div>`;
+    if(!CAN_W&&!IS_OWNER)h+=`<p class="note">${t('Puede que tu acceso a esta página sea solo de lectura. Si guardar falla, pídele al DM acceso de colaborador o mándale el código.','Your access to this page may be read-only. If saving fails, ask the DM for contributor access or send them the code.')}</p>`;
+    if(k.miss.length)h+=`<p class="note">${t('Tu ficha todavía tiene pendientes; puedes guardarla igual y terminarla después.','Your sheet still has pending items; you can save it anyway and finish it later.')}</p>`;
+  }
+  if(REG.msg)h+=`<p class="flash">${esc(t(REG.msg[0],REG.msg[1]))}</p>`;
+  const docs=REG.docs;
+  h+=`<h3 class="sph">${t('Fichas de la mesa','Table sheets')} (${docs.length})</h3>`;
+  if(!docs.length&&REG.state==='ok')h+=`<p class="note">${t('Todavía no hay fichas guardadas.','No sheets saved yet.')}</p>`;
+  const lP=t('Personaje','Character'),lR=t('Raza y clase','Race and class'),lC=t('CA','AC'),lH=t('PG','HP'),lS=t('Guardada','Saved');
+  if(docs.length)h+=`<div class="scroll"><table class="reg stack"><thead><tr><th>${lP}</th><th>${lR}</th><th class="n">${lC}</th><th class="n">${lH}</th><th>${lS}</th><th></th></tr></thead><tbody>${docs.map(d=>{
+    const own=d.id===UID,del=IS_OWNER||own;
+    return `<tr><td data-l="${lP}"><b>${esc(d.nm||t('Sin nombre','No name'))}</b><small>${esc(d.pl?t('Jugador: ','Player: ')+d.pl:'')}${own?t(' (tuya)',' (yours)'):''}</small></td><td data-l="${lR}">${esc([d.raza,d.clase].filter(Boolean).join(' · ')||'—')}</td><td class="n" data-l="${lC}">${esc(d.ca??'—')}</td><td class="n" data-l="${lH}">${esc(d.pg??'—')}</td><td data-l="${lS}">${esc(fmtAt(d.at))}</td><td data-l=""><div class="racts"><button class="btn sm" data-act="regview" data-id="${esc(d.id)}" aria-pressed="${REG.view===d.id}">${t('Ver','View')}</button><button class="btn sm" data-act="regopen" data-id="${esc(d.id)}">${t('Abrir en el creador','Open in the creator')}</button>${del?`<button class="btn sm" data-act="regdel" data-id="${esc(d.id)}">${regArm===d.id?t('¿Borrar? Toca otra vez','Delete? Tap again'):t('Borrar','Delete')}</button>`:''}</div></td></tr>${REG.view===d.id?`<tr><td colspan="6"><pre class="view">${esc(d.texto||'')}</pre></td></tr>`:''}`}).join('')}</tbody></table></div>`;
+  el.innerHTML=h;
+}
+async function regSave(to){
+  const k=calc(),d=sheetData(k);
+  const id=to==='self'?UID:to==='cur'?st.docId:'';
+  const ref=id?DB.doc('fichas/'+id):DB.collection('fichas').doc();
+  const body={v:1,nm:st.nm.trim(),pl:st.pl.trim(),raza:k.r?k.r.n:'',clase:k.c?k.c.n:'',ca:d.ac?d.ac[0]:null,pg:d.hp,texto:sheetText(k),estado:JSON.parse(JSON.stringify({...st,docId:'',ex:0})),at:new Date().toISOString(),por:UID};
+  REG.msg=['Guardando…','Saving…'];renderReg();
+  try{await ref.set(body);st.docId=ref.id||id;save();REG.msg=['Ficha guardada. El DM ya la puede ver.','Sheet saved. The DM can see it now.']}
+  catch(e){const c=e&&e.code;
+    if(c==='invalid_argument'||c==='permission_denied'){CAN_W=false;REG.msg=['No tienes permiso para guardar aquí. Pídele al DM acceso de colaborador o mándale el código de ficha.','You do not have permission to save here. Ask the DM for contributor access or send them the sheet code.']}
+    else if(c==='quota_exceeded')REG.msg=['El registro llegó a su límite de espacio. Avísale al DM y mándale el código de ficha.','The registry is out of space. Tell the DM and send them the sheet code.'];
+    else REG.msg=['No se pudo guardar ('+(c||'error')+'). Inténtalo otra vez o usa el código de ficha.','Could not save ('+(c||'error')+'). Try again or use the sheet code.']}
+  renderReg();
+}
+async function regAct(a,el){
+  const id=el.dataset.id;
+  if(a!=='regdel')regArm='';
+  if(a==='regsave'){if(DB)await regSave(el.dataset.to);return}
+  if(a==='regview'){REG.view=REG.view===id?'':id;renderReg();return}
+  if(a==='regopen'){const d=REG.docs.find(o=>o.id===id);if(!d||!d.estado||typeof d.estado!=='object'){REG.msg=['Esa ficha no trae datos para abrir.','That sheet has no data to open.'];renderReg();return}
+    st=sanitize(d.estado);st.docId=(id===UID||IS_OWNER)?id:'';fillDetails();const n=st.nm||t('Sin nombre','No name');REG.msg=['Abriste «'+n+'». Sube para revisarla o editarla.','You opened “'+n+'”. Scroll up to review or edit it.'];render();renderReg();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='regdel'){if(regArm!==id){regArm=id;renderReg();return}
+    regArm='';try{await DB.doc('fichas/'+id).delete();if(st.docId===id){st.docId='';save()}REG.msg=['Ficha borrada.','Sheet deleted.']}catch(e){const c=(e&&e.code)||'error';REG.msg=['No se pudo borrar ('+c+').','Could not delete ('+c+').']}renderReg()}
+}
+function setLang(l){
+  LANG=l==='en'?'en':'es';
+  try{localStorage.setItem(LKEY,LANG)}catch(e){}
+  applyLang();setExpert(document.body.classList.contains('expert'));fillDetails();render();
+}
+const LKEY='creador-pj-lang';
+try{LANG=localStorage.getItem(LKEY)==='en'?'en':'es'}catch(e){}
+applyLang();
+try{setExpert(localStorage.getItem(UIKEY)==='1')}catch(e){setExpert(false)}
+fillDetails();render();renderReg();initDb();
+}
+</script>
+</body>
+</html>
