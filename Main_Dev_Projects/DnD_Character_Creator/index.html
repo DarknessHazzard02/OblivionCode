@@ -112,6 +112,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mbar{position:fixed;left:0;right:0;bottom:0;background:#0d1820;color:#eef5fb;border-top:3px solid #b3142e;display:flex;gap:12px;align-items:center;padding:10px max(4vw,16px);z-index:5}
 .mbar div{flex:1;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mbar a{color:#fff;font-weight:700;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.expbox img{display:block;max-width:100%;margin-top:10px;border:1px solid var(--line);border-radius:8px}
+@media print{
+:root{color-scheme:light}
+body{background:#fff!important}
+header,#steps,.mbar,footer,.langsw,#ficha .acts,#copyMsg,#copyBox{display:none!important}
+.wrap{display:block!important;max-width:none;padding:0!important;margin:0}
+.sheet{position:static!important;max-height:none!important;overflow:visible!important;border-width:0 0 0 0!important;border-top:6px solid #b3142e!important;padding:0 0 0 0!important}
+.sheet h3{break-after:avoid}.sheet li,.sheet .ab,.sheet .st,.sheet table,.sheet .warn{break-inside:avoid}
+@page{size:letter;margin:12mm}
+}
 footer{padding:0 max(4vw,16px) 100px;color:var(--mut);font-size:13px;max-width:1320px;margin:0 auto}
 .ico{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;color:var(--red)}
 .ico .f{fill:currentColor}
@@ -209,6 +219,10 @@ pre.view{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
     <section class="step" id="regStep"><h2><span>8</span><span class="h2t" data-en="Save and table registry">Guardar y registro de la mesa</span></h2>
       <p class="hint" data-en="Save your sheet so the DM can see it. You can save it again whenever you change it.">Guarda tu ficha para que el DM la vea. Puedes volver a guardarla cuando la cambies.</p>
       <div id="reg"></div>
+      <h3 class="sph" data-en="PDF or image">PDF o imagen</h3>
+      <p class="hint" data-en="To print it for the table or send it by chat. The PDF comes in letter size, ready to print.">Para imprimirla para la mesa o mandarla por chat. El PDF sale en tamaño carta, listo para imprimir.</p>
+      <div class="acts" style="margin-top:0"><button class="btn" data-act="pdf" data-en="Save PDF">Guardar PDF</button><button class="btn" data-act="png" data-en="Download image">Descargar imagen</button></div>
+      <p class="note" id="expMsg" aria-live="polite"></p><div id="expBox" class="expbox"></div>
       <h3 class="sph" data-en="Sheet code">Código de ficha</h3>
       <p class="hint" data-en="A piece of text that holds your whole character. Use it to move it to another device or to send it to the DM if you cannot save above.">Un texto que contiene todo tu personaje. Sirve para pasarlo a otro equipo o mandárselo al DM si no puedes guardar arriba.</p>
       <div class="acts" style="margin-top:0"><button class="btn" data-act="code" data-en="Copy code">Copiar código</button></div>
@@ -858,7 +872,7 @@ function renderSheet(k){
   const dom=t(' (dominio)',' (domain)');
   const cast=d.cast||hasSp?`<h3>${t('Magia','Magic')}</h3><div class="small">${d.cast?`<p>${t('Característica','Ability')}: <b>${d.cast.ab}</b> · ${t('CD de salvación','Save DC')} <b>${d.cast.dc}</b> · ${t('Ataque de conjuro','Spell attack')} <b>${sg(d.cast.at)}</b> · ${t('Espacios de nivel 1','1st-level slots')}: <b>${d.cast.esp}</b></p>`:''}${S.tr.length?`<p><b>${t('Trucos','Cantrips')}:</b> ${S.tr.join(', ')}</p>`:''}${S.c1.length||S.fx.length?`<p><b>${t('Nivel 1','Level 1')}:</b> ${[...S.fx.map(v=>v+dom),...S.c1].join(', ')}</p>`:''}</div>`:'';
   const notes=st.notes.trim()?`<h3>${t('Personalidad e historia','Personality and backstory')}</h3><p class="small" style="white-space:pre-wrap">${esc(st.notes)}</p>`:'';
-  $('ficha').innerHTML=`<h2>${esc(name)}</h2><p class="sub">${line}${st.pl.trim()?' · '+t('Jugador','Player')+': '+esc(st.pl):''}</p>${st.ex?`<p class="note" style="margin-top:-6px">${t('Personaje de ejemplo: toca «Empezar de nuevo» para crear el tuyo.','Sample character: tap “Start over” to create yours.')}</p>`:''}${warn}<div class="abil">${abil}</div><div class="stats">${stats}</div>${d.ac?`<p class="note" style="margin-top:-8px">${t('CA con','AC with')} ${d.ac[1]}.</p>`:''}<div class="two"><div><h3>${t('Salvaciones','Saving throws')}</h3><ul class="list">${d.sv.map(li).join('')}</ul></div><div><h3>${t('Habilidades','Skills')}</h3><ul class="list">${d.sk.map(li).join('')}</ul>${st.exp.some(Boolean)?`<p class="note">${t('★ = pericia: competencia doble.','★ = expertise: double proficiency.')}</p>`:''}</div></div>${atk}${cast}<h3>${t('Rasgos','Traits')}</h3><ul class="traits small">${d.traits.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')||`<li>${t('Elige raza y clase.','Choose race and class.')}</li>`}</ul><h3>${t('Competencias e idiomas','Proficiencies and languages')}</h3><div class="small"><p><b>${t('Armadura','Armor')}:</b> ${c?c.ar:'—'}</p><p><b>${t('Armas','Weapons')}:</b> ${d.weap||'—'}</p><p><b>${t('Herramientas','Tools')}:</b> ${d.tools||'—'}</p><p><b>${t('Idiomas','Languages')}:</b> ${d.langs||'—'}</p></div>${eqh}${notes}<div class="acts"><button class="btn pri" data-act="copy">${t('Copiar ficha','Copy sheet')}</button><a class="btn" href="#regStep">${t('Guardar para el DM','Save for the DM')}</a><button class="btn" data-act="reset" id="resetBtn">${t('Empezar de nuevo','Start over')}</button></div><p class="note" id="copyMsg"></p><div id="copyBox"></div>`;
+  $('ficha').innerHTML=`<h2>${esc(name)}</h2><p class="sub">${line}${st.pl.trim()?' · '+t('Jugador','Player')+': '+esc(st.pl):''}</p>${st.ex?`<p class="note" style="margin-top:-6px">${t('Personaje de ejemplo: toca «Empezar de nuevo» para crear el tuyo.','Sample character: tap “Start over” to create yours.')}</p>`:''}${warn}<div class="abil">${abil}</div><div class="stats">${stats}</div>${d.ac?`<p class="note" style="margin-top:-8px">${t('CA con','AC with')} ${d.ac[1]}.</p>`:''}<div class="two"><div><h3>${t('Salvaciones','Saving throws')}</h3><ul class="list">${d.sv.map(li).join('')}</ul></div><div><h3>${t('Habilidades','Skills')}</h3><ul class="list">${d.sk.map(li).join('')}</ul>${st.exp.some(Boolean)?`<p class="note">${t('★ = pericia: competencia doble.','★ = expertise: double proficiency.')}</p>`:''}</div></div>${atk}${cast}<h3>${t('Rasgos','Traits')}</h3><ul class="traits small">${d.traits.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')||`<li>${t('Elige raza y clase.','Choose race and class.')}</li>`}</ul><h3>${t('Competencias e idiomas','Proficiencies and languages')}</h3><div class="small"><p><b>${t('Armadura','Armor')}:</b> ${c?c.ar:'—'}</p><p><b>${t('Armas','Weapons')}:</b> ${d.weap||'—'}</p><p><b>${t('Herramientas','Tools')}:</b> ${d.tools||'—'}</p><p><b>${t('Idiomas','Languages')}:</b> ${d.langs||'—'}</p></div>${eqh}${notes}<div class="acts"><button class="btn pri" data-act="copy">${t('Copiar ficha','Copy sheet')}</button><button class="btn" data-act="pdf">${t('Guardar PDF','Save PDF')}</button><button class="btn" data-act="png">${t('Descargar imagen','Download image')}</button><a class="btn" href="#regStep">${t('Guardar para el DM','Save for the DM')}</a><button class="btn" data-act="reset" id="resetBtn">${t('Empezar de nuevo','Start over')}</button></div><p class="note" id="copyMsg"></p><div id="copyBox"></div>`;
   $('mbarTxt').textContent=`${name} · ${[r&&r.n,c&&c.n].filter(Boolean).join(' ')||t('sin raza ni clase','no race or class')} · ${t('CA','AC')} ${d.ac?d.ac[0]:'—'} · ${t('PG','HP')} ${q(d.hp)}`;
 }
 function sheetText(k){
@@ -883,6 +897,114 @@ function sheetText(k){
   if(st.notes.trim())L.push('',t('Historia: ','Backstory: ')+st.notes.trim());
   if(k.miss.length)L.push('',t('PENDIENTE: ','PENDING: ')+k.miss.join(' '));
   return L.join('\n');
+}
+function sheetCanvas(){
+  const k=calc(),d=sheetData(k),r=k.r,c=k.c,b=k.b;
+  const Wd=1240,P=56,IW=Wd-2*P,cv=document.createElement('canvas'),g=cv.getContext('2d');
+  const C={ink:'#0f1c2a',mut:'#53677a',acc:'#2a5876',line:'#cfdde8',bg:'#f8fbfd',red:'#b3142e',card:'#ffffff',pale:'#e2eff8'};
+  const F=(w,s,h)=>`${w} ${s}px ${h?"Cinzel, Georgia, serif":"'Source Sans 3', 'Segoe UI', Arial, sans-serif"}`;
+  const plain=s=>String(s??'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+  let on=false,y=0;const brk=[];
+  const txt=(s,x,yy,font,col,al)=>{if(!on)return;g.font=font;g.fillStyle=col;g.textAlign=al||'left';g.fillText(plain(s),x,yy)};
+  const box=(x,yy,w,h,fill,stroke)=>{if(!on)return;g.beginPath();g.roundRect?g.roundRect(x,yy,w,h,10):g.rect(x,yy,w,h);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke()}};
+  const para=(lab,s,x,w,size,lh,col)=>{const fb=F(700,size),fn=F(400,size);y+=lh;g.font=fb;const lw=lab?g.measureText(plain(lab)+' ').width:0;if(lab)txt(lab,x,y,fb,col||C.ink);let cx=x+lw,ln='';g.font=fn;
+    for(const wd of plain(s).split(/\s+/).filter(Boolean)){const tst=ln?ln+' '+wd:wd;g.font=fn;if(cx+g.measureText(tst).width>x+w&&(ln||cx>x)){txt(ln,cx,y,fn,col||C.ink);if(on)brk.push(y+8);y+=lh;cx=x;ln=wd}else ln=tst}
+    if(ln)txt(ln,cx,y,fn,col||C.ink);if(on)brk.push(y+8)};
+  const head=s=>{if(on)brk.push(y+8);y+=48;txt(s,P,y,F(800,24,1),C.acc);y+=10;if(on){g.fillStyle=C.red;g.fillRect(P,y,64,3);g.fillStyle=C.line;g.fillRect(P+64,y+1,IW-64,1)}y+=4};
+  function draw(){
+    y=0;
+    if(on){const gr=g.createLinearGradient(0,0,Wd,170);gr.addColorStop(0,'#0d1820');gr.addColorStop(.55,'#1f3a4d');gr.addColorStop(1,'#4b7189');g.fillStyle=gr;g.fillRect(0,0,Wd,170);g.fillStyle=C.red;g.fillRect(0,170,Wd,6)}
+    txt(st.nm.trim()||t('Sin nombre','No name'),P,82,F(800,46,1),'#ffffff');
+    txt([r&&r.n,c&&c.n+t(' nivel 1',' level 1'),b&&b.n,st.al&&x(st.al)].filter(Boolean).join(' · ')||t('Elige raza y clase','Choose race and class'),P,122,F(600,22),'#cfe2f0');
+    if(st.pl.trim())txt(t('Jugador: ','Player: ')+st.pl.trim(),P,152,F(400,18),'#a9c3d8');
+    y=206;
+    if(k.miss.length){const y0=y;y+=6;para(t('Falta para terminar:','Still to do:'),k.miss.join(' '),P+16,IW-32,17,24,'#7a1020');y+=14;const h=y-y0;if(on){g.save();g.globalCompositeOperation='destination-over';box(P,y0,IW,h,'#fbe6e9');g.restore()}y+=12}
+    const bw=(IW-5*16)/6;
+    AB.forEach((a,i)=>{const bx=P+i*(bw+16);box(bx,y,bw,118,C.card,C.line);txt(ABS[a],bx+bw/2,y+30,F(700,17),C.acc,'center');txt(k.score[a]==null?'—':sg(k.m[a]),bx+bw/2,y+76,F(800,42),C.ink,'center');txt(k.score[a]??'—',bx+bw/2,y+104,F(400,18),C.mut,'center')});
+    y+=134;
+    const stl=[[t('Clase de armadura','Armor class'),d.ac?d.ac[0]:'—'],[t('Puntos de golpe','Hit points'),d.hp??'—'],[t('Iniciativa','Initiative'),d.ok?sg(k.m.des):'—'],[t('Velocidad','Speed'),d.spd],[t('Competencia','Proficiency'),'+2'],[t('Percepción pasiva','Passive Perception'),d.ok?10+d.per:'—']];
+    stl.forEach(([l,v],i)=>{const bx=P+i*(bw+16);box(bx,y,bw,96,C.pale);txt(l,bx+bw/2,y+28,F(600,15),C.mut,'center');txt(v,bx+bw/2,y+72,F(800,String(v).length>6?20:32),C.ink,'center')});
+    y+=96;
+    if(d.ac)para('',t('CA con ','AC with ')+d.ac[1]+'.',P,IW,16,28,C.mut);
+    head(t('Salvaciones y habilidades','Saving throws and skills'));
+    const cw=IW/3,row=(v,cx,yy)=>{if(on){g.beginPath();g.arc(cx+8,yy-6,6,0,7);if(v.p){g.fillStyle=C.acc;g.fill()}else{g.strokeStyle=C.mut;g.lineWidth=1.5;g.stroke()}}txt(v.n,cx+24,yy,F(v.p?700:400,18),C.ink);txt(d.ok?sg(v.v):'—',cx+cw-28,yy,F(700,18),C.ink,'right')};
+    const half=Math.ceil(d.sk.length/2),y0=y+6;
+    d.sv.forEach((v,i)=>row(v,P,y0+26+i*30));d.sk.slice(0,half).forEach((v,i)=>row(v,P+cw,y0+26+i*30));d.sk.slice(half).forEach((v,i)=>row(v,P+2*cw,y0+26+i*30));
+    y=y0+26+(half-1)*30+8;
+    if(st.exp.some(Boolean))para('',t('★ = pericia: competencia doble.','★ = expertise: double proficiency.'),P,IW,15,24,C.mut);
+    if(d.atks.length){head(t('Ataques','Attacks'));y+=8;txt(t('Arma','Weapon'),P,y+18,F(700,15),C.mut);txt(t('Ataque','Attack'),P+520,y+18,F(700,15),C.mut,'center');txt(t('Daño','Damage'),P+640,y+18,F(700,15),C.mut);y+=22;
+      d.atks.forEach(a=>{y+=32;txt(a.n,P,y,F(700,19),C.ink);txt(a.at,P+520,y,F(800,21),C.ink,'center');txt(a.dm,P+640,y,F(400,18),C.ink);if(a.pr){y+=22;txt(a.pr,P,y,F(400,15),C.mut)}})}
+    const S=d.spells;
+    if(d.cast||S.tr.length||S.c1.length||S.fx.length){head(t('Magia','Magic'));
+      if(d.cast)para('',`${t('Característica','Ability')}: ${d.cast.ab} · ${t('CD de salvación','Save DC')} ${d.cast.dc} · ${t('Ataque de conjuro','Spell attack')} ${sg(d.cast.at)} · ${t('Espacios de nivel 1','1st-level slots')}: ${d.cast.esp}`,P,IW,18,30);
+      if(S.tr.length)para(t('Trucos:','Cantrips:'),S.tr.join(', '),P,IW,18,28);
+      if(S.c1.length||S.fx.length)para(t('Nivel 1:','Level 1:'),[...S.fx.map(v=>v+t(' (dominio)',' (domain)')),...S.c1].join(', '),P,IW,18,28)}
+    head(t('Rasgos','Traits'));
+    if(d.traits.length)d.traits.forEach(f=>{para(f[0]+'.',f[1],P,IW,17,25);y+=4});else para('',t('Elige raza y clase.','Choose race and class.'),P,IW,17,25);
+    head(t('Competencias e idiomas','Proficiencies and languages'));
+    para(t('Armadura:','Armor:'),c?c.ar:'—',P,IW,17,26);para(t('Armas:','Weapons:'),d.weap||'—',P,IW,17,26);para(t('Herramientas:','Tools:'),d.tools||'—',P,IW,17,26);para(t('Idiomas:','Languages:'),d.langs||'—',P,IW,17,26);
+    head(t('Equipo','Equipment'));
+    para('',d.items.join(' · ')||t('Elige clase y trasfondo.','Choose class and background.'),P,IW,17,26);para(t('Oro:','Gold:'),d.gold+' '+t('po','gp'),P,IW,17,26);d.eqNotes.forEach(v=>para('',v,P,IW,16,24,C.mut));
+    if(st.notes.trim()){head(t('Personalidad e historia','Personality and backstory'));st.notes.trim().split(/\n+/).forEach(p=>para('',p,P,IW,17,25))}
+    y+=44;txt(t('Creador de personajes · reglas del SRD 5.1 (CC-BY-4.0)','Character creator · SRD 5.1 rules (CC-BY-4.0)'),P,y,F(400,14),C.mut);
+    return y+P/2;
+  }
+  g.font=F(400,18);const H=Math.ceil(draw());
+  cv.width=Wd;cv.height=H;on=true;g.fillStyle=C.bg;g.fillRect(0,0,Wd,H);draw();
+  cv._brk=brk;return cv;
+}
+let DLNS;
+const dlReady=(async()=>{try{DLNS=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){DLNS=null}return DLNS})();
+async function saveFile(blob,fname){
+  const dl=DLNS!==undefined?DLNS:await dlReady;
+  if(dl){try{await dl.save({filename:fname,data:blob});return 'saved'}catch(e){const c=e&&e.code;if(c==='declined')return 'declined';if(c==='rate_limited')return 'busy';if(c==='host_unavailable')return 'host';return 'fail'}}
+  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return 'saved'}catch(e){return 'fail'}
+}
+const saveMsg=(r,fname)=>r==='saved'?tx(`Listo: ${fname}.`,`Done: ${fname}.`):r==='declined'?tx('Cancelaste la descarga.','You cancelled the download.'):r==='busy'?tx('Ya hay una descarga esperando tu respuesta; inténtalo en un momento.','A download is already waiting for your answer; try again in a moment.'):r==='host'?tx('Esta app no puede guardar archivos; abre la página en un navegador o en la computadora.','This app cannot save files; open the page in a browser or on a computer.'):tx('No se pudo descargar.','Could not download.');
+const fbase=()=>(st.nm.trim()||t('ficha','sheet')).replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'_').slice(0,50)||'ficha';
+async function drawSheet(msg){
+  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+  try{return sheetCanvas()}catch(e){msg.textContent=tx('No se pudo dibujar la ficha: ','Could not draw the sheet: ')+(e&&e.message||e);return null}
+}
+async function exportPng(msg,boxEl){
+  msg.textContent=tx('Preparando la imagen…','Preparing the image…');
+  const cv=await drawSheet(msg);if(!cv)return;
+  const fname=fbase()+'.png',url=cv.toDataURL('image/png');
+  const img=new Image();img.src=url;img.alt=t('Imagen de la ficha','Sheet image');boxEl.replaceChildren(img);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const res=blob?await saveFile(blob,fname):'fail';
+  msg.textContent=saveMsg(res,fname)+' '+tx('Abajo está la imagen: también puedes mantenerla presionada o hacer clic derecho → «Guardar imagen».','The image is below: you can also long-press it or right-click → “Save image”.');
+}
+function pdfFromCanvas(cv){
+  const PW=612,PH=792,M=24,sc=(PW-2*M)/cv.width,maxPx=Math.floor((PH-2*M)/sc),brk=cv._brk||[];
+  const cuts=[0];
+  while(cv.height-cuts[cuts.length-1]>maxPx){const s=cuts[cuts.length-1],ok=brk.filter(v=>v>s+maxPx*0.5&&v<=s+maxPx);cuts.push(ok.length?Math.max(...ok):s+maxPx)}
+  cuts.push(cv.height);
+  const n=cuts.length-1,enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const add=p=>{const u=typeof p==='string'?enc.encode(p):p;parts.push(u);len+=u.length};
+  const obj=(id,body)=>{offs[id]=len;add(id+' 0 obj\n'+body+'\nendobj\n')};
+  add('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,`<< /Type /Pages /Kids [${Array.from({length:n},(_,i)=>(3+3*i)+' 0 R').join(' ')}] /Count ${n} >>`);
+  for(let i=0;i<n;i++){
+    const y0=cuts[i],h=cuts[i+1]-y0,w=cv.width,pg=3+3*i,ct=pg+1,im=pg+2;
+    const c2=document.createElement('canvas');c2.width=w;c2.height=h;const g2=c2.getContext('2d');g2.fillStyle='#ffffff';g2.fillRect(0,0,w,h);g2.drawImage(cv,0,y0,w,h,0,0,w,h);
+    const b64=c2.toDataURL('image/jpeg',0.92).split(',')[1],bin=atob(b64),jb=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)jb[j]=bin.charCodeAt(j);
+    const dw=w*sc,dh=h*sc,cs=`q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${M} ${(PH-M-dh).toFixed(2)} cm /Im0 Do Q`;
+    obj(pg,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`);
+    obj(ct,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    offs[im]=len;add(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jb.length} >>\nstream\n`);add(jb);add('\nendstream\nendobj\n');
+  }
+  const N=2+3*n,xo=len;let xr=`xref\n0 ${N+1}\n0000000000 65535 f \n`;for(let id=1;id<=N;id++)xr+=String(offs[id]).padStart(10,'0')+' 00000 n \n';
+  add(xr+`trailer\n<< /Size ${N+1} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function exportPdf(msg){
+  msg.textContent=tx('Preparando el PDF…','Preparing the PDF…');
+  const cv=await drawSheet(msg);if(!cv)return;
+  let blob;try{blob=pdfFromCanvas(cv)}catch(e){msg.textContent=tx('No se pudo armar el PDF: ','Could not build the PDF: ')+(e&&e.message||e);return}
+  const fname=fbase()+'.pdf';
+  msg.textContent=saveMsg(await saveFile(blob,fname),fname);
 }
 function render(){prune();const k=calc();renderRace(k);renderCls(k);renderScores(k);renderSkills(k);renderSpells(k);renderEquip(k);renderSheet(k);save();if(typeof renderReg==='function')renderReg()}
 function fillDetails(){
@@ -909,6 +1031,8 @@ document.addEventListener('click',e=>{
     const fail=()=>{$('copyMsg').textContent=tx('Tu navegador no dejó copiar. Selecciona el texto y cópialo a mano:','Your browser blocked copying. Select the text and copy it by hand:');const ta=document.createElement('textarea');ta.value=txt;ta.rows=12;ta.readOnly=true;$('copyBox').replaceChildren(ta);ta.select()};
     try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(err){fail()}return}
   else if(a==='reset'){if(!resetArm){resetArm=1;t.textContent=tx('¿Seguro? Toca otra vez','Sure? Tap again');return}resetArm=0;st=blank();fillDetails()}
+  else if(a==='pdf'){exportPdf($(t.closest('#regStep')?'expMsg':'copyMsg'));return}
+  else if(a==='png'){const reg=!!t.closest('#regStep');exportPng($(reg?'expMsg':'copyMsg'),$(reg?'expBox':'copyBox'));return}
   else if(a==='lang'){setLang(t.dataset.l);return}
   else if(a==='expert'){setExpert(!document.body.classList.contains('expert'));return}
   else if(a==='code'){const txt='PJ1:'+JSON.stringify({...st,docId:'',ex:0});

@@ -8,18 +8,18 @@ Source: freeCodeCamp, Responsive Web Design certification.
 
 | File | Language | Purpose |
 |---|---|---|
-| `Personal_Portfolio.html` | HTML | Page markup |
+| `index.html` | HTML | Page markup |
 | `Personal_Portfolio.css` | CSS | Page styles, linked from the HTML |
 
 ## How to run
 
-Open `Personal_Portfolio.html` in a browser, or serve the repo locally:
+Open `index.html` in a browser, or serve the repo locally:
 
 ```bash
 "C:/Program Files/Python315/python.exe" -m http.server 8765 --bind 127.0.0.1
 ```
 
-Then go to <http://127.0.0.1:8765/Main_Dev_Projects/Personal_Portfolio/Personal_Portfolio.html>.
+Then go to <http://127.0.0.1:8765/Main_Dev_Projects/Personal_Portfolio/index.html>.
 
 ---
 
