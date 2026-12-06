@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Made by: Hazzard -->
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Quieres ser mi San Valentín?</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnYqhfvRlxvt5Xf3bg-4eg8ACwYoOK-5DM5w&s') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+        }
+        .container {
+            margin-top: 20vh;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+	    position: relative;
+        }
+        button {
+            font-size: 16px;
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+	    position: relative;
+        }
+        #yes {
+            background-color: green;
+            color: white;
+        }
+        #no {
+            background-color: red;
+            color: white;
+        }
+        .message {
+            font-size: 20px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>¿Quieres ser mi San Valentín Elizalde? 💖</h1>
+        <button id="yes" onclick="aceptar()">Chi</button>
+        <button id="no" onclick="rechazar()">Ño</button>
+        <div id="messages"></div>
+    </div>
+
+    <script>
+        let noCounter = 0;
+        let yesButton = document.getElementById('yes');
+	let noButton = document.getElementById('no');
+        let messagesDiv = document.getElementById('messages');
+        let pleaMessages = [
+            " Pofavo di que chi:c ", 
+            " Te hare feli y sentir bonito:c ", 
+            " Hazlo por Kirito:c ", 
+            " Te quiero y te amo demasiado, di que chi:c ", 
+            " Enserio quiero estar contigo:c "
+        ];
+
+        function aceptar() {
+            alert(" Sabia que aceptarias, sino iba a molestarte hasta que aceptaras:) Tiamo mucho preciosa <3 ");
+            window.location.href = "https://www.youtube.com/watch?v=6q8jm0Lu7GU";
+        }
+
+        function rechazar() {
+            noCounter++;
+            yesButton.style.fontSize = (16 + noCounter * 5) + 'px';
+            let message = pleaMessages[Math.floor(Math.random() * pleaMessages.length)];
+            messagesDiv.innerHTML += `<p class='message'>${message} (${noCounter})</p>`;
+
+	 // Cambiar la posición del botón "Ño"
+            let newX = Math.random() * (window.innerWidth - noButton.offsetWidth);
+            let newY = Math.random() * (window.innerHeight - noButton.offsetHeight);
+            noButton.style.position = "absolute";
+            noButton.style.left = `${newX}px`;
+            noButton.style.top = `${newY}px`;
+
+        }
+    </script>
+</body>
+</html>

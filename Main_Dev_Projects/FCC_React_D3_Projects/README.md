@@ -9,7 +9,7 @@ Ten projects from two freeCodeCamp certifications, run from one page:
 
 | File | Language | Purpose |
 |---|---|---|
-| `FCC_JS_Runner.html` | HTML | Loads one app from `apps/` by `?app=<Name>`. Only listed apps load. CDN libraries are version-pinned with SRI hashes |
+| `index.html` | HTML | Loads one app from `apps/` by `?app=<Name>`. Only listed apps load. CDN libraries are version-pinned with SRI hashes |
 | `FCC_JS_Runner.css` | CSS | Shared dark theme |
 | `apps/*.js` | JavaScript | One file per project. React apps use `React.createElement` (no JSX, no build step). D3 apps fetch the public freeCodeCamp datasets |
 
@@ -21,7 +21,7 @@ From the repo root:
 "C:/Program Files/Python315/python.exe" -m http.server 8765 --bind 127.0.0.1
 ```
 
-Then open <http://127.0.0.1:8765/Main_Dev_Projects/FCC_React_D3_Projects/FCC_JS_Runner.html?app=Bar_Chart>, or pick a project from the top menu. The charts need internet access for the CDN libraries and datasets.
+Then open <http://127.0.0.1:8765/Main_Dev_Projects/FCC_React_D3_Projects/?app=Bar_Chart>, or pick a project from the top menu. The charts need internet access for the CDN libraries and datasets.
 
 If a page stays blank after editing a file, hard-reload (Ctrl+Shift+R): the browser may be holding the old copy.
 
