@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<!-- Made by: Hazzard -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Herramientas del DM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: herramienta de mesa para el DM, del que dirige su primera partida al que ya tiene callo
+   IDEA armar el encuentro, ver qué tan peligroso es y llevarlo directo al combate
+   PICTURE tres pestañas en orden: grupo, encuentro, combate; el turno actual siempre a la vista
+   COLOUR el mismo del creador: azul pizarra, nieve y la franja roja
+   TYPE Cinzel para títulos, Source Sans 3 para texto
+   LAYOUT una columna con pestañas; en escritorio, el encuentro en dos columnas */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f7,#08111c);--ink:light-dark(#0f1c2a,#e8f1f8);--mut:light-dark(#53677a,#93a8bb);--card:light-dark(#fff,#0f1c2b);--line:light-dark(#cfdde8,#1f3347);--red:light-dark(#2a5876,#8fc0dc);--redbg:light-dark(#e2eff8,#11293d);--ok:light-dark(#1f6b3a,#6fd39a);--mid:light-dark(#8a6a00,#e2c15a);--hard:light-dark(#a8510f,#f0a060);--dead:light-dark(#b3142e,#ff7a8c)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+header{position:relative;background:linear-gradient(160deg,#0d1820 0%,#1f3a4d 55%,#4b7189 100%);color:#eef5fb;border-bottom:4px solid #b3142e;padding:22px max(4vw,16px)}
+header h1{font-size:clamp(30px,4vw,46px);font-weight:800}
+header p{margin:6px 0 0;color:#a9c3d8;max-width:70ch}
+header a.back{color:#cfe3f2;font-weight:600;display:inline-flex;min-height:36px;align-items:center;margin-bottom:6px}
+.langsw{position:absolute;top:16px;right:max(4vw,16px);display:flex;gap:6px}
+@media(max-width:600px){header h1{padding-right:96px}}
+.wrap{padding:20px max(4vw,16px) 110px;max-width:1240px;margin:0 auto}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tabs .btn{font-family:Cinzel,Georgia,serif;font-size:17px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+.step h2{font-size:24px;margin-bottom:6px}
+.step h3{font-size:18px;margin:16px 0 8px}
+.hint{color:var(--mut);margin:0 0 14px}
+.lead{font-size:17px;margin:0 0 12px}
+.small{font-size:15px;margin:0;padding-left:20px}.small li{margin-bottom:4px}
+.filt label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.btn{font:inherit;font-weight:600;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.btn[aria-pressed=true],.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.ghost{background:transparent;color:#eef5fb;border-color:#2f4e6b;margin-top:12px}
+.btn.ghost[aria-pressed=true]{background:#2a5876;border-color:#8fc0dc}
+.langsw .btn{margin:0;min-height:36px}
+.btn.warnb{border-color:var(--dead);color:var(--dead)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select,input[type=text],input[type=number],input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.warn{background:var(--redbg);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:15px}
+.warn ul{margin:4px 0 0;padding-left:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+table.party input,table.party select{min-width:64px}
+table.party td:first-child input{min-width:140px}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;background:var(--bg);border:1px solid var(--line)}
+.pill.lv0{color:var(--ok);border-color:var(--ok)}.pill.lv1{color:var(--mid);border-color:var(--mid)}.pill.lv2{color:var(--hard);border-color:var(--hard)}.pill.lv3{color:var(--dead);border-color:var(--dead)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.glos{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:6px 14px;font-size:15px;margin:8px 0}
+.glos dt{font-weight:700}.glos dd{margin:0}
+@media(max-width:600px){.glos{grid-template-columns:1fr}.glos dd{margin-bottom:6px}}
+body.expert .newbie,body.expert .hint{display:none}
+footer{padding:0 max(4vw,16px) 110px;color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto}
+/* Encuentro */
+@media(min-width:980px){.encg{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;align-items:start}.encg .side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.filt{display:grid;grid-template-columns:1fr 150px 170px;gap:8px;margin-bottom:10px}
+@media(max-width:600px){.filt{grid-template-columns:1fr 1fr}.filt .q{grid-column:1/-1}}
+.mlist{max-height:640px;overflow:auto;border-top:1px solid var(--line)}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.mrow b{font-weight:700}.mrow small{display:block;color:var(--mut);font-size:13px}
+.mrow details{grid-column:1/-1}
+.mrow details summary{min-height:32px;font-size:14px;font-weight:600;color:var(--red)}
+.in{color:var(--red);font-weight:700;font-size:13px}
+.atks{margin:4px 0 0;padding-left:18px;font-size:15px}.atks li{margin:2px 0}
+.erow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.erow small{display:block;color:var(--mut);font-size:13px}
+.pb{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.pb button{width:40px;height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:inherit;font-size:20px;cursor:pointer}
+.pb b{min-width:22px;text-align:center}
+.meter{position:relative;height:16px;border-radius:8px;background:var(--bg);border:1px solid var(--line);margin:12px 0 6px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--mut)}
+.meter i.lv0{background:var(--ok)}.meter i.lv1{background:var(--mid)}.meter i.lv2{background:var(--hard)}.meter i.lv3{background:var(--dead)}
+.meter s{position:absolute;top:0;bottom:0;border-left:2px solid var(--ink);opacity:.55}
+.diff{font:800 28px/1.1 Cinzel,Georgia,serif;margin:6px 0 2px}
+.diff.lv0{color:var(--ok)}.diff.lv1{color:var(--mid)}.diff.lv2{color:var(--hard)}.diff.lv3{color:var(--dead)}.diff.lvx{color:var(--mut)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.nums div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg)}
+.nums small{display:block;font-size:13px;color:var(--mut)}.nums b{font-size:20px;font-variant-numeric:tabular-nums}
+.saved{list-style:none;padding:0;margin:0}
+.saved li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.saved li span{flex:1;min-width:140px}
+.saved li small{display:block;color:var(--mut);font-size:13px}
+.row2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+/* Combate */
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.turn{border:1.5px solid var(--red);background:var(--redbg);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.turn .big{font:800 22px/1.2 Cinzel,Georgia,serif;margin:0}
+.turn ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.cbts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.cbt{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.cbt.cur{border-color:var(--red);box-shadow:0 0 0 3px var(--redbg)}
+.cbt.down{opacity:.55}
+.cbt.pc{border-left:6px solid var(--ok)}.cbt.mon{border-left:6px solid var(--dead)}.cbt.npc{border-left:6px solid var(--mid)}
+.ch{display:grid;grid-template-columns:78px 1fr auto;gap:10px;align-items:center}
+.ch label{display:grid;gap:2px;font-size:12px;color:var(--mut);font-weight:600}
+.ch .nm b{font-size:18px}.ch .nm small{display:block;color:var(--mut);font-size:13px}
+.hpbar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin:10px 0 8px;border:1px solid var(--line)}
+.hpbar i{display:block;height:100%;background:var(--ok)}.hpbar i.mid{background:var(--mid)}.hpbar i.low{background:var(--dead)}
+.hprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hprow .hpv{font-variant-numeric:tabular-nums;min-width:118px}.hprow .hpv b{font-size:20px}
+.hprow input{width:84px}
+.conds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.cchip{font:inherit;font-size:14px;font-weight:600;color:inherit;background:var(--redbg);border:1px solid var(--red);border-radius:999px;padding:2px 10px;min-height:32px;cursor:pointer}
+.addc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.addc select{width:auto;min-width:150px}.addc input{width:84px}
+.flags{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:8px;font-size:14px}
+.flags label{display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.flags input{width:20px;height:20px;accent-color:var(--red)}
+.ds b{font-weight:600}
+.form{display:grid;gap:10px;grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end}
+.form label{display:grid;gap:4px;font-weight:600;font-size:14px}
+@media(max-width:700px){.form{grid-template-columns:1fr 1fr}.form label:first-child{grid-column:1/-1}}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.opts label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.opts label.ck{display:flex;gap:8px;align-items:center;font-weight:400}
+.opts label.ck input{width:20px;height:20px;accent-color:var(--red)}
+.log{list-style:none;margin:0;padding:0;font-size:14px}
+.log li{padding:3px 0;border-bottom:1px dotted var(--line)}
+.flash{color:var(--red);font-weight:600;min-height:1.5em;margin:8px 0 0}
+.mbar{position:fixed;left:0;right:0;bottom:0;background:#0d1820;color:#eef5fb;border-top:3px solid #b3142e;display:flex;gap:10px;align-items:center;padding:8px max(4vw,16px);z-index:5}
+.mbar div{flex:1;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mbar .btn{background:#2a5876;border-color:#8fc0dc;color:#fff}
+.mbar[hidden]{display:none}
+@media(max-width:600px){.step{padding:16px}.ch{grid-template-columns:64px 1fr auto}
+ table.stack thead{display:none}table.stack tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}table.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:3px 0}table.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}table.stack td input,table.stack td select{max-width:60%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="langsw" role="group" aria-label="Idioma / Language"><button class="btn ghost sm" data-act="lang" data-l="es" aria-pressed="true">ES</button><button class="btn ghost sm" data-act="lang" data-l="en" aria-pressed="false">EN</button></div>
+  <a class="back" href="../" data-en="← Character creator">← Creador de personajes</a>
+  <h1 data-en="DM tools">Herramientas del DM</h1>
+  <p data-en="Set up your group, build an encounter and see how dangerous it is, then run the fight turn by turn. Everything is saved in this browser.">Registra a tu grupo, arma un encuentro y mira qué tan peligroso es; luego lleva el combate turno por turno. Todo se guarda en este navegador.</p>
+  <button class="btn ghost" data-act="expert" id="expertBtn" aria-pressed="false">Ya sé dirigir: ocultar explicaciones</button>
+</header>
+<main class="wrap">
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="btn" role="tab" data-act="tab" data-t="grupo" id="tab-grupo" aria-controls="p-grupo" data-en="1. Group">1. Grupo</button>
+    <button class="btn" role="tab" data-act="tab" data-t="encuentro" id="tab-encuentro" aria-controls="p-encuentro" data-en="2. Encounter">2. Encuentro</button>
+    <button class="btn" role="tab" data-act="tab" data-t="combate" id="tab-combate" aria-controls="p-combate" data-en="3. Combat">3. Combate</button>
+  </nav>
+
+  <!-- ===== Grupo ===== -->
+  <section id="p-grupo" role="tabpanel" aria-labelledby="tab-grupo">
+    <div class="step newbie">
+      <h2 data-en="First time as DM?">¿Primera vez de DM?</h2>
+      <p class="lead" data-en="Go in order: first your group, then the encounter, then the combat. This page does the math; you tell the story.">Ve en orden: primero tu grupo, luego el encuentro y al final el combate. Esta página hace las cuentas; tú cuentas la historia.</p>
+      <dl class="glos" data-en="<dt>Level</dt><dd>How experienced a character is. Everyone starts at 1.</dd><dt>Initiative</dt><dd>Decides who goes first in a fight: d20 + this bonus. It is on the character sheet.</dd><dt>AC (Armor Class)</dt><dd>How hard a character is to hit. An attack hits if it equals or beats it.</dd><dt>HP (hit points)</dt><dd>How much damage a character can take. At 0 they fall unconscious.</dd><dt>CR (challenge rating)</dt><dd>How dangerous a monster is. CR 1 is a fair fight for four level 1 characters… on paper.</dd><dt>XP</dt><dd>Experience points: what the group earns for winning. They also measure how dangerous an encounter is.</dd>"><dt>Nivel</dt><dd>Qué tan experimentado es un personaje. Todos empiezan en 1.</dd><dt>Iniciativa</dt><dd>Decide quién actúa primero en un combate: d20 + este bono. Viene en la ficha del personaje.</dd><dt>CA (clase de armadura)</dt><dd>Qué tan difícil es pegarle a un personaje. Un ataque acierta si iguala o supera la CA.</dd><dt>PG (puntos de golpe)</dt><dd>Cuánto daño aguanta. En 0 cae inconsciente.</dd><dt>VD (valor de desafío)</dt><dd>Qué tan peligroso es un monstruo. VD 1 es un rival justo para cuatro personajes de nivel 1… en papel.</dd><dt>XP</dt><dd>Puntos de experiencia: lo que gana el grupo al vencer. También miden qué tan peligroso es un encuentro.</dd></dl>
+    </div>
+    <div class="step">
+      <h2 data-en="Your group">Tu grupo</h2>
+      <p class="hint" data-en="One row per player character. Initiative, AC and HP are in the boxes at the top of each sheet in the character creator.">Un renglón por cada personaje jugador. La iniciativa, la CA y los PG están en los recuadros de arriba de cada ficha del creador de personajes.</p>
+      <div id="party"></div>
+      <div class="acts"><button class="btn pri" data-act="padd" data-en="Add player">Agregar jugador</button><span class="note" id="partySum" aria-live="polite"></span></div>
+    </div>
+  </section>
+
+  <!-- ===== Encuentro ===== -->
+  <section id="p-encuentro" role="tabpanel" aria-labelledby="tab-encuentro" hidden>
+    <div class="encg">
+      <div>
+        <div class="step newbie">
+          <h2 data-en="How difficulty works">Cómo se mide la dificultad</h2>
+          <p class="lead" data-en="Each monster is worth XP. Add them up, adjust for how many there are (many weak enemies are more dangerous than their XP suggests) and compare against your group: easy, medium, hard or deadly.">Cada monstruo vale XP. Se suman, se ajustan según cuántos son (muchos enemigos débiles son más peligrosos de lo que dice su XP) y se comparan contra tu grupo: fácil, media, difícil o mortal.</p>
+          <p class="hint" data-en="At level 1 everything hits hard: for four level 1 characters, 2 goblins is easy and 4 is already deadly. For a first session, aim for easy or medium.">A nivel 1 todo pega fuerte: para cuatro personajes de nivel 1, 2 goblins es fácil y 4 ya es mortal. Para una primera sesión, apunta a fácil o media.</p>
+        </div>
+        <div class="step">
+          <h2 data-en="Monsters">Monstruos</h2>
+          <p class="hint" data-en="Monsters from the free rules (SRD 5.1) that suit levels 1 to 6. Open “Attacks” to see what each one does.">Monstruos de las reglas libres (SRD 5.1) que sirven de nivel 1 a 6. Abre «Ataques» para ver qué hace cada uno.</p>
+          <div class="filt">
+            <label class="q"><span class="sr" data-en="Search">Buscar</span><input type="search" id="mq" autocomplete="off" data-ph="Goblin, lobo, esqueleto…" data-ph-en="Goblin, wolf, skeleton…"></label>
+            <label><span data-en="Max CR">VD máximo</span><select id="mcr"></select></label>
+            <label><span data-en="Type">Tipo</span><select id="mty"></select></label>
+          </div>
+          <div class="mlist" id="mlist"></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="step" id="encSide"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Combate ===== -->
+  <section id="p-combate" role="tabpanel" aria-labelledby="tab-combate" hidden>
+    <div class="step newbie">
+      <h2 data-en="How a turn works">Cómo funciona un turno</h2>
+      <p class="lead" data-en="Everyone rolls initiative once; then they act from highest to lowest, one turn each, and the round starts over.">Todos tiran iniciativa una vez; luego actúan de mayor a menor, un turno cada quien, y la ronda vuelve a empezar.</p>
+      <ul class="small" data-en="<li><b>Move</b> up to their speed (usually 9 m / 30 ft), and can split it before and after acting.</li><li><b>One action</b>: attack, cast a spell, Dash, Dodge, Disengage, Help, Hide…</li><li><b>One bonus action</b>, only if a feature or spell grants it.</li><li><b>One reaction</b> per round, even outside their turn: for example, an attack of opportunity when an enemy walks away.</li><li><b>Hitting</b>: d20 + bonus against the target's AC. A natural 20 is a critical: roll the damage dice twice.</li>"><li><b>Moverse</b> hasta su velocidad (casi siempre 9 m / 30 pies), y puede partirla antes y después de actuar.</li><li><b>Una acción</b>: atacar, lanzar un conjuro, correr, esquivar, destrabarse, ayudar, esconderse…</li><li><b>Una acción adicional</b>, solo si un rasgo o conjuro se la da.</li><li><b>Una reacción</b> por ronda, incluso fuera de su turno: por ejemplo, un ataque de oportunidad cuando un enemigo se aleja.</li><li><b>Acertar</b>: d20 + bono contra la CA del objetivo. Un 20 natural es crítico: se tiran los dados de daño dos veces.</li></ul>
+    </div>
+    <div class="step">
+      <h2 data-en="Initiative">Iniciativa</h2>
+      <p class="hint" data-en="Players roll their own d20 + initiative and tell you the total: type it in their box. Monsters are rolled for you. Shortcut: N = next turn, P = previous.">Los jugadores tiran su d20 + iniciativa y te dicen el total: escríbelo en su casilla. A los monstruos los tira la página. Atajo: N = siguiente turno, P = anterior.</p>
+      <div class="tool" id="tool"></div>
+      <div id="turnInfo" aria-live="polite"></div>
+      <p class="flash" id="cbMsg" aria-live="polite"></p>
+      <ul class="cbts" id="cbList"></ul>
+      <h3 data-en="Add someone else">Agregar a alguien más</h3>
+      <p class="hint" data-en="An ally, a villain of your own or anything not on the list.">Un aliado, un villano tuyo o lo que no esté en la lista.</p>
+      <div class="form">
+        <label><span data-en="Name">Nombre</span><input type="text" id="nNm" maxlength="40"></label>
+        <label><span data-en="Initiative bonus">Bono de iniciativa</span><input type="number" id="nIni" value="0" min="-5" max="15"></label>
+        <label><span data-en="AC">CA</span><input type="number" id="nCa" value="12" min="1" max="30"></label>
+        <label><span data-en="HP">PG</span><input type="number" id="nHp" value="10" min="1" max="999"></label>
+        <button class="btn" data-act="nadd" data-en="Add">Agregar</button>
+      </div>
+    </div>
+    <div class="step">
+      <h2 data-en="Options and log">Opciones y bitácora</h2>
+      <div class="opts">
+        <label><span data-en="Monster HP">PG de los monstruos</span><select id="optHp"><option value="avg" data-en="Average (as in the book)">Promedio (como en el libro)</option><option value="roll" data-en="Roll the dice">Tirar los dados</option></select></label>
+        <label class="ck"><input type="checkbox" id="optRep"><span data-en="When sending an encounter, remove the previous monsters">Al mandar un encuentro, quitar los monstruos anteriores</span></label>
+        <label class="ck"><input type="checkbox" id="optPc"><span data-en="Also roll initiative for players">También tirar la iniciativa de los jugadores</span></label>
+      </div>
+      <h3 data-en="Log">Bitácora</h3>
+      <ul class="log" id="log"></ul>
+      <details class="newbie" style="margin-top:12px"><summary data-en="Conditions: what each one does">Condiciones: qué hace cada una</summary><dl class="glos" id="condGlos"></dl></details>
+    </div>
+  </section>
+</main>
+<div class="mbar" id="mbar" hidden><div id="mbarTxt"></div><button class="btn sm" data-act="prev" aria-label="Turno anterior">◀</button><button class="btn sm" data-act="next" data-en="Next ▶">Siguiente ▶</button></div>
+<footer data-en="Monster statistics, conditions and rules summarized from the System Reference Document 5.1 by Wizards of the Coast, under the CC-BY-4.0 license. Encounter difficulty follows the XP thresholds of the 5th edition rules. Dungeons &amp; Dragons is a trademark of Wizards of the Coast; this tool is unofficial and contains no adventure content.">Estadísticas de monstruos, condiciones y reglas resumidas del System Reference Document 5.1 de Wizards of the Coast, bajo licencia CC-BY-4.0. La dificultad de los encuentros sigue los umbrales de XP de las reglas de 5.ª edición. Dungeons &amp; Dragons es marca de Wizards of the Coast; esta herramienta no es oficial y no incluye contenido de la aventura.</footer>
+<script>
+// Made by: Hazzard
+{
+// ---- Utilidades ----
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=(v,d,lo,hi)=>{v=Number(v);if(v===''||!Number.isFinite(v))return d;return Math.min(hi,Math.max(lo,Math.round(v)))};
+const Sx=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const sgn=n=>(n>=0?'+':'')+n;
+const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const d=n=>1+Math.floor(Math.random()*n);
+function rollExpr(s){const m=/^(\d+)d(\d+)([+-]\d+)?$/.exec(String(s).replace(/\s/g,''));if(!m)return null;let tot=0;for(let i=0;i<+m[1];i++)tot+=d(+m[2]);return Math.max(1,tot+(+m[3]||0))}
+let LANG='es';
+const t=(es,en)=>LANG==='en'?en:es;
+const LKEY='creador-pj-lang',UIKEY='creador-pj-ui',SKEY='mesa-dm-v1';
+
+// ---- Reglas: XP por VD, umbrales por nivel, presupuesto diario ----
+const XP={0:10,0.125:25,0.25:50,0.5:100,1:200,2:450,3:700,4:1100,5:1800,6:2300};
+const crStr=c=>c===0.125?'1/8':c===0.25?'1/4':c===0.5?'1/2':String(c);
+const TH=[null,[25,50,75,100],[50,100,150,200],[75,150,225,400],[125,250,375,500],[250,500,750,1100],[300,600,900,1400],[350,750,1100,1700],[450,900,1400,2100],[550,1100,1600,2400],[600,1200,1900,2800],[800,1600,2400,3600],[1000,2000,3000,4500],[1100,2200,3400,5100],[1250,2500,3800,5700],[1400,2800,4300,6400],[1600,3200,4800,7200],[2000,3900,5900,8800],[2100,4200,6300,9500],[2400,4900,7300,10900],[2800,5700,8500,12700]];
+const BUD=[0,300,600,1200,1700,3500,4000,5000,6000,7500,9000,10500,11500,13500,15000,18000,20000,25000,27000,30000,40000];
+const MULT=[0.5,1,1.5,2,2.5,3,4,5];
+const DIFF=[
+ ['Fácil','Easy','No debería costar recursos importantes; quizá algún golpe.','Should not cost important resources; maybe a hit or two.'],
+ ['Media','Medium','Alguien puede gastar un conjuro o una poción; nadie debería caer.','Someone may spend a spell or a potion; nobody should go down.'],
+ ['Difícil','Hard','Puede salir mal: uno o más personajes podrían caer a 0 PG.','It could go wrong: one or more characters might drop to 0 HP.'],
+ ['Mortal','Deadly','Puede matar a uno o más personajes. Úsalo con cuidado y deja una salida: huir o negociar.','It can kill one or more characters. Use it carefully and leave a way out: fleeing or talking.']];
+
+// ---- Monstruos (SRD 5.1). Ataque: [es, en, bono (null = salvación), daño] ----
+const M=[
+['commoner','Plebeyo','Commoner','hum',0,10,4,'1d8',0,[['Garrote','Club',2,'1d4 {b}']],'',''],
+['bandit','Bandido','Bandit','hum',.125,12,11,'2d8+2',1,[['Cimitarra','Scimitar',3,'1d6+1 {c}'],['Ballesta ligera','Light crossbow',3,'1d8+1 {p}']],'',''],
+['cultist','Sectario','Cultist','hum',.125,12,9,'2d8',1,[['Cimitarra','Scimitar',3,'1d6+1 {c}']],'Devoción oscura: ventaja en salvaciones contra hechizado o asustado.','Dark Devotion: advantage on saves against being charmed or frightened.'],
+['guard','Guardia','Guard','hum',.125,16,11,'2d8+2',1,[['Lanza','Spear',3,'1d6+1 {p}']],'',''],
+['kobold','Kobold','Kobold','hum',.125,12,5,'2d6-2',2,[['Daga','Dagger',4,'1d4+2 {p}'],['Honda','Sling',4,'1d4+2 {b}']],'Tácticas de manada: ventaja si un aliado está junto al objetivo. Sensible a la luz del sol.','Pack Tactics: advantage if an ally is next to the target. Sunlight Sensitivity.'],
+['rat','Rata gigante','Giant Rat','bea',.125,12,7,'2d6',2,[['Mordisco','Bite',4,'1d4+2 {p}']],'Tácticas de manada.','Pack Tactics.'],
+['stirge','Estirge','Stirge','bea',.125,14,2,'1d4',3,[['Drenar sangre','Blood Drain',5,'1d4+3 {p}']],'Se pega: drena 1d4+3 al inicio de cada turno suyo. Se suelta tras drenar 10 PG o si el objetivo muere.','Attaches: drains 1d4+3 at the start of each of its turns. Detaches after draining 10 HP or if the target dies.'],
+['crab','Cangrejo gigante','Giant Crab','bea',.125,15,13,'3d8',2,[['Pinza','Claw',3,'1d6+1 {b}']],'Pinza: el objetivo queda agarrado (CD 11 para escapar).','Claw: the target is grappled (escape DC 11).'],
+['blight','Plaga de ramas','Twig Blight','pla',.125,13,4,'1d6+1',1,[['Garras','Claws',3,'1d4+1 {p}']],'Vulnerable al fuego. Quieta parece un arbusto seco.','Vulnerable to fire. Looks like a dead shrub while motionless.'],
+['goblin','Goblin','Goblin','hum',.25,15,7,'2d6',2,[['Cimitarra','Scimitar',4,'1d6+2 {c}'],['Arco corto','Shortbow',4,'1d6+2 {p}']],'Escape ágil: destrabarse o esconderse como acción adicional.','Nimble Escape: Disengage or Hide as a bonus action.'],
+['skeleton','Esqueleto','Skeleton','und',.25,13,13,'2d8+4',2,[['Espada corta','Shortsword',4,'1d6+2 {p}'],['Arco corto','Shortbow',4,'1d6+2 {p}']],'Vulnerable a contundente. Inmune a veneno.','Vulnerable to bludgeoning. Immune to poison.'],
+['zombie','Zombi','Zombie','und',.25,8,22,'3d8+9',-2,[['Golpe','Slam',3,'1d6+1 {b}']],'Fortaleza de no muerto: si cae a 0 PG (no por radiante ni crítico), salvación de CON CD 5 + daño para quedar en 1 PG.','Undead Fortitude: if reduced to 0 HP (not by radiant damage or a crit), CON save DC 5 + damage to drop to 1 HP instead.'],
+['wolf','Lobo','Wolf','bea',.25,13,11,'2d8+2',2,[['Mordisco','Bite',4,'2d4+2 {p}']],'Mordisco: FUE CD 11 o derribado. Tácticas de manada.','Bite: DC 11 STR or knocked prone. Pack Tactics.'],
+['boar','Jabalí','Boar','bea',.25,11,11,'2d8+2',0,[['Colmillo','Tusk',3,'1d6+1 {c}']],'Carga: tras 6 m en línea recta, +1d6 y FUE CD 11 o derribado. Implacable: una vez por descanso queda en 1 PG en vez de 0.','Charge: after 20 ft in a straight line, +1d6 and DC 11 STR or prone. Relentless: once per rest drops to 1 HP instead of 0.'],
+['hobgoblin','Hobgoblin','Hobgoblin','hum',.5,18,11,'2d8+2',1,[['Espada larga','Longsword',3,'1d8+1 {c}'],['Arco largo','Longbow',3,'1d8+1 {p}']],'Ventaja marcial: una vez por turno +2d6 si un aliado está a 1.5 m del objetivo.','Martial Advantage: once per turn +2d6 if an ally is within 5 ft of the target.'],
+['orc','Orco','Orc','hum',.5,13,15,'2d8+6',1,[['Gran hacha','Greataxe',5,'1d12+3 {c}'],['Jabalina','Javelin',5,'1d6+3 {p}']],'Agresivo: como acción adicional se mueve hasta su velocidad hacia un enemigo.','Aggressive: as a bonus action, moves up to its speed toward an enemy.'],
+['gnoll','Gnoll','Gnoll','hum',.5,15,22,'5d8',1,[['Mordisco','Bite',4,'1d4+2 {p}'],['Lanza','Spear',4,'1d6+2 {p}'],['Arco largo','Longbow',3,'1d8+1 {p}']],'Desenfreno: si deja a una criatura en 0 PG, se mueve y muerde como acción adicional.','Rampage: when it drops a creature to 0 HP, it can move and bite as a bonus action.'],
+['thug','Matón','Thug','hum',.5,11,32,'5d8+10',0,[['Maza (×2)','Mace (×2)',4,'1d6+2 {b}'],['Ballesta pesada','Heavy crossbow',2,'1d10 {p}']],'Tácticas de manada.','Pack Tactics.'],
+['scout','Explorador','Scout','hum',.5,13,16,'3d8+3',2,[['Espada corta (×2)','Shortsword (×2)',4,'1d6+2 {p}'],['Arco largo (×2)','Longbow (×2)',4,'1d8+2 {p}']],'Oído y vista agudos.','Keen Hearing and Sight.'],
+['sahuagin','Sahuagin','Sahuagin','hum',.5,12,22,'4d8+4',0,[['Mordisco','Bite',3,'1d4+1 {p}'],['Garras','Claws',3,'1d4+1 {c}'],['Lanza','Spear',3,'1d6+1 {p}']],'Multiataque: 2 (mordisco y garras, o lanza). Frenesí de sangre: ventaja contra criaturas heridas.','Multiattack: 2 (bite and claws, or spear). Blood Frenzy: advantage against wounded creatures.'],
+['shadow','Sombra','Shadow','und',.5,12,16,'3d8+3',2,[['Drenar fuerza','Strength Drain',4,'2d6+2 {n}']],'Reduce la FUE 1d4; si llega a 0, el objetivo muere. Sigilo de sombra: se esconde como acción adicional en penumbra.','Reduces STR by 1d4; at 0 the target dies. Shadow Stealth: hides as a bonus action in dim light.'],
+['ooze','Cieno gris','Gray Ooze','ooz',.5,8,22,'3d8+9',-2,[['Seudópodo','Pseudopod',3,'1d6+1 {b} + 2d6 {a}']],'Corroe el metal: las armas de metal que lo golpean sufren −1 acumulativo.','Corrodes metal: metal weapons that hit it take a cumulative −1.'],
+['bugbear','Osgo','Bugbear','hum',1,16,27,'5d8+5',2,[['Lucero del alba','Morningstar',4,'2d8+2 {p}'],['Jabalina','Javelin',4,'2d6+2 {p}']],'Bruto: un dado extra de daño cuerpo a cuerpo (ya incluido). Ataque sorpresa: +2d6 si el objetivo está sorprendido.','Brute: one extra melee damage die (included). Surprise Attack: +2d6 if the target is surprised.'],
+['ghoul','Necrófago','Ghoul','und',1,12,22,'5d8',2,[['Mordisco','Bite',2,'2d6+2 {p}'],['Garras','Claws',4,'2d4+2 {c}']],'Garras: CON CD 10 o paralizado 1 minuto (repite la salvación al final de cada turno). Los elfos son inmunes.','Claws: DC 10 CON or paralyzed for 1 minute (repeats the save at the end of each turn). Elves are immune.'],
+['specter','Espectro','Specter','und',1,12,22,'5d8',2,[['Drenar vida','Life Drain',4,'3d6 {n}']],'Incorpóreo. CON CD 10 o sus PG máximos bajan lo mismo que el daño.','Incorporeal. DC 10 CON or the target\'s max HP drops by the damage taken.'],
+['direwolf','Lobo terrible','Dire Wolf','bea',1,14,37,'5d10+10',2,[['Mordisco','Bite',5,'2d6+3 {p}']],'Mordisco: FUE CD 13 o derribado. Tácticas de manada.','Bite: DC 13 STR or knocked prone. Pack Tactics.'],
+['spider','Araña gigante','Giant Spider','bea',1,14,26,'4d10+4',3,[['Mordisco','Bite',5,'1d8+3 {p} + 2d8 {v}'],['Telaraña (5–6)','Web (5–6)',5,'{res}']],'Mordisco: CON CD 11 para la mitad del veneno. Trepa y siente las vibraciones de su tela.','Bite: DC 11 CON for half the poison. Climbs and senses vibrations on its web.'],
+['bear','Oso pardo','Brown Bear','bea',1,11,34,'4d10+12',0,[['Mordisco','Bite',6,'1d8+4 {p}'],['Garras','Claws',6,'2d6+4 {c}']],'Multiataque: mordisco y garras.','Multiattack: bite and claws.'],
+['harpy','Arpía','Harpy','mon',1,11,38,'7d8+7',1,[['Garras','Claws',3,'2d4+1 {c}'],['Garrote','Club',3,'1d4+1 {b}']],'Multiataque: garras y garrote. Canto seductor: SAB CD 11 o hechizado y camina hacia ella.','Multiattack: claws and club. Luring Song: DC 11 WIS or charmed and walks toward her.'],
+['banditcap','Capitán bandido','Bandit Captain','hum',2,15,65,'10d8+20',3,[['Cimitarra (×2)','Scimitar (×2)',5,'1d6+3 {c}'],['Daga (×1)','Dagger (×1)',5,'1d4+3 {p}']],'Multiataque: 3 ataques. Parar: reacción, +2 a la CA contra un ataque cuerpo a cuerpo.','Multiattack: 3 attacks. Parry: reaction, +2 AC against one melee attack.'],
+['fanatic','Fanático sectario','Cult Fanatic','hum',2,13,33,'6d8+6',2,[['Daga (×2)','Dagger (×2)',4,'1d4+2 {p}']],'Lanza conjuros (CD 11): llama sagrada, orden imperiosa, infligir heridas, inmovilizar persona, arma espiritual.','Spellcaster (DC 11): sacred flame, command, inflict wounds, hold person, spiritual weapon.'],
+['priest','Sacerdote','Priest','hum',2,13,27,'5d8+5',0,[['Maza','Mace',2,'1d6 {b}']],'Lanza conjuros (CD 13): llama sagrada, curar heridas, guardianes espirituales, disipar magia.','Spellcaster (DC 13): sacred flame, cure wounds, spirit guardians, dispel magic.'],
+['wererat','Hombre rata','Wererat','hum',2,12,33,'6d8+6',2,[['Mordisco','Bite',4,'1d4+2 {p}'],['Espada corta','Shortsword',4,'1d6+2 {p}'],['Ballesta de mano','Hand crossbow',4,'1d6+2 {p}']],'Multiataque: 2 (solo en forma humana). Mordisco: CON CD 11 o licantropía. Inmune a armas no mágicas ni plateadas.','Multiattack: 2 (humanoid form only). Bite: DC 11 CON or lycanthropy. Immune to nonmagical, non-silvered weapons.'],
+['ghast','Ghast','Ghast','und',2,13,36,'8d8',3,[['Mordisco','Bite',3,'2d8+3 {p}'],['Garras','Claws',5,'2d6+3 {c}']],'Hedor: CON CD 10 o envenenado. Garras: CON CD 10 o paralizado.','Stench: DC 10 CON or poisoned. Claws: DC 10 CON or paralyzed.'],
+['ogre','Ogro','Ogre','gia',2,11,59,'7d10+21',-1,[['Gran garrote','Greatclub',6,'2d8+4 {b}'],['Jabalina','Javelin',6,'2d6+4 {p}']],'',''],
+['ankheg','Ankheg','Ankheg','mon',2,14,39,'6d10+6',0,[['Mordisco','Bite',5,'2d6+3 {c} + 1d6 {a}'],['Chorro de ácido (6)','Acid Spray (6)',null,'3d6 {a}']],'Mordisco: agarrado (CD 13). Ácido: línea de 9 m, DES CD 13 para la mitad. CA 11 si está derribado.','Bite: grappled (DC 13). Acid: 30 ft line, DC 13 DEX for half. AC 11 while prone.'],
+['griffon','Grifo','Griffon','mon',2,12,59,'7d10+21',2,[['Pico','Beak',6,'1d8+4 {p}'],['Garras','Claws',6,'2d6+4 {c}']],'Multiataque: pico y garras. Vuela 24 m.','Multiattack: beak and claws. Flies 80 ft.'],
+['ettercap','Ettercap','Ettercap','mon',2,13,44,'8d8+8',2,[['Mordisco','Bite',4,'1d8+2 {p} + 1d8 {v}'],['Garras','Claws',4,'2d4+2 {c}']],'Multiataque: mordisco y garras. Mordisco: CON CD 11 o envenenado 1 minuto. Telaraña (5–6): apresado, CD 11.','Multiattack: bite and claws. Bite: DC 11 CON or poisoned for 1 minute. Web (5–6): restrained, DC 11.'],
+['gargoyle','Gárgola','Gargoyle','ele',2,15,52,'7d8+21',0,[['Mordisco','Bite',4,'1d6+2 {p}'],['Garras','Claws',4,'1d6+2 {c}']],'Multiataque: mordisco y garras. Resiste armas no mágicas. Quieta parece una estatua.','Multiattack: bite and claws. Resists nonmagical weapons. Looks like a statue while still.'],
+['ochre','Gelatina ocre','Ochre Jelly','ooz',2,8,45,'6d10+12',-2,[['Seudópodo','Pseudopod',4,'2d6+2 {b} + 1d6 {a}']],'Dividirse: con daño cortante o de rayo se parte en dos si tiene 10 PG o más.','Split: slashing or lightning damage splits it in two if it has 10 HP or more.'],
+['veteran','Veterano','Veteran','hum',3,17,58,'9d8+18',1,[['Espada larga (×2)','Longsword (×2)',5,'1d8+3 {c}'],['Espada corta','Shortsword',5,'1d6+3 {p}'],['Ballesta pesada','Heavy crossbow',3,'1d10+1 {p}']],'Multiataque: 2 de espada larga; con la corta desenvainada, también puede atacar con ella.','Multiattack: two longsword attacks; with a shortsword drawn, it can also attack with it.'],
+['knight','Caballero','Knight','hum',3,18,52,'8d8+16',0,[['Gran espada (×2)','Greatsword (×2)',5,'2d6+3 {c}'],['Ballesta pesada','Heavy crossbow',2,'1d10 {p}']],'Liderazgo (1/descanso): aliados suman 1d4 a ataques y salvaciones durante 1 minuto. Parar: +2 CA como reacción.','Leadership (1/rest): allies add 1d4 to attacks and saves for 1 minute. Parry: +2 AC as a reaction.'],
+['werewolf','Hombre lobo','Werewolf','hum',3,11,58,'9d8+18',1,[['Mordisco','Bite',4,'1d8+2 {p}'],['Garras','Claws',4,'2d4+2 {c}'],['Lanza','Spear',4,'1d6+2 {p}']],'Multiataque: 2. Mordisco: CON CD 12 o licantropía. Inmune a armas no mágicas ni plateadas.','Multiattack: 2. Bite: DC 12 CON or lycanthropy. Immune to nonmagical, non-silvered weapons.'],
+['wight','Tumulario','Wight','und',3,14,45,'6d8+18',2,[['Espada larga (×2)','Longsword (×2)',4,'1d8+2 {c}'],['Drenar vida','Life Drain',4,'1d6+2 {n}'],['Arco largo (×2)','Longbow (×2)',4,'1d8+2 {p}']],'Multiataque: 2 de espada o 2 de arco; uno puede cambiarse por drenar vida (CON CD 13 o bajan sus PG máximos).','Multiattack: two longsword or two longbow attacks; one can be Life Drain (DC 13 CON or max HP drops).'],
+['owlbear','Osolechuza','Owlbear','mon',3,13,59,'7d10+21',1,[['Pico','Beak',7,'1d10+5 {p}'],['Garras','Claws',7,'2d8+5 {c}']],'Multiataque: pico y garras.','Multiattack: beak and claws.'],
+['manticore','Mantícora','Manticore','mon',3,14,68,'8d10+24',3,[['Mordisco','Bite',5,'1d8+3 {p}'],['Garra','Claw',5,'1d6+3 {c}'],['Púa de cola','Tail Spike',5,'1d8+3 {p}']],'Multiataque: 3 (mordisco y 2 garras, o 3 púas a 30/60 m). Tiene 24 púas.','Multiattack: 3 (bite and 2 claws, or 3 tail spikes at 100/200 ft). It has 24 spikes.'],
+['basilisk','Basilisco','Basilisk','mon',3,15,52,'8d8+16',-1,[['Mordisco','Bite',5,'2d6+3 {p} + 2d6 {v}']],'Mirada petrificante: quien empieza su turno a 9 m hace CON CD 12 o empieza a volverse piedra.','Petrifying Gaze: a creature starting its turn within 30 ft makes a DC 12 CON save or begins turning to stone.'],
+['minotaur','Minotauro','Minotaur','mon',3,14,76,'9d10+27',0,[['Gran hacha','Greataxe',6,'2d12+4 {c}'],['Cornada','Gore',6,'2d8+4 {p}']],'Carga: tras 3 m en línea recta, la cornada hace +2d8 y FUE CD 14 o empujado y derribado.','Charge: after 10 ft in a straight line, the gore deals +2d8 and DC 14 STR or pushed and knocked prone.'],
+['doppel','Doppelganger','Doppelganger','mon',3,14,52,'8d8+16',4,[['Golpe (×2)','Slam (×2)',6,'1d6+4 {b}']],'Cambia de forma y lee mentes. Ataque sorpresa: +3d6 si el objetivo está sorprendido.','Shapechanger and mind reader. Surprise Attack: +3d6 if the target is surprised.'],
+['troll','Trol','Troll','gia',5,15,84,'8d10+40',1,[['Mordisco','Bite',7,'1d6+4 {p}'],['Garra (×2)','Claw (×2)',7,'2d6+4 {c}']],'Regeneración: recupera 10 PG al inicio de su turno salvo que haya recibido daño de fuego o ácido; solo muere si empieza su turno en 0 PG sin regenerar.','Regeneration: regains 10 HP at the start of its turn unless it took fire or acid damage; it only dies if it starts its turn at 0 HP without regenerating.'],
+['hillgiant','Gigante de las colinas','Hill Giant','gia',5,13,105,'10d12+40',-1,[['Gran garrote (×2)','Greatclub (×2)',8,'3d8+5 {b}'],['Roca','Rock',8,'3d10+5 {b}']],'',''],
+['mage','Mago','Mage','hum',6,12,40,'9d8',2,[['Daga','Dagger',5,'1d4+2 {p}']],'Lanza conjuros (CD 14): rayo de fuego, proyectil mágico, escudo, bola de fuego, invisibilidad mayor, cono de frío. CA 15 con armadura de mago.','Spellcaster (DC 14): fire bolt, magic missile, shield, fireball, greater invisibility, cone of cold. AC 15 with mage armor.'],
+['wyvern','Guiverno','Wyvern','dra',6,13,110,'13d10+39',0,[['Mordisco','Bite',7,'2d6+4 {p}'],['Aguijón','Stinger',7,'2d6+4 {p} + 7d6 {v}']],'Multiataque: mordisco y aguijón. Aguijón: CON CD 15 para la mitad del veneno. Vuela 24 m.','Multiattack: bite and stinger. Stinger: DC 15 CON for half the poison. Flies 80 ft.'],
+['whitedragon','Dragón blanco joven','Young White Dragon','dra',6,17,133,'14d10+56',0,[['Mordisco','Bite',7,'2d10+4 {p} + 1d8 {f}'],['Garra (×2)','Claw (×2)',7,'2d6+4 {c}'],['Aliento gélido (5–6)','Cold Breath (5–6)',null,'10d8 {f}']],'Aliento: cono de 9 m, CON CD 15 para la mitad. Inmune al frío. Camina sobre el hielo sin problema.','Breath: 30 ft cone, DC 15 CON for half. Immune to cold. Ice Walk.']
+];
+const MON={};for(const r of M)MON[r[0]]={id:r[0],es:r[1],en:r[2],ty:r[3],cr:r[4],ac:r[5],hp:r[6],hd:r[7],dex:r[8],atk:r[9],nes:r[10],nen:r[11]};
+const mName=m=>t(m.es,m.en);
+const TY={hum:['Humanoide','Humanoid'],und:['Muerto viviente','Undead'],bea:['Bestia','Beast'],pla:['Planta','Plant'],mon:['Monstruosidad','Monstrosity'],ele:['Elemental','Elemental'],ooz:['Cieno','Ooze'],gia:['Gigante','Giant'],dra:['Dragón','Dragon']};
+const DT={c:['cortante','slashing'],p:['perforante','piercing'],b:['contundente','bludgeoning'],v:['veneno','poison'],n:['necrótico','necrotic'],a:['ácido','acid'],f:['frío','cold'],res:['apresado','restrained']};
+const dmgTxt=s=>s.replace(/\{(\w+)\}/g,(_,k)=>DT[k]?t(DT[k][0],DT[k][1]):k);
+const atkHtml=m=>`<ul class="atks">${m.atk.map(a=>`<li><b>${esc(t(a[0],a[1]))}</b> ${a[2]==null?t('salvación','save'):esc(sgn(a[2]))} · ${esc(dmgTxt(a[3]))}</li>`).join('')}</ul>${t(m.nes,m.nen)?`<p class="note">${esc(t(m.nes,m.nen))}</p>`:''}`;
+
+// ---- Condiciones (SRD 5.1, resumidas) ----
+const COND={
+ agarrado:['Agarrado','Grappled','Velocidad 0. Termina si quien te agarra queda incapacitado o los separan.','Speed 0. Ends if the grappler is incapacitated or you are moved apart.'],
+ apresado:['Apresado','Restrained','Velocidad 0. Los ataques contra ti tienen ventaja y los tuyos desventaja. Desventaja en salvaciones de DES.','Speed 0. Attacks against you have advantage; yours have disadvantage. Disadvantage on DEX saves.'],
+ asustado:['Asustado','Frightened','Desventaja en pruebas y ataques mientras vea la fuente del miedo. No puede acercarse a ella.','Disadvantage on checks and attacks while the source is in sight. Cannot move closer to it.'],
+ aturdido:['Aturdido','Stunned','Incapacitado, no se mueve y apenas habla. Falla salvaciones de FUE y DES. Ataques contra él con ventaja.','Incapacitated, cannot move, speaks falteringly. Fails STR and DEX saves. Attacks against it have advantage.'],
+ cegado:['Cegado','Blinded','Falla pruebas que requieren vista. Sus ataques con desventaja; los ataques contra él con ventaja.','Fails checks that need sight. Its attacks have disadvantage; attacks against it have advantage.'],
+ derribado:['Derribado','Prone','Solo se arrastra; levantarse cuesta la mitad de su velocidad. Sus ataques con desventaja. Cuerpo a cuerpo contra él con ventaja; a distancia, con desventaja.','Can only crawl; standing costs half its speed. Its attacks have disadvantage. Melee attacks against it have advantage; ranged ones have disadvantage.'],
+ ensordecido:['Ensordecido','Deafened','Falla pruebas que requieren oído.','Fails checks that need hearing.'],
+ envenenado:['Envenenado','Poisoned','Desventaja en tiradas de ataque y pruebas de característica.','Disadvantage on attack rolls and ability checks.'],
+ hechizado:['Hechizado','Charmed','No puede atacar ni dañar a quien lo hechizó, que tiene ventaja en pruebas sociales con él.','Cannot attack or harm the charmer, who has advantage on social checks with it.'],
+ incapacitado:['Incapacitado','Incapacitated','No puede hacer acciones ni reacciones.','Cannot take actions or reactions.'],
+ inconsciente:['Inconsciente','Unconscious','Incapacitado y derribado; suelta lo que lleva. Falla salvaciones de FUE y DES. Ataques contra él con ventaja; los cuerpo a cuerpo a 1.5 m son críticos.','Incapacitated and prone; drops what it holds. Fails STR and DEX saves. Attacks against it have advantage; melee hits within 5 ft are critical.'],
+ invisible:['Invisible','Invisible','No se le puede ver sin magia. Sus ataques con ventaja; los ataques contra él con desventaja.','Cannot be seen without magic. Its attacks have advantage; attacks against it have disadvantage.'],
+ paralizado:['Paralizado','Paralyzed','Incapacitado, no se mueve ni habla. Falla salvaciones de FUE y DES. Ataques contra él con ventaja; los cuerpo a cuerpo a 1.5 m son críticos.','Incapacitated, cannot move or speak. Fails STR and DEX saves. Attacks against it have advantage; melee hits within 5 ft are critical.'],
+ petrificado:['Petrificado','Petrified','Convertido en piedra: incapacitado y con resistencia a todo daño. Falla salvaciones de FUE y DES. Ataques contra él con ventaja.','Turned to stone: incapacitated and resistant to all damage. Fails STR and DEX saves. Attacks against it have advantage.'],
+ agotamiento:['Agotamiento','Exhaustion','Por niveles: 1 desventaja en pruebas; 2 velocidad a la mitad; 3 desventaja en ataques y salvaciones; 4 PG máximos a la mitad; 5 velocidad 0; 6 muerte. Un descanso largo quita un nivel.','By level: 1 disadvantage on checks; 2 half speed; 3 disadvantage on attacks and saves; 4 half max HP; 5 speed 0; 6 death. A long rest removes one level.']
+};
+const cName=k=>COND[k]?t(COND[k][0],COND[k][1]):k;
+const cDesc=k=>COND[k]?t(COND[k][2],COND[k][3]):'';
+
+// ---- Estado ----
+const DEF=()=>({party:[],enc:[],saved:[],cb:{list:[],turn:-1,round:0,log:[]},opt:{hp:'avg',rep:true,pc:false},tab:'grupo'});
+let S=DEF();
+const UI={q:'',cr:'all',ty:'all',arm:'',msg:''};
+function cleanItems(a){return(Array.isArray(a)?a:[]).filter(i=>i&&MON[i.m]).slice(0,40).map(i=>({m:i.m,q:N(i.q,1,1,30)}))}
+function clean(o){
+  const s=DEF();
+  s.party=(Array.isArray(o.party)?o.party:[]).slice(0,12).filter(p=>p&&typeof p==='object').map(p=>({id:Sx(p.id,24)||uid(),nm:Sx(p.nm,40),lv:N(p.lv,1,1,20),ini:N(p.ini,0,-5,15),ca:N(p.ca,10,1,30),pg:N(p.pg,8,1,999)}));
+  s.enc=cleanItems(o.enc);
+  s.saved=(Array.isArray(o.saved)?o.saved:[]).slice(0,30).filter(x=>x&&typeof x==='object').map(x=>({id:Sx(x.id,24)||uid(),nm:Sx(x.nm,50),items:cleanItems(x.items),at:Sx(x.at,40)})).filter(x=>x.items.length);
+  const cb=o.cb&&typeof o.cb==='object'?o.cb:{};
+  s.cb.list=(Array.isArray(cb.list)?cb.list:[]).slice(0,60).filter(c=>c&&typeof c==='object').map(c=>{const max=N(c.max,1,1,9999);return{id:Sx(c.id,24)||uid(),nm:Sx(c.nm,48)||'?',kind:['pc','mon','npc'].includes(c.kind)?c.kind:'npc',m:MON[c.m]?c.m:'',pid:Sx(c.pid,24),ini:c.ini==null||c.ini===''?null:N(c.ini,0,-10,40),mod:N(c.mod,0,-5,15),ca:N(c.ca,10,1,30),max,hp:N(c.hp,max,0,max),tmp:N(c.tmp,0,0,999),cond:(Array.isArray(c.cond)?c.cond:[]).filter(x=>x&&COND[x.k]).slice(0,15).map(x=>({k:x.k,r:x.r==null?null:N(x.r,1,1,100)})),conc:!!c.conc,ds:{s:N(c.ds&&c.ds.s,0,0,3),f:N(c.ds&&c.ds.f,0,0,3)}}});
+  s.cb.turn=N(cb.turn,-1,-1,s.cb.list.length-1);s.cb.round=N(cb.round,0,0,999);
+  s.cb.log=(Array.isArray(cb.log)?cb.log:[]).filter(x=>typeof x==='string').slice(0,20).map(x=>x.slice(0,160));
+  const op=o.opt&&typeof o.opt==='object'?o.opt:{};s.opt={hp:op.hp==='roll'?'roll':'avg',rep:op.rep!==false,pc:!!op.pc};
+  s.tab=['grupo','encuentro','combate'].includes(o.tab)?o.tab:'grupo';
+  return s;
+}
+function load(){try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o&&typeof o==='object')S=clean(o)}catch(e){S=DEF();UI.msg=t('No se pudo leer lo guardado; empezamos de cero.','Could not read the saved data; starting fresh.')}}
+let saveFail=false;
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S));saveFail=false}catch(e){if(!saveFail){saveFail=true;flash(t('No se pudo guardar en este navegador: si cierras la página se pierde lo último.','Could not save in this browser: closing the page will lose the latest changes.'))}}}
+function flash(s){UI.msg=s;const el=$('cbMsg');if(el)el.textContent=s}
+function logIt(s){S.cb.log.unshift((S.cb.round?t('R','R')+S.cb.round+': ':'')+s);S.cb.log=S.cb.log.slice(0,20)}
+
+// ---- Idioma y modo experto ----
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.es==null)el.dataset.es=el.innerHTML;el.innerHTML=LANG==='en'?el.dataset.en:el.dataset.es});
+  document.querySelectorAll('[data-ph]').forEach(el=>{el.placeholder=LANG==='en'?el.dataset.phEn:el.dataset.ph});
+  document.querySelectorAll('[data-act=lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
+  document.title=t('Herramientas del DM','DM tools');
+  document.querySelector('.tabs').setAttribute('aria-label',t('Secciones','Sections'));
+  document.querySelector('.mbar [data-act=prev]').setAttribute('aria-label',t('Turno anterior','Previous turn'));
+}
+function setExpert(on){document.body.classList.toggle('expert',on);const b=$('expertBtn');b.setAttribute('aria-pressed',String(on));b.textContent=on?t('Mostrar explicaciones','Show explanations'):t('Ya sé dirigir: ocultar explicaciones','I know how to run games: hide explanations');try{localStorage.setItem(UIKEY,on?'1':'0')}catch(e){}}
+function setLang(l){LANG=l==='en'?'en':'es';try{localStorage.setItem(LKEY,LANG)}catch(e){}applyLang();setExpert(document.body.classList.contains('expert'));fillFilters();renderAll()}
+
+// ---- Pestañas ----
+function showTab(tb){S.tab=tb;for(const k of ['grupo','encuentro','combate']){$('p-'+k).hidden=k!==tb;const b=$('tab-'+k);b.setAttribute('aria-selected',String(k===tb));b.setAttribute('aria-pressed',String(k===tb))}renderMbar();save()}
+
+// ---- Grupo ----
+function renderParty(){
+  const P=S.party,el=$('party');
+  if(!P.length){el.innerHTML=`<p class="warn">${t('Todavía no hay jugadores. Agrega uno por cada personaje de la mesa.','No players yet. Add one per character at the table.')}</p>`}
+  else{
+    const L=[t('Personaje','Character'),t('Nivel','Level'),t('Iniciativa','Initiative'),t('CA','AC'),t('PG máx.','Max HP')];
+    const lv=v=>Array.from({length:20},(_,i)=>`<option value="${i+1}"${i+1===v?' selected':''}>${i+1}</option>`).join('');
+    el.innerHTML=`<div class="scroll"><table class="stack party"><thead><tr>${L.map(x=>`<th>${x}</th>`).join('')}<th></th></tr></thead><tbody>${P.map((p,i)=>`<tr data-pid="${esc(p.id)}"><td data-l="${L[0]}"><input type="text" data-f="nm" maxlength="40" value="${esc(p.nm)}" placeholder="${t('Jugador','Player')} ${i+1}" aria-label="${L[0]} ${i+1}"></td><td data-l="${L[1]}"><select data-f="lv" aria-label="${L[1]}">${lv(p.lv)}</select></td><td data-l="${L[2]}"><input type="number" data-f="ini" min="-5" max="15" value="${p.ini}" aria-label="${L[2]}"></td><td data-l="${L[3]}"><input type="number" data-f="ca" min="1" max="30" value="${p.ca}" aria-label="${L[3]}"></td><td data-l="${L[4]}"><input type="number" data-f="pg" min="1" max="999" value="${p.pg}" aria-label="${L[4]}"></td><td data-l=""><button class="btn sm" data-act="pdel">${t('Quitar','Remove')}</button></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  renderPartySum();
+}
+function renderPartySum(){
+  const P=S.party;
+  $('partySum').textContent=P.length?`${P.length} ${P.length===1?t('jugador','player'):t('jugadores','players')} · ${t('niveles','levels')} ${[...new Set(P.map(p=>p.lv))].sort((a,b)=>a-b).join(', ')}`:'';
+}
+const pName=(p,i)=>p.nm||`${t('Jugador','Player')} ${i+1}`;
+
+// ---- Encuentro ----
+function fillFilters(){
+  const crs=[0,0.125,0.25,0.5,1,2,3,5,6];
+  $('mcr').innerHTML=`<option value="all">${t('Todos','All')}</option>`+crs.map(c=>`<option value="${c}">≤ ${crStr(c)}</option>`).join('');
+  $('mcr').value=UI.cr;
+  $('mty').innerHTML=`<option value="all">${t('Todos','All')}</option>`+Object.keys(TY).map(k=>`<option value="${k}">${esc(t(TY[k][0],TY[k][1]))}</option>`).join('');
+  $('mty').value=UI.ty;
+}
+function renderMonList(){
+  const q=UI.q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const inEnc={};for(const i of S.enc)inEnc[i.m]=i.q;
+  const list=Object.values(MON).filter(m=>(UI.cr==='all'||m.cr<=+UI.cr)&&(UI.ty==='all'||m.ty===UI.ty)&&(!q||(m.es+' '+m.en).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)))
+    .sort((a,b)=>a.cr-b.cr||mName(a).localeCompare(mName(b)));
+  $('mlist').innerHTML=list.length?list.map(m=>`<div class="mrow"><div><b>${esc(mName(m))}</b>${inEnc[m.id]?` <span class="in">×${inEnc[m.id]} ${t('en el encuentro','in encounter')}</span>`:''}<small>${esc(t(TY[m.ty][0],TY[m.ty][1]))} · ${t('VD','CR')} ${crStr(m.cr)} · ${XP[m.cr]} XP · ${t('CA','AC')} ${m.ac} · ${t('PG','HP')} ${m.hp} (${m.hd})</small></div><button class="btn sm" data-act="eadd" data-m="${m.id}" aria-label="${t('Agregar','Add')} ${esc(mName(m))}">+ ${t('Agregar','Add')}</button><details><summary>${t('Ataques','Attacks')}</summary>${atkHtml(m)}</details></div>`).join(''):`<p class="note">${t('Ningún monstruo coincide con la búsqueda.','No monster matches the search.')}</p>`;
+}
+function encCalc(items){
+  const pcs=S.party.length;let base=0,count=0;
+  for(const it of items){const m=MON[it.m];base+=XP[m.cr]*it.q;count+=it.q}
+  let idx=count<=1?1:count===2?2:count<=6?3:count<=10?4:count<=14?5:6;
+  if(pcs&&pcs<3)idx++;else if(pcs>=6)idx--;
+  const mult=MULT[idx],adj=Math.round(base*mult);
+  const th=[0,0,0,0];let bud=0;for(const p of S.party){for(let i=0;i<4;i++)th[i]+=TH[p.lv][i];bud+=BUD[p.lv]}
+  let lvl=-1;for(let i=0;i<4;i++)if(adj>=th[i])lvl=i;
+  return{base,count,mult,adj,th,lvl,pcs,bud,per:pcs?Math.floor(base/pcs):0};
+}
+function renderEncSide(){
+  const el=$('encSide'),r=encCalc(S.enc);
+  let h=`<h2>${t('Tu encuentro','Your encounter')}</h2>`;
+  if(!S.enc.length)h+=`<p class="note">${t('Agrega monstruos de la lista.','Add monsters from the list.')}</p>`;
+  else h+=S.enc.map(i=>{const m=MON[i.m];return`<div class="erow"><div><b>${esc(mName(m))}</b><small>${t('VD','CR')} ${crStr(m.cr)} · ${XP[m.cr]*i.q} XP</small></div><span class="pb"><button data-act="eminus" data-m="${m.id}" aria-label="${t('Uno menos','One fewer')}">−</button><b>${i.q}</b><button data-act="eplus" data-m="${m.id}" aria-label="${t('Uno más','One more')}"${i.q>=30?' disabled':''}>+</button></span></div>`}).join('');
+  if(!r.pcs){h+=`<p class="warn" style="margin-top:12px">${t('Agrega a tu grupo en la pestaña «1. Grupo» para calcular la dificultad.','Add your group in the “1. Group” tab to work out the difficulty.')}</p>`}
+  else if(S.enc.length){
+    const max=Math.max(r.th[3]*1.25,r.adj)||1;
+    const lab=r.lvl<0?[t('Trivial','Trivial'),t('Casi no es un reto.','Barely a challenge.')]:[t(DIFF[r.lvl][0],DIFF[r.lvl][1]),t(DIFF[r.lvl][2],DIFF[r.lvl][3])];
+    h+=`<p class="diff lv${r.lvl<0?'x':r.lvl}">${esc(lab[0])}</p><p style="margin:0">${esc(lab[1])}</p>`;
+    h+=`<div class="meter" role="img" aria-label="${t('XP ajustada','Adjusted XP')} ${r.adj}"><i class="lv${r.lvl<0?'x':r.lvl}" style="width:${Math.min(100,r.adj/max*100).toFixed(1)}%"></i>${r.th.map(v=>`<s style="left:${(v/max*100).toFixed(1)}%"></s>`).join('')}</div>`;
+    h+=`<div class="pills">${r.th.map((v,i)=>`<span class="pill lv${i}">${esc(t(DIFF[i][0],DIFF[i][1]))} ${v}</span>`).join('')}</div>`;
+    h+=`<div class="nums"><div><small>${t('XP base','Base XP')}</small><b>${r.base}</b></div><div><small>${t('Multiplicador','Multiplier')}</small><b>×${r.mult}</b></div><div><small>${t('XP ajustada','Adjusted XP')}</small><b>${r.adj}</b></div></div>`;
+    h+=`<p class="note">${t(`Al ganar, cada jugador recibe ${r.per} XP (la base entre ${r.pcs}; el multiplicador solo mide el peligro).`,`On a win, each player gets ${r.per} XP (base XP split among ${r.pcs}; the multiplier only measures danger).`)}</p>`;
+    h+=`<p class="note newbie">${t(`Muchos enemigos juntos son más peligrosos que su XP sumada: ${r.count} ${r.count===1?'monstruo':'monstruos'} contra ${r.pcs} ${r.pcs===1?'jugador':'jugadores'} da ×${r.mult}.`,`Many enemies together are more dangerous than their XP adds up to: ${r.count} ${r.count===1?'monster':'monsters'} against ${r.pcs} ${r.pcs===1?'player':'players'} gives ×${r.mult}.`)}</p>`;
+    h+=`<p class="note">${t(`Jornada de aventura: el grupo aguanta unos ${r.bud} XP ajustada entre descansos largos; este encuentro usa el ${Math.round(r.adj/r.bud*100)} %.`,`Adventuring day: the group can handle about ${r.bud} adjusted XP between long rests; this encounter uses ${Math.round(r.adj/r.bud*100)}%.`)}</p>`;
+  }
+  h+=`<div class="acts"><button class="btn pri" data-act="esend"${S.enc.length?'':' disabled'}>${t('Mandar al combate','Send to combat')}</button><button class="btn" data-act="eclear"${S.enc.length?'':' disabled'}>${UI.arm==='eclear'?t('¿Vaciar? Toca otra vez','Clear? Tap again'):t('Vaciar','Clear')}</button></div>`;
+  h+=`<h3>${t('Encuentros guardados','Saved encounters')}</h3><p class="hint">${t('Prepara tus encuentros antes de la sesión y cárgalos cuando lleguen.','Prepare your encounters before the session and load them when the time comes.')}</p>`;
+  h+=`<div class="row2"><input type="text" id="encName" maxlength="50" aria-label="${t('Nombre del encuentro','Encounter name')}" placeholder="${t('Ej. Emboscada en el camino','E.g. Ambush on the road')}"><button class="btn" data-act="esave"${S.enc.length?'':' disabled'}>${t('Guardar','Save')}</button></div>`;
+  h+=S.saved.length?`<ul class="saved">${S.saved.map(x=>{const rr=encCalc(x.items);return`<li><span><b>${esc(x.nm||t('Sin nombre','No name'))}</b><small>${x.items.map(i=>esc(mName(MON[i.m]))+' ×'+i.q).join(', ')}${rr.pcs?' · '+esc(rr.lvl<0?t('Trivial','Trivial'):t(DIFF[rr.lvl][0],DIFF[rr.lvl][1])):''}</small></span><button class="btn sm" data-act="eload" data-id="${esc(x.id)}">${t('Cargar','Load')}</button><button class="btn sm" data-act="edel" data-id="${esc(x.id)}">${UI.arm==='edel'+x.id?t('¿Borrar? Toca otra vez','Delete? Tap again'):t('Borrar','Delete')}</button></li>`}).join('')}</ul>`:`<p class="note">${t('Todavía no hay encuentros guardados.','No saved encounters yet.')}</p>`;
+  const keep=document.activeElement&&document.activeElement.id==='encName'?$('encName').value:'';
+  el.innerHTML=h;if(keep)$('encName').value=keep;
+}
+function encAdd(id,dq){const it=S.enc.find(i=>i.m===id);if(it){it.q=Math.min(30,Math.max(0,it.q+dq));if(!it.q)S.enc=S.enc.filter(i=>i!==it)}else if(dq>0)S.enc.push({m:id,q:1});save();renderEncSide();renderMonList()}
+
+// ---- Combate ----
+const cbt=id=>S.cb.list.find(c=>c.id===id);
+function addParty(){let n=0;S.party.forEach((p,i)=>{if(S.cb.list.some(c=>c.pid===p.id))return;S.cb.list.push({id:uid(),nm:pName(p,i),kind:'pc',m:'',pid:p.id,ini:S.opt.pc?d(20)+p.ini:null,mod:p.ini,ca:p.ca,hp:p.pg,max:p.pg,tmp:0,cond:[],conc:false,ds:{s:0,f:0}});n++});return n}
+function sendEnc(){
+  if(S.opt.rep){const cur=S.cb.list[S.cb.turn];S.cb.list=S.cb.list.filter(c=>c.kind!=='mon');S.cb.turn=cur?S.cb.list.indexOf(cur):-1;if(S.cb.turn<0&&S.cb.round)S.cb.turn=0}
+  const added=addParty();const rolls=[];
+  for(const it of S.enc){const m=MON[it.m];let k=S.cb.list.filter(c=>c.m===m.id).length;
+    for(let j=0;j<it.q;j++){k++;const hp=S.opt.hp==='roll'?(rollExpr(m.hd)||m.hp):m.hp;const r=d(20);const nm=mName(m)+(it.q>1||k>1?' '+k:'');
+      S.cb.list.push({id:uid(),nm,kind:'mon',m:m.id,pid:'',ini:r+m.dex,mod:m.dex,ca:m.ac,hp,max:hp,tmp:0,cond:[],conc:false,ds:{s:0,f:0}});rolls.push(`${nm} ${r}${sgn(m.dex)}=${r+m.dex}`)}}
+  if(!S.cb.round)sortList();
+  logIt(t('Iniciativas: ','Initiative: ')+rolls.join(', '));
+  flash(t(`Listo: ${rolls.length} ${rolls.length===1?'monstruo':'monstruos'} en el combate${added?` y ${added} ${added===1?'jugador':'jugadores'} del grupo`:''}.`,`Done: ${rolls.length} ${rolls.length===1?'monster':'monsters'} in combat${added?` and ${added} ${added===1?'player':'players'} from the group`:''}.`));
+  save();showTab('combate');renderCombat();window.scrollTo({top:0,behavior:'smooth'});
+}
+function sortList(){const cur=S.cb.list[S.cb.turn];S.cb.list.sort((a,b)=>(b.ini??-99)-(a.ini??-99)||b.mod-a.mod||(a.kind==='pc'?-1:0)-(b.kind==='pc'?-1:0));if(cur)S.cb.turn=S.cb.list.indexOf(cur)}
+const alive=c=>c.kind==='pc'||c.hp>0;
+function startCombat(){
+  const L=S.cb.list;if(!L.length){flash(t('No hay nadie en el combate todavía.','Nobody is in the combat yet.'));return}
+  const rolled=[];for(const c of L)if(c.ini==null&&c.kind!=='pc'){const r=d(20);c.ini=r+c.mod;rolled.push(c.nm)}
+  sortList();const i=L.findIndex(alive);if(i<0){flash(t('Todos los enemigos están derrotados.','All enemies are defeated.'));return}
+  S.cb.round=1;S.cb.turn=i;
+  const miss=L.filter(c=>c.ini==null).map(c=>c.nm);
+  flash(miss.length?t('Sin iniciativa (van al final hasta que la escribas y toques «Ordenar»): ','No initiative (they go last until you type it and tap “Sort”): ')+miss.join(', '):'');
+  logIt(t('Empieza el combate.','Combat starts.')+(rolled.length?' '+t('Tiradas automáticas: ','Auto-rolled: ')+rolled.join(', '):''));
+  save();renderCombat();
+}
+function endTurn(c){
+  if(!c)return;
+  const ended=[];for(const x of c.cond)if(x.r!=null){x.r--;if(x.r<=0)ended.push(x.k)}
+  if(ended.length){c.cond=c.cond.filter(x=>x.r==null||x.r>0);logIt(`${c.nm}: ${t('termina','ends')} ${ended.map(cName).join(', ')}.`)}
+}
+function step(dir){
+  const L=S.cb.list;if(!L.length||!S.cb.round)return;
+  if(!L.some(alive)){flash(t('Todos los enemigos están derrotados.','All enemies are defeated.'));return}
+  if(dir>0)endTurn(L[S.cb.turn]);
+  let i=S.cb.turn,g=0;
+  do{i+=dir;if(i>=L.length){i=0;S.cb.round++}else if(i<0){i=L.length-1;S.cb.round=Math.max(1,S.cb.round-1)}g++}while(g<=L.length&&!alive(L[i]));
+  S.cb.turn=i;flash('');save();renderCombat();
+}
+function endCombat(){
+  const mons=S.cb.list.filter(c=>c.kind==='mon');const down=mons.filter(c=>c.hp===0);
+  const xp=down.reduce((s,c)=>s+(MON[c.m]?XP[MON[c.m].cr]:0),0);const pcs=S.cb.list.filter(c=>c.kind==='pc').length;
+  S.cb.list=S.cb.list.filter(c=>c.kind==='pc');for(const c of S.cb.list){c.ini=null;c.cond=[];c.conc=false}
+  S.cb.round=0;S.cb.turn=-1;
+  logIt(t(`Termina el combate. Derrotados: ${down.length} de ${mons.length}; ${xp} XP${pcs?`, ${Math.floor(xp/pcs)} por jugador`:''}.`,`Combat ends. Defeated: ${down.length} of ${mons.length}; ${xp} XP${pcs?`, ${Math.floor(xp/pcs)} per player`:''}.`));
+  flash(t('Combate terminado. Los jugadores conservan sus PG actuales.','Combat over. Players keep their current HP.'));
+}
+function hurt(c,n){
+  if(!(n>0))return;
+  let rest=n;if(c.tmp){const a=Math.min(c.tmp,rest);c.tmp-=a;rest-=a}
+  const before=c.hp;c.hp=Math.max(0,c.hp-rest);
+  let s=`${c.nm}: −${n} ${t('PG','HP')}`;const extra=[];
+  if(c.conc){extra.push(t(`salvación de CON CD ${Math.max(10,Math.floor(n/2))} para mantener la concentración`,`CON save DC ${Math.max(10,Math.floor(n/2))} to keep concentration`))}
+  if(c.kind==='pc'){
+    if(before===0&&rest>0){c.ds.f=Math.min(3,c.ds.f+1);extra.push(t('ya estaba en 0: un fallo de salvación de muerte (dos si fue crítico)','already at 0: one failed death save (two on a crit)'))}
+    else if(c.hp===0){const over=rest-before;if(over>=c.max)extra.push(t('el daño sobrante iguala sus PG máximos: muere al instante','leftover damage equals max HP: instant death'));else extra.push(t('cae inconsciente; en sus turnos tira salvaciones de muerte','falls unconscious; makes death saves on their turns'));if(!c.cond.some(x=>x.k==='inconsciente'))c.cond.push({k:'inconsciente',r:null})}
+  }else if(c.hp===0&&before>0){extra.push(t('derrotado','defeated'));c.conc=false}
+  if(c.hp===0&&c.conc){c.conc=false;extra.push(t('pierde la concentración','loses concentration'))}
+  logIt(s+(extra.length?' · '+extra.join(' · '):''));flash(s+(extra.length?' · '+extra.join(' · '):''));
+}
+function heal(c,n){
+  if(!(n>0))return;const before=c.hp;c.hp=Math.min(c.max,c.hp+n);
+  if(before===0&&c.hp>0){c.ds={s:0,f:0};c.cond=c.cond.filter(x=>x.k!=='inconsciente')}
+  const s=`${c.nm}: +${c.hp-before} ${t('PG','HP')}`;logIt(s);flash(s);
+}
+function remindHtml(c){
+  const li=[];
+  if(c.kind==='pc'&&c.hp===0)li.push(t('<b>Salvación de muerte:</b> d20; 10 o más es éxito, menos es fallo. Un 1 cuenta como dos fallos; un 20 recupera 1 PG. Tres éxitos: estable. Tres fallos: muere.','<b>Death save:</b> d20; 10 or higher is a success, lower is a failure. A 1 counts as two failures; a 20 regains 1 HP. Three successes: stable. Three failures: dies.'));
+  for(const x of c.cond)li.push(`<b>${esc(cName(x.k))}</b>${x.r!=null?` (${x.r} ${x.r===1?t('ronda','round'):t('rondas','rounds')})`:''}: ${esc(cDesc(x.k))}`);
+  if(c.conc)li.push(t('<b>Concentrándose:</b> si recibe daño, salvación de CON (CD 10 o la mitad del daño, lo que sea mayor).','<b>Concentrating:</b> if it takes damage, CON save (DC 10 or half the damage, whichever is higher).'));
+  let h=li.length?`<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
+  if(c.m&&MON[c.m])h+=atkHtml(MON[c.m]);
+  return h;
+}
+function renderTool(){
+  const st=S.cb.round>0,L=S.cb.list;
+  let h=`<button class="btn" data-act="cparty"${S.party.length?'':' disabled'}>${t('Traer al grupo','Bring in the group')}</button>`;
+  h+=`<button class="btn" data-act="croll"${L.some(c=>c.kind!=='pc')?'':' disabled'}>${t('Tirar iniciativa de monstruos','Roll monster initiative')}</button>`;
+  h+=`<button class="btn" data-act="csort"${L.length>1?'':' disabled'}>${t('Ordenar','Sort')}</button>`;
+  if(!st)h+=`<button class="btn pri" data-act="cstart"${L.length?'':' disabled'}>${t('Empezar combate','Start combat')}</button><button class="btn" data-act="crest"${L.some(c=>c.kind==='pc')?'':' disabled'}>${t('Descanso largo: PG al máximo','Long rest: full HP')}</button>`;
+  else h+=`<button class="btn" data-act="prev">◀ ${t('Anterior','Previous')}</button><button class="btn pri" data-act="next">${t('Siguiente turno','Next turn')} ▶</button><button class="btn warnb" data-act="cend">${UI.arm==='cend'?t('¿Terminar? Toca otra vez','End it? Tap again'):t('Terminar combate','End combat')}</button>`;
+  if(!st&&L.length)h+=`<button class="btn warnb" data-act="cclear">${UI.arm==='cclear'?t('¿Vaciar? Toca otra vez','Clear? Tap again'):t('Vaciar la lista','Clear the list')}</button>`;
+  $('tool').innerHTML=h;
+}
+function renderTurn(){
+  const c=S.cb.list[S.cb.turn],el=$('turnInfo');
+  if(S.cb.round>0&&c)el.innerHTML=`<div class="turn"><p class="big">${t('Ronda','Round')} ${S.cb.round} · ${t('turno de','turn:')} ${esc(c.nm)}</p>${remindHtml(c)}</div>`;
+  else el.innerHTML=S.cb.list.length?`<p class="note">${t('El combate no ha empezado: revisa las iniciativas y toca «Empezar combate».','Combat has not started: check the initiatives and tap “Start combat”.')}</p>`:`<p class="warn">${t('No hay nadie todavía. Manda un encuentro desde «2. Encuentro», trae a tu grupo o agrega a alguien abajo.','Nobody here yet. Send an encounter from “2. Encounter”, bring in your group or add someone below.')}</p>`;
+  renderMbar();
+}
+function renderMbar(){
+  const c=S.cb.list[S.cb.turn],on=S.tab==='combate'&&S.cb.round>0&&!!c;
+  $('mbar').hidden=!on;if(on)$('mbarTxt').textContent=`${t('R','R')}${S.cb.round} · ${c.nm} · ${c.hp}/${c.max} ${t('PG','HP')}`;
+}
+function cardHtml(c,i){
+  const cur=S.cb.round>0&&i===S.cb.turn,pct=Math.round(c.hp/c.max*100);
+  const kind=c.kind==='pc'?t('Jugador','Player'):c.kind==='mon'?t('Monstruo','Monster'):t('Otro','Other');
+  const condOpts=Object.keys(COND).sort((a,b)=>cName(a).localeCompare(cName(b))).map(k=>`<option value="${k}">${esc(cName(k))}</option>`).join('');
+  let h=`<li class="cbt ${c.kind}${cur?' cur':''}${c.kind!=='pc'&&c.hp===0?' down':''}" data-cid="${esc(c.id)}"${cur?' aria-current="true"':''}>`;
+  h+=`<div class="ch"><label>${t('Inic.','Init.')}<input type="number" data-cf="ini" min="-10" max="40" value="${c.ini??''}" aria-label="${t('Iniciativa de','Initiative of')} ${esc(c.nm)}"></label><div class="nm"><b>${esc(c.nm)}</b><small>${kind} · ${t('CA','AC')} ${c.ca} · ${t('bono','bonus')} ${sgn(c.mod)}${c.kind!=='pc'&&c.hp===0?' · '+t('derrotado','defeated'):''}</small></div><button class="btn sm" data-act="cdel" aria-label="${t('Quitar a','Remove')} ${esc(c.nm)}">${UI.arm==='cdel'+c.id?t('¿Quitar?','Remove?'):'✕'}</button></div>`;
+  h+=`<div class="hpbar" aria-hidden="true"><i class="${pct<=25?'low':pct<=50?'mid':''}" style="width:${pct}%"></i></div>`;
+  h+=`<div class="hprow"><span class="hpv">${t('PG','HP')} <b>${c.hp}</b>/${c.max}${c.tmp?` <small>(+${c.tmp} ${t('temp.','temp.')})</small>`:''}</span><input type="number" min="1" max="999" data-cf="amt" aria-label="${t('Cantidad','Amount')}" placeholder="${t('Cant.','Amt.')}"><button class="btn sm" data-act="dmg">${t('Daño','Damage')}</button><button class="btn sm" data-act="heal">${t('Curar','Heal')}</button><button class="btn sm" data-act="tmp">${t('PG temp.','Temp HP')}</button></div>`;
+  h+=`<div class="conds">${c.cond.map(x=>`<button class="cchip" data-act="cx" data-k="${x.k}" title="${esc(cDesc(x.k))}" aria-label="${t('Quitar','Remove')} ${esc(cName(x.k))}">${esc(cName(x.k))}${x.r!=null?' · '+x.r:''} ✕</button>`).join('')}</div>`;
+  h+=`<div class="addc"><select data-cf="ck" aria-label="${t('Condición','Condition')}"><option value="">${t('+ Condición…','+ Condition…')}</option>${condOpts}</select><input type="number" min="1" max="100" data-cf="cr" aria-label="${t('Rondas (vacío = hasta quitarla)','Rounds (empty = until removed)')}" placeholder="${t('Rondas','Rounds')}"><button class="btn sm" data-act="cadd">${t('Poner','Apply')}</button></div>`;
+  h+=`<div class="flags"><label><input type="checkbox" data-cf="conc"${c.conc?' checked':''}>${t('Concentrándose en un conjuro','Concentrating on a spell')}</label>`;
+  if(c.kind==='pc'&&c.hp===0)h+=`<span class="ds"><b>${t('Muerte','Death')}:</b> ${t('éxitos','successes')} ${[0,1,2].map(j=>`<input type="checkbox" data-cf="ds" data-k="s" aria-label="${t('Éxito','Success')} ${j+1}"${c.ds.s>j?' checked':''}>`).join('')} · ${t('fallos','failures')} ${[0,1,2].map(j=>`<input type="checkbox" data-cf="ds" data-k="f" aria-label="${t('Fallo','Failure')} ${j+1}"${c.ds.f>j?' checked':''}>`).join('')}${c.ds.s>=3?' · '+t('estable','stable'):c.ds.f>=3?' · '+t('muerto','dead'):''}</span>`;
+  h+=`</div>`;
+  if(c.m&&MON[c.m]&&!cur)h+=`<details><summary>${t('Ataques','Attacks')}</summary>${atkHtml(MON[c.m])}</details>`;
+  return h+`</li>`;
+}
+function renderCombat(){
+  renderTool();renderTurn();
+  $('cbList').innerHTML=S.cb.list.map(cardHtml).join('');
+  $('log').innerHTML=S.cb.log.length?S.cb.log.map(x=>`<li>${esc(x)}</li>`).join(''):`<li class="note">${t('Aquí aparece lo que va pasando.','What happens shows up here.')}</li>`;
+  $('optHp').value=S.opt.hp;$('optRep').checked=S.opt.rep;$('optPc').checked=S.opt.pc;
+  $('cbMsg').textContent=UI.msg;
+  $('condGlos').innerHTML=Object.keys(COND).sort((a,b)=>cName(a).localeCompare(cName(b))).map(k=>`<dt>${esc(cName(k))}</dt><dd>${esc(cDesc(k))}</dd>`).join('');
+}
+function renderAll(){renderParty();renderMonList();renderEncSide();renderCombat();showTab(S.tab)}
+
+// ---- Eventos ----
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+  const armed=UI.arm;if(!['eclear','edel','cend','cclear','cdel'].includes(a))UI.arm='';
+  if(a==='lang'){setLang(b.dataset.l);return}
+  if(a==='expert'){setExpert(!document.body.classList.contains('expert'));return}
+  if(a==='tab'){showTab(b.dataset.t);if(b.dataset.t==='encuentro')renderEncSide();if(b.dataset.t==='combate')renderCombat();return}
+  if(a==='padd'){if(S.party.length>=12)return;const l=S.party.length?S.party[S.party.length-1].lv:1;S.party.push({id:uid(),nm:'',lv:l,ini:0,ca:12,pg:10});save();renderParty();renderEncSide();const ins=$('party').querySelectorAll('input[data-f=nm]');if(ins.length)ins[ins.length-1].focus();return}
+  if(a==='pdel'){const id=b.closest('[data-pid]').dataset.pid;S.party=S.party.filter(p=>p.id!==id);save();renderParty();renderEncSide();return}
+  if(a==='eadd'){encAdd(b.dataset.m,1);return}
+  if(a==='eplus'){encAdd(b.dataset.m,1);return}
+  if(a==='eminus'){encAdd(b.dataset.m,-1);return}
+  if(a==='eclear'){if(armed!=='eclear'){UI.arm='eclear';renderEncSide();return}UI.arm='';S.enc=[];save();renderEncSide();renderMonList();return}
+  if(a==='esave'){const nm=($('encName').value||'').trim().slice(0,50)||t('Encuentro','Encounter')+' '+(S.saved.length+1);if(S.saved.length>=30){S.saved.pop()}S.saved.unshift({id:uid(),nm,items:S.enc.map(i=>({...i})),at:new Date().toISOString()});save();$('encName').value='';renderEncSide();return}
+  if(a==='eload'){const x=S.saved.find(s=>s.id===b.dataset.id);if(x){S.enc=x.items.map(i=>({...i}));save();renderEncSide();renderMonList()}return}
+  if(a==='edel'){const id=b.dataset.id;if(armed!=='edel'+id){UI.arm='edel'+id;renderEncSide();return}UI.arm='';S.saved=S.saved.filter(s=>s.id!==id);save();renderEncSide();return}
+  if(a==='esend'){sendEnc();return}
+  if(a==='cparty'){const n=addParty();if(S.cb.round)sortList();flash(n?t(`${n} ${n===1?'jugador agregado':'jugadores agregados'}. Escribe su iniciativa.`,`${n} ${n===1?'player':'players'} added. Type their initiative.`):t('Todo el grupo ya está en el combate.','The whole group is already in the combat.'));save();renderCombat();return}
+  if(a==='croll'){const r=[];for(const c of S.cb.list)if(c.kind!=='pc'||S.opt.pc){const x=d(20);c.ini=x+c.mod;r.push(`${c.nm} ${x}${sgn(c.mod)}=${c.ini}`)}if(!S.cb.round)sortList();logIt(t('Iniciativas: ','Initiative: ')+r.join(', '));flash('');save();renderCombat();return}
+  if(a==='csort'){sortList();save();renderCombat();return}
+  if(a==='cstart'){startCombat();return}
+  if(a==='next'){step(1);return}
+  if(a==='prev'){step(-1);return}
+  if(a==='cend'){if(armed!=='cend'){UI.arm='cend';renderTool();return}UI.arm='';endCombat();save();renderCombat();return}
+  if(a==='cclear'){if(armed!=='cclear'){UI.arm='cclear';renderTool();return}UI.arm='';S.cb={list:[],turn:-1,round:0,log:S.cb.log};flash('');save();renderCombat();return}
+  if(a==='crest'){for(const c of S.cb.list)if(c.kind==='pc'){c.hp=c.max;c.tmp=0;c.ds={s:0,f:0};c.cond=c.cond.filter(x=>x.k==='agotamiento')}logIt(t('Descanso largo: los jugadores recuperan todos sus PG.','Long rest: players regain all their HP.'));flash('');save();renderCombat();return}
+  const li=b.closest('[data-cid]');if(!li)return;const c=cbt(li.dataset.cid);if(!c)return;
+  if(a==='cdel'){if(armed!=='cdel'+c.id){UI.arm='cdel'+c.id;renderCombat();return}UI.arm='';const i=S.cb.list.indexOf(c);S.cb.list.splice(i,1);if(i<S.cb.turn)S.cb.turn--;if(S.cb.turn>=S.cb.list.length)S.cb.turn=S.cb.list.length?0:-1;if(!S.cb.list.length)S.cb.round=0;logIt(`${c.nm}: ${t('sale del combate','leaves the combat')}.`);save();renderCombat();return}
+  const amt=N(li.querySelector('[data-cf=amt]').value,0,0,999);
+  if(a==='dmg'||a==='heal'||a==='tmp'){if(!amt){flash(t('Escribe una cantidad primero.','Type an amount first.'));li.querySelector('[data-cf=amt]').focus();return}
+    if(a==='dmg')hurt(c,amt);else if(a==='heal')heal(c,amt);else{c.tmp=Math.max(c.tmp,amt);logIt(`${c.nm}: ${amt} ${t('PG temporales','temp HP')}`)}
+    save();renderCombat();return}
+  if(a==='cadd'){const k=li.querySelector('[data-cf=ck]').value;if(!COND[k]){flash(t('Elige una condición.','Choose a condition.'));return}const rv=li.querySelector('[data-cf=cr]').value;const r=rv===''?null:N(rv,1,1,100);c.cond=c.cond.filter(x=>x.k!==k);c.cond.push({k,r});logIt(`${c.nm}: ${cName(k)}${r!=null?` (${r} ${r===1?t('ronda','round'):t('rondas','rounds')})`:''}`);save();renderCombat();return}
+  if(a==='cx'){c.cond=c.cond.filter(x=>x.k!==b.dataset.k);save();renderCombat();return}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  const tr=el.closest('[data-pid]');
+  if(tr&&el.dataset.f){const p=S.party.find(x=>x.id===tr.dataset.pid);if(!p)return;const f=el.dataset.f;
+    if(f==='nm')p.nm=el.value.trim().slice(0,40);else if(f==='lv')p.lv=N(el.value,1,1,20);else if(f==='ini')p.ini=N(el.value,0,-5,15);else if(f==='ca')p.ca=N(el.value,10,1,30);else if(f==='pg')p.pg=N(el.value,8,1,999);
+    if(f!=='nm'&&String(p[f])!==el.value)el.value=p[f];
+    const c=S.cb.list.find(x=>x.pid===p.id);if(c){if(f==='nm')c.nm=pName(p,S.party.indexOf(p));if(f==='ini')c.mod=p.ini;if(f==='ca')c.ca=p.ca;if(f==='pg'){c.max=p.pg;c.hp=Math.min(c.hp,c.max)}}
+    save();renderPartySum();renderEncSide();return}
+  const li=el.closest('[data-cid]');
+  if(li){const c=cbt(li.dataset.cid);if(!c)return;
+    if(el.dataset.cf==='ini'){c.ini=el.value===''?null:N(el.value,0,-10,40);if(String(c.ini??'')!==el.value)el.value=c.ini??'';save();return}
+    if(el.dataset.cf==='conc'){c.conc=el.checked;save();renderTurn();return}
+    if(el.dataset.cf==='ds'){const k=el.dataset.k;c.ds[k]=li.querySelectorAll(`[data-cf=ds][data-k=${k}]:checked`).length;if(c.ds.s>=3)logIt(`${c.nm}: ${t('estable','stable')}`);if(c.ds.f>=3)logIt(`${c.nm}: ${t('muere','dies')}`);save();renderCombat();return}
+    return}
+  if(el.id==='optHp'){S.opt.hp=el.value==='roll'?'roll':'avg';save();return}
+  if(el.id==='optRep'){S.opt.rep=el.checked;save();return}
+  if(el.id==='optPc'){S.opt.pc=el.checked;save();return}
+  if(el.id==='mcr'){UI.cr=el.value;renderMonList();return}
+  if(el.id==='mty'){UI.ty=el.value;renderMonList();return}
+});
+$('mq').addEventListener('input',e=>{UI.q=e.target.value.slice(0,40);renderMonList()});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,select,textarea'))return;
+  if(S.tab!=='combate'||!S.cb.round||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='n'||e.key==='N'){e.preventDefault();step(1)}else if(e.key==='p'||e.key==='P'){e.preventDefault();step(-1)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-cf=amt]')){e.preventDefault();const li=e.target.closest('[data-cid]');li&&li.querySelector('[data-act=dmg]').click()}});
+
+// ---- Arranque ----
+try{LANG=localStorage.getItem(LKEY)==='en'?'en':'es'}catch(e){}
+load();applyLang();
+try{setExpert(localStorage.getItem(UIKEY)==='1')}catch(e){setExpert(false)}
+fillFilters();renderAll();
+}
+</script>
+</body>
+</html>
