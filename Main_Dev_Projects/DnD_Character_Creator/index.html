@@ -69,6 +69,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill.done{color:var(--ok)}
 .sph{font-size:18px;margin:16px 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .spells{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.spl{font-size:15px;margin:14px 0 6px;color:var(--mut)}
+table.hpt td,table.hpt th{padding:4px 10px}
 .spell{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);cursor:pointer}
 .spell.on{border-color:var(--red);background:var(--redbg)}
 .spell input{width:20px;height:20px;margin-top:2px;accent-color:var(--red);flex:none}
@@ -165,7 +167,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <header>
   <div class="langsw" role="group" aria-label="Idioma / Language"><button class="btn ghost sm" data-act="lang" data-l="es" aria-pressed="true">ES</button><button class="btn ghost sm" data-act="lang" data-l="en" aria-pressed="false">EN</button></div>
   <h1 data-en="Character creator">Creador de personajes</h1>
-  <p data-en="Choose race, class, ability scores, background, spells and equipment. The sheet fills itself in with everything your character can do at level 1, and at the end you save it so the DM can see it.">Elige raza, clase, puntuaciones, trasfondo, conjuros y equipo. La ficha se llena sola con todo lo que tu personaje sabe hacer a nivel 1, y al final la guardas para que el DM la vea.</p>
+  <p data-en="Choose race, class, ability scores, background, spells and equipment. The sheet fills itself in with everything your character can do, from level 1 to 6, and at the end you save it so the DM can see it.">Elige raza, clase, puntuaciones, trasfondo, conjuros y equipo. La ficha se llena sola con todo lo que tu personaje sabe hacer, de nivel 1 a 6, y al final la guardas para que el DM la vea.</p>
   <button class="btn ghost" data-act="expert" id="expertBtn" aria-pressed="false">Ya sé jugar: ocultar explicaciones</button>
   <a class="btn ghost" href="mesa/" data-en="DM tools: encounters and initiative →">Herramientas del DM: encuentros e iniciativa →</a>
 </header>
@@ -176,7 +178,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <ol class="small" data-en="<li><b>Race</b> and <b>class</b> matter most: your class decides how you play. If unsure, fighter or barbarian are the simplest.</li><li>For <b>ability scores</b> use the standard array and the “Arrange for my class” button.</li><li>Everything else is picked from menus; each option explains what it does. Hover over a card to see a short description.</li>"><li><b>Raza</b> y <b>clase</b> son lo más importante: la clase decide cómo juegas. Si dudas, guerrero o bárbaro son los más sencillos.</li><li>En <b>puntuaciones</b> usa el arreglo estándar y el botón «Acomodar según mi clase».</li><li>Lo demás se elige con menús; cada opción explica qué hace. Pasa el mouse sobre una tarjeta para ver una descripción corta.</li></ol>
       <details><summary data-en="Words you will hear at the table">Palabras que vas a oír en la mesa</summary><dl class="glos" data-en="
         <dt>Ability score and modifier</dt><dd>The score (8 to 20) measures an attribute; the modifier is what you add to the die. 10 = +0, 12 = +1, 14 = +2, 16 = +3.</dd>
-        <dt>Proficiency</dt><dd>What your character is good at. You add +2 to those rolls at level 1.</dd>
+        <dt>Proficiency</dt><dd>What your character is good at. You add +2 to those rolls at level 1, +3 from level 5.</dd>
         <dt>AC (armor class)</dt><dd>How hard you are to hit. An attack hits if it equals or beats your AC.</dd>
         <dt>HP (hit points)</dt><dd>Your life. At 0 you fall unconscious and start making death saving throws.</dd>
         <dt>Saving throw</dt><dd>A roll to resist something: poison, a spell, a trap.</dd>
@@ -187,7 +189,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
         <dt>Concentration</dt><dd>Some spells last while you concentrate. Only one at a time; if you take damage, you roll CON to keep it.</dd>
         <dt>Short and long rest</dt><dd>Short: 1 hour, you spend hit dice to heal. Long: 8 hours, you recover everything.</dd>">
         <dt>Puntuación y modificador</dt><dd>La puntuación (8 a 20) mide un atributo; el modificador es lo que sumas al dado. 10 = +0, 12 = +1, 14 = +2, 16 = +3.</dd>
-        <dt>Competencia</dt><dd>Lo que tu personaje sabe hacer bien. Sumas +2 a esas tiradas a nivel 1.</dd>
+        <dt>Competencia</dt><dd>Lo que tu personaje sabe hacer bien. Sumas +2 a esas tiradas a nivel 1 y +3 desde nivel 5.</dd>
         <dt>CA (clase de armadura)</dt><dd>Qué tan difícil es pegarte. Un ataque acierta si iguala o supera tu CA.</dd>
         <dt>PG (puntos de golpe)</dt><dd>Tu vida. A 0 caes inconsciente y empiezas a tirar salvaciones de muerte.</dd>
         <dt>Salvación</dt><dd>Tirada para resistir algo: veneno, un hechizo, una trampa.</dd>
@@ -213,7 +215,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       </div>
       <label for="notes" style="display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:12px"><span data-en="Personality, appearance, backstory">Personalidad, apariencia, historia</span><textarea id="notes" maxlength="1500"></textarea></label>
     </section>
-    <section class="step" id="regStep"><h2><span>8</span><span class="h2t" data-en="Save for the DM">Guardar para el DM</span></h2>
+    <section class="step" id="lvlStep"><h2><span>8</span><span class="h2t" data-en="Level">Nivel</span></h2><p class="hint" data-en="Everyone starts at level 1. When the DM says the group levels up, come back here: choose the new level and whatever it asks of you. Dragon of Icespire Peak goes up to level 6.">Todos empiezan en nivel 1. Cuando el DM diga que el grupo sube de nivel, vuelve aquí: elige el nuevo nivel y lo que te pida. Dragon of Icespire Peak llega hasta nivel 6.</p><div id="level"></div></section>
+    <section class="step" id="regStep"><h2><span>9</span><span class="h2t" data-en="Save for the DM">Guardar para el DM</span></h2>
       <p class="hint" data-en="Send your sheet to the DM as a PDF, an image or a sheet code. Send it again whenever you change it.">Mándale tu ficha al DM en PDF, en imagen o como código de ficha. Vuelve a mandarla cuando la cambies.</p>
       <h3 class="sph" data-en="PDF or image">PDF o imagen</h3>
       <p class="hint" data-en="To print it for the table or send it by chat. The PDF comes in letter size, ready to print.">Para imprimirla para la mesa o mandarla por chat. El PDF sale en tamaño carta, listo para imprimir.</p>
@@ -379,20 +382,163 @@ const SP={
  alarma:['Alarma','1 minuto (ritual)','9 m',0,'Te avisa si alguien entra en una zona durante 8 horas.'],
  familiar:['Encontrar familiar','1 hora (ritual)','3 m',0,'Un espíritu con forma de animal pequeño que te sirve.'],
  disco:['Disco flotante','Acción (ritual)','9 m',0,'Un disco que carga hasta 250 kg y te sigue.'],
- grasa:['Grasa','Acción','18 m',0,'Un cuadrado de 3 m resbaloso: salvación de DES o cae.']
+ grasa:['Grasa','Acción','18 m',0,'Un cuadrado de 3 m resbaloso: salvación de DES o cae.'],
+ favor:['Favor divino','Acción adicional','Propio',1,'Tus ataques con arma hacen 1d4 radiante extra durante 1 minuto.'],
+ marca:['Marca del cazador','Acción adicional','27 m',1,'+1d6 de daño a tus ataques con arma contra el objetivo; si cae, pasas la marca a otro.'],
+ acidflecha:['Flecha ácida','Acción','27 m',0,'Ataque de conjuro: 4d4 de ácido y 2d4 más al final de su siguiente turno.'],
+ ayuda:['Ayuda','Acción','9 m',0,'Hasta tres criaturas ganan 5 PG máximos y actuales durante 8 horas.'],
+ alterar:['Alterar el propio aspecto','Acción','Propio',1,'Cambias tu cuerpo: respirar bajo el agua, otra apariencia o armas naturales mágicas de 1d6.'],
+ mensajero:['Mensajero animal','Acción (ritual)','9 m',0,'Un animal pequeño lleva un mensaje de 25 palabras a un lugar que describas.'],
+ augurio:['Augurio','1 minuto (ritual)','Propio',0,'Preguntas por un plan de los próximos 30 minutos: buen augurio, malo, ambos o nada.'],
+ corteza:['Piel robliza','Acción','Toque',1,'La CA del objetivo no baja de 16 durante 1 hora.'],
+ ceguera:['Ceguera/sordera','Acción','9 m',0,'Salvación de CON o queda cegado o ensordecido durante 1 minuto.'],
+ borroso:['Desenfocarse','Acción','Propio',1,'Los ataques contra ti tienen desventaja durante 1 minuto.'],
+ calmar:['Calmar emociones','Acción','18 m',1,'Salvación de CAR: quitas el miedo y el hechizo, o vuelves indiferentes a los hostiles.'],
+ llamaeterna:['Llama continua','Acción','Toque',0,'Una llama sin calor que no se apaga nunca.'],
+ oscuridad:['Oscuridad','Acción','18 m',1,'Una esfera de 4,5 m de oscuridad mágica que ni la visión en la oscuridad atraviesa.'],
+ vision:['Visión en la oscuridad','Acción','Toque',0,'El objetivo ve en la oscuridad a 18 m durante 8 horas.'],
+ pensamientos:['Detectar pensamientos','Acción','Propio',1,'Lees los pensamientos superficiales de criaturas a 9 m.'],
+ potenciar:['Potenciar característica','Acción','Toque',1,'Ventaja en pruebas de una característica, y otro beneficio según cuál, durante 1 hora.'],
+ agrandar:['Agrandar/reducir','Acción','9 m',1,'Una criatura u objeto dobla o reduce su tamaño; sus armas hacen +1d4 o −1d4.'],
+ embelesar:['Embelesar','Acción','18 m',0,'Salvación de SAB o tiene desventaja en Percepción para notar a otros que no seas tú.'],
+ corcel:['Encontrar corcel','10 minutos','9 m',0,'Invocas un caballo de guerra u otra montura leal e inteligente.'],
+ trampas:['Encontrar trampas','Acción','36 m',0,'Sientes si hay trampas a la vista.'],
+ hojaflam:['Hoja de fuego','Acción adicional','Propio',1,'Una espada de fuego en tu mano: ataque de conjuro cuerpo a cuerpo, 3d6 de fuego.'],
+ esfera:['Esfera llameante','Acción','18 m',1,'Una esfera de fuego que mueves cada turno: salvación de DES o 2d6 de fuego.'],
+ reposo:['Descanso apacible','Acción (ritual)','Toque',0,'Un cadáver no se pudre ni se levanta como muerto viviente durante 10 días.'],
+ rafaga:['Ráfaga de viento','Acción','Propio',1,'Una línea de viento de 18 m: salvación de FUE o empujado 4,5 m.'],
+ calentar:['Calentar metal','Acción','18 m',1,'Un objeto de metal arde: 2d8 de fuego a quien lo toque o lo lleve, cada turno.'],
+ inmovilizar:['Inmovilizar persona','Acción','18 m',1,'Un humanoide hace salvación de SAB o queda paralizado; repite al final de cada turno.'],
+ invisibilidad:['Invisibilidad','Acción','Toque',1,'El objetivo es invisible hasta 1 hora, o hasta que ataque o lance un conjuro.'],
+ apertura:['Apertura','Acción','18 m',0,'Abre una cerradura, cerrojo o cadena; hace mucho ruido.'],
+ restablecer:['Restablecimiento menor','Acción','Toque',0,'Quita una enfermedad o la condición cegado, ensordecido, paralizado o envenenado.'],
+ levitar:['Levitar','Acción','18 m',1,'Una criatura u objeto se eleva hasta 6 m; salvación de CON si no quiere.'],
+ localanim:['Localizar animales o plantas','Acción (ritual)','Propio',0,'Sabes dónde está la bestia o planta más cercana del tipo que nombres, a 8 km.'],
+ localobj:['Localizar objeto','Acción','Propio',1,'Sientes en qué dirección está un objeto que conoces, a 300 m.'],
+ armamagica:['Arma mágica','Acción adicional','Toque',1,'Un arma se vuelve mágica con +1 a ataque y daño durante 1 hora.'],
+ reflejos:['Imagen múltiple','Acción','Propio',0,'Tres copias ilusorias tuyas que desvían los ataques.'],
+ paso:['Paso brumoso','Acción adicional','Propio',0,'Te teletransportas hasta 9 m a un lugar que veas.'],
+ rayoluna:['Rayo de luna','Acción','36 m',1,'Un cilindro de luz de 1,5 m que mueves: salvación de CON o 2d10 radiante.'],
+ sinrastro:['Pasar sin rastro','Acción','Propio',1,'Tú y tus aliados a 9 m suman +10 a Sigilo y no dejan huellas.'],
+ plegaria:['Plegaria de curación','10 minutos','9 m',0,'Hasta seis criaturas recuperan 2d8 + tu modificador mágico.'],
+ protveneno:['Protección contra el veneno','Acción','Toque',0,'Neutraliza un veneno; ventaja contra veneno y resistencia a su daño durante 1 hora.'],
+ debilidad:['Rayo debilitador','Acción','18 m',1,'Ataque de conjuro: el objetivo hace la mitad de daño con armas de Fuerza.'],
+ abrasador:['Rayo abrasador','Acción','36 m',0,'Tres rayos: un ataque de conjuro por rayo, 2d6 de fuego cada uno.'],
+ verinvis:['Ver lo invisible','Acción','Propio',0,'Ves criaturas y objetos invisibles durante 1 hora.'],
+ romper:['Romper','Acción','18 m',0,'Un estruendo en una esfera de 3 m: salvación de CON o 3d8 de trueno.'],
+ silencio:['Silencio','Acción (ritual)','36 m',1,'Una esfera de 6 m sin sonido: nadie lanza conjuros con voz dentro.'],
+ trepar:['Trepar cual arácnido','Acción','Toque',1,'El objetivo trepa por paredes y techos con las manos libres.'],
+ crecerpuas:['Crecimiento de púas','Acción','45 m',1,'El suelo en 6 m de radio se llena de púas: 2d4 perforante por cada 1,5 m recorrido.'],
+ armaespiritual:['Arma espiritual','Acción adicional','18 m',0,'Un arma flotante que mueves cada turno: ataque de conjuro, 1d8 + tu modificador mágico de fuerza.'],
+ sugestion:['Sugestión','Acción','9 m',1,'Salvación de SAB o sigue una sugestión razonable durante hasta 8 horas.'],
+ vinculo:['Vínculo protector','Acción','Toque',0,'+1 a CA y salvaciones y resistencia a todo daño; tú recibes el mismo daño que él.'],
+ telarana:['Telaraña','Acción','18 m',1,'Telarañas en un cubo de 6 m: salvación de DES o queda apresado.'],
+ verdad:['Zona de verdad','Acción','18 m',0,'En un círculo de 4,5 m, quien falle la salvación de CAR no puede mentir.'],
+ reanimar:['Reanimar a los muertos','1 minuto','3 m',0,'Levantas un esqueleto o un zombi que te obedece durante 24 horas.'],
+ faro:['Faro de esperanza','Acción','9 m',1,'Tus aliados tienen ventaja en salvaciones de SAB y de muerte, y su curación es máxima.'],
+ maldicion:['Imponer maldición','Acción','Toque',1,'Salvación de SAB o sufre una maldición: desventaja, 1d8 necrótico extra o pierde turnos.'],
+ intermitencia:['Intermitencia','Acción','Propio',0,'Al final de cada turno tiras un d20: con 11 o más desapareces hasta tu siguiente turno.'],
+ relampagos:['Invocar relámpagos','Acción','36 m',1,'Una nube de tormenta: cada turno haces caer un rayo, salvación de DES o 3d10 de rayo.'],
+ clarividencia:['Clarividencia','10 minutos','1,5 km',1,'Un sensor invisible en un lugar que conoces: ves u oyes a través de él.'],
+ conjanimales:['Conjurar animales','Acción','18 m',1,'Invocas espíritus con forma de bestias que pelean por ti; el DM los decide.'],
+ contraconjuro:['Contraconjuro','Reacción','18 m',0,'Interrumpes un conjuro de nivel 3 o menor; si es mayor, haces una prueba.'],
+ comida:['Crear comida y agua','Acción','9 m',0,'Comida y agua para 15 personas o 5 caballos durante un día.'],
+ luzdia:['Luz del día','Acción','18 m',0,'Una esfera de 18 m de luz brillante que disipa la oscuridad mágica de nivel 3 o menor.'],
+ disipar:['Disipar magia','Acción','36 m',0,'Termina un conjuro de nivel 3 o menor; si es mayor, haces una prueba.'],
+ miedo:['Miedo','Acción','Cono de 9 m',1,'Salvación de SAB o suelta lo que tiene y huye asustado.'],
+ bola:['Bola de fuego','Acción','45 m',0,'Explosión de 6 m de radio: salvación de DES o 8d6 de fuego.'],
+ volar:['Volar','Acción','Toque',1,'El objetivo vuela a 18 m por turno durante 10 minutos.'],
+ gaseosa:['Forma gaseosa','Acción','Toque',1,'El objetivo se vuelve niebla: vuela despacio, pasa por rendijas y resiste el daño físico.'],
+ glifo:['Glifo custodio','1 hora','Toque',0,'Una runa que estalla o suelta un conjuro guardado cuando alguien la activa.'],
+ prisa:['Acelerar','Acción','9 m',1,'Velocidad doble, +2 a la CA, ventaja en salvaciones de DES y una acción extra limitada.'],
+ patron:['Patrón hipnótico','Acción','36 m',1,'Un cubo de 9 m de colores: salvación de SAB o queda hechizado e incapacitado.'],
+ relampago:['Relámpago','Acción','Línea de 30 m',0,'Una línea de 30 m: salvación de DES o 8d6 de rayo.'],
+ imagenmayor:['Imagen mayor','Acción','36 m',1,'Una ilusión de hasta 6 m con sonido, olor y temperatura.'],
+ palabramasiva:['Palabra de curación en masa','Acción adicional','18 m',0,'Hasta seis criaturas recuperan 1d4 + tu modificador mágico.'],
+ fundirse:['Fundirse con la piedra','Acción (ritual)','Toque',0,'Entras en un bloque de piedra y te quedas dentro hasta 8 horas.'],
+ corcelfantasma:['Corcel fantasmal','1 minuto (ritual)','9 m',0,'Un caballo casi real que corre 30 m por turno durante 1 hora.'],
+ crecerplantas:['Crecimiento vegetal','Acción','45 m',0,'Las plantas en 30 m de radio se enredan y moverse cuesta cuatro veces más; o haces rendir más una cosecha.'],
+ protenergia:['Protección contra la energía','Acción','Toque',1,'Resistencia a ácido, frío, fuego, rayo o trueno durante 1 hora.'],
+ quitarmaldicion:['Levantar maldición','Acción','Toque',0,'Terminas todas las maldiciones de una criatura u objeto.'],
+ revivir:['Revivir','Acción','Toque',0,'Devuelves a la vida con 1 PG a quien murió hace menos de 1 minuto (gasta un diamante de 300 po).'],
+ recado:['Recado','Acción','Ilimitado',0,'Mandas un mensaje de 25 palabras a una criatura que conoces, y te puede responder.'],
+ aguanieve:['Tormenta de aguanieve','Acción','45 m',1,'Un cilindro de 12 m: terreno difícil y resbaloso que rompe la concentración y apaga llamas.'],
+ ralentizar:['Ralentizar','Acción','36 m',1,'Hasta seis criaturas: salvación de SAB o pierden velocidad, CA, reacciones y la mitad de sus acciones.'],
+ hablarmuertos:['Hablar con los muertos','Acción','3 m',0,'Un cadáver responde cinco preguntas con lo que sabía en vida.'],
+ hablarplantas:['Hablar con las plantas','Acción','Propio',0,'Hablas con las plantas durante 10 minutos y puedes despejar o enredar el terreno.'],
+ espiritus:['Espíritus guardianes','Acción','Propio',1,'Espíritus a 4,5 m de ti: los enemigos van a la mitad de velocidad y hacen salvación de SAB o reciben 3d8.'],
+ nube:['Nube apestosa','Acción','27 m',1,'Una esfera de gas de 6 m: salvación de CON o pierde su acción por las náuseas.'],
+ lenguas:['Don de lenguas','Acción','Toque',0,'El objetivo entiende y habla cualquier idioma durante 1 hora.'],
+ toquevamp:['Toque vampírico','Acción','Propio',1,'Ataque de conjuro cuerpo a cuerpo: 3d6 necrótico y te curas la mitad. Lo repites cada turno.'],
+ respiraragua:['Respirar bajo el agua','Acción (ritual)','9 m',0,'Hasta diez criaturas respiran bajo el agua durante 24 horas.'],
+ caminaragua:['Caminar sobre el agua','Acción (ritual)','9 m',0,'Hasta diez criaturas caminan sobre líquidos durante 1 hora.'],
+ muroviento:['Muro de viento','Acción','36 m',1,'Un muro de viento que desvía flechas, gases y criaturas voladoras pequeñas.']
 };
 const WTR=['acido','toque','luces','fuego','luz','mano','reparar','mensaje','ilusion','veneno','presti','escarcha','agarre','certero'];
 const SPL={
- bardo:{tr:['luces','luz','mano','reparar','mensaje','ilusion','presti','certero','burla'],c1:['amistad','perdicion','hechizar','idiomas','curar','detmagia','disfraz','feerico','pluma','palabra','heroismo','risa','identificar','escritura','zancada','imagen','dormir','hablar','onda','sirviente'],n1:()=>4,lab:'conjuros conocidos'},
- clerigo:{tr:['guia','luz','reparar','resist','llama','piedad','tauma'],c1:['perdicion','bendicion','orden','agua','curar','detbien','detmagia','detveneno','saeta','palabra','infligir','proteccion','purificar','santuario','escudofe'],fx:['bendicion','curar'],n1:k=>k.score.sab==null?null:Math.max(1,k.m.sab+1),lab:'conjuros preparados (SAB + 1); los cambias tras cada descanso largo'},
- druida:{tr:['druid','guia','reparar','veneno','producir','resist','garrote'],c1:['amistad','hechizar','agua','curar','detmagia','detveneno','enmaranar','feerico','niebla','bayas','palabra','salto','zancada','purificar','hablar','onda'],n1:k=>k.score.sab==null?null:Math.max(1,k.m.sab+1),lab:'conjuros preparados (SAB + 1); los cambias tras cada descanso largo'},
- hechicero:{tr:WTR,c1:['ardientes','hechizar','color','idiomas','detmagia','disfraz','retirada','falsavida','pluma','niebla','salto','armadura','proyectil','escudo','imagen','dormir','onda'],n1:()=>2,lab:'conjuros conocidos'},
- brujo:{tr:['toque','sobrenat','mano','ilusion','veneno','presti','certero'],c1:['ardientes','orden','hechizar','idiomas','retirada','reprension','escritura','proteccion','sirviente'],n1:()=>2,lab:'conjuros conocidos (manos ardientes y orden imperiosa vienen de tu patrón)'},
- mago:{tr:WTR,c1:['alarma','ardientes','hechizar','color','idiomas','detmagia','disfraz','retirada','falsavida','pluma','familiar','disco','niebla','grasa','risa','identificar','escritura','salto','zancada','armadura','proyectil','proteccion','escudo','imagen','dormir','onda','sirviente'],n1:()=>6,lab:'conjuros en tu libro; cada día preparas INT + 1 de ellos'}
+ bardo:{tr:['luces','luz','mano','reparar','mensaje','ilusion','presti','certero','burla'],c1:['amistad','perdicion','hechizar','idiomas','curar','detmagia','disfraz','feerico','pluma','palabra','heroismo','risa','identificar','escritura','zancada','imagen','dormir','hablar','onda','sirviente'],
+  c2:['mensajero','ceguera','calmar','pensamientos','potenciar','embelesar','calentar','inmovilizar','invisibilidad','apertura','restablecer','localanim','localobj','verinvis','romper','silencio','sugestion','verdad'],
+  c3:['maldicion','clarividencia','disipar','miedo','glifo','patron','imagenmayor','crecerplantas','recado','hablarmuertos','hablarplantas','nube','lenguas'],lab:'conjuros conocidos'},
+ clerigo:{tr:['guia','luz','reparar','resist','llama','piedad','tauma'],c1:['perdicion','bendicion','orden','agua','curar','detbien','detmagia','detveneno','saeta','palabra','infligir','proteccion','purificar','santuario','escudofe'],
+  c2:['ayuda','augurio','ceguera','calmar','llamaeterna','potenciar','trampas','reposo','inmovilizar','restablecer','localobj','plegaria','protveneno','silencio','armaespiritual','vinculo','verdad'],
+  c3:['reanimar','faro','maldicion','clarividencia','comida','luzdia','disipar','glifo','palabramasiva','fundirse','protenergia','quitarmaldicion','revivir','recado','hablarmuertos','espiritus','lenguas','caminaragua'],lab:'conjuros preparados (SAB + nivel); los cambias tras cada descanso largo'},
+ druida:{tr:['druid','guia','reparar','veneno','producir','resist','garrote'],c1:['amistad','hechizar','agua','curar','detmagia','detveneno','enmaranar','feerico','niebla','bayas','palabra','salto','zancada','purificar','hablar','onda'],
+  c2:['mensajero','corteza','vision','potenciar','trampas','hojaflam','esfera','rafaga','calentar','inmovilizar','restablecer','localanim','localobj','rayoluna','sinrastro','protveneno','crecerpuas'],
+  c3:['relampagos','conjanimales','luzdia','disipar','fundirse','crecerplantas','protenergia','aguanieve','hablarplantas','respiraragua','caminaragua','muroviento'],lab:'conjuros preparados (SAB + nivel); los cambias tras cada descanso largo'},
+ paladin:{tr:[],c1:['bendicion','orden','curar','detbien','detmagia','detveneno','favor','heroismo','proteccion','purificar','escudofe'],
+  c2:['ayuda','corcel','restablecer','localobj','armamagica','protveneno','verdad'],lab:'conjuros preparados (CAR + la mitad de tu nivel); los cambias tras cada descanso largo'},
+ explorador:{tr:[],c1:['alarma','amistad','curar','detmagia','detveneno','niebla','bayas','marca','salto','zancada','hablar'],
+  c2:['mensajero','corteza','vision','trampas','restablecer','localanim','localobj','sinrastro','protveneno','silencio','crecerpuas'],lab:'conjuros conocidos'},
+ hechicero:{tr:WTR,c1:['ardientes','hechizar','color','idiomas','detmagia','disfraz','retirada','falsavida','pluma','niebla','salto','armadura','proyectil','escudo','imagen','dormir','onda'],
+  c2:['alterar','ceguera','borroso','oscuridad','vision','pensamientos','potenciar','agrandar','rafaga','inmovilizar','invisibilidad','apertura','levitar','reflejos','paso','abrasador','verinvis','romper','trepar','sugestion','telarana'],
+  c3:['intermitencia','clarividencia','contraconjuro','luzdia','disipar','miedo','bola','volar','gaseosa','prisa','patron','relampago','imagenmayor','protenergia','aguanieve','ralentizar','nube','lenguas','respiraragua','caminaragua'],lab:'conjuros conocidos'},
+ brujo:{tr:['toque','sobrenat','mano','ilusion','veneno','presti','certero'],c1:['ardientes','orden','hechizar','idiomas','retirada','reprension','escritura','proteccion','sirviente'],
+  c2:['ceguera','abrasador','oscuridad','embelesar','inmovilizar','invisibilidad','reflejos','paso','debilidad','romper','trepar','sugestion'],
+  c3:['bola','nube','contraconjuro','disipar','miedo','volar','gaseosa','patron','imagenmayor','quitarmaldicion','lenguas','toquevamp'],lab:'conjuros conocidos (manos ardientes, orden imperiosa, ceguera/sordera, rayo abrasador, bola de fuego y nube apestosa vienen de tu patrón)'},
+ mago:{tr:WTR,c1:['alarma','ardientes','hechizar','color','idiomas','detmagia','disfraz','retirada','falsavida','pluma','familiar','disco','niebla','grasa','risa','identificar','escritura','salto','zancada','armadura','proyectil','proteccion','escudo','imagen','dormir','onda','sirviente'],
+  c2:['acidflecha','alterar','ceguera','borroso','llamaeterna','oscuridad','vision','pensamientos','agrandar','esfera','reposo','rafaga','inmovilizar','invisibilidad','apertura','levitar','localobj','armamagica','reflejos','paso','debilidad','abrasador','verinvis','romper','trepar','sugestion','telarana'],
+  c3:['reanimar','maldicion','intermitencia','clarividencia','contraconjuro','disipar','miedo','bola','volar','gaseosa','glifo','prisa','patron','relampago','imagenmayor','corcelfantasma','protenergia','quitarmaldicion','recado','aguanieve','ralentizar','nube','lenguas','toquevamp','respiraragua'],lab:'conjuros en tu libro; cada día preparas INT + nivel de ellos'}
 };
+// ---- Subir de nivel (2 a 6): tablas del SRD 5.1 ----
+const HALF=['paladin','explorador'];
+const SLOTF=[[2],[3],[4,2],[4,3],[4,3,2],[4,3,3]],SLOTH=[[],[2],[3],[3],[4,2],[4,2]];
+const TRN={bardo:[2,2,2,3,3,3],clerigo:[3,3,3,4,4,4],druida:[2,2,2,3,3,3],hechicero:[4,4,4,5,5,5],brujo:[2,2,2,3,3,3],mago:[3,3,3,4,4,4]};
+const CAB={bardo:'car',clerigo:'sab',druida:'sab',hechicero:'car',brujo:'car',mago:'int',paladin:'car',explorador:'sab'};
+const SLV={};
+WTR.forEach(s=>SLV[s]=0);
+for(const L of Object.values(SPL)){L.tr.forEach(s=>SLV[s]=0);[1,2,3].forEach(n=>(L['c'+n]||[]).forEach(s=>SLV[s]=n))}
+const LAND={'Ártico':['inmovilizar','crecerpuas','aguanieve','ralentizar'],'Costa':['reflejos','paso','respiraragua','caminaragua'],'Desierto':['borroso','silencio','comida','protenergia'],'Bosque':['corteza','trepar','relampagos','crecerplantas'],'Pradera':['invisibilidad','sinrastro','luzdia','prisa'],'Montaña':['trepar','crecerpuas','relampago','fundirse'],'Pantano':['oscuridad','acidflecha','caminaragua','nube'],'Infraoscuridad':['trepar','telarana','gaseosa','nube']};
+const profB=L=>2+Math.floor((L-1)/4);
+const asiLv=c=>c?(c.id==='guerrero'?[4,6]:[4]).filter(l=>l<=st.lvl):[];
+const expN=c=>!c?0:c.id==='picaro'?(st.lvl>=6?4:2):c.id==='bardo'&&st.lvl>=3?2:0;
+const invN=c=>c&&c.id==='brujo'&&st.lvl>=2?(st.lvl>=5?3:2):0;
+const STYC={paladin:['defensa','duelo','granarma','proteccion'],explorador:['arco','defensa','duelo','dosarmas']};
+const styleOk=c=>!c?[]:c.id==='guerrero'?STY.map(s=>s[0]):STYC[c.id]&&st.lvl>=2?STYC[c.id]:[];
+function castInfo(k){
+  const c=k.c,L=st.lvl;if(!c||!CAB[c.id]||(HALF.includes(c.id)&&L<2))return null;
+  const ab=CAB[c.id],has=k.score[ab]!=null,m=k.m[ab];
+  let slots=[],pact=0,pn=0;
+  if(c.id==='brujo'){pact=Math.min(3,Math.ceil(L/2));pn=L<2?1:2}else slots=(HALF.includes(c.id)?SLOTH:SLOTF)[L-1];
+  const trN=TRN[c.id]?TRN[c.id][L-1]+(c.id==='druida'&&L>=2?1:0):0;
+  const nK={bardo:[4,5,6,7,8,9][L-1],hechicero:L+1,brujo:L+1,explorador:[0,2,3,3,4,4][L-1],mago:6+2*(L-1),clerigo:has?Math.max(1,m+L):null,druida:has?Math.max(1,m+L):null,paladin:has?Math.max(1,m+Math.floor(L/2)):null}[c.id];
+  return {ab,slots,pact,pn,maxL:pact||slots.length,trN,nK};
+}
+const slotTxt=ci=>ci.pact?t(`${ci.pn} de nivel ${ci.pact} (vuelven con un descanso corto)`,`${ci.pn} of level ${ci.pact} (they come back on a short rest)`):ci.slots.map((n,i)=>t('nv'+(i+1),['1st','2nd','3rd'][i])+': '+n).join(' · ');
+function fxFor(k){
+  const c=k.c,L=st.lvl,o=[];
+  if(c.id==='clerigo'){o.push('bendicion','curar');if(L>=3)o.push('restablecer','armaespiritual');if(L>=5)o.push('faro','revivir')}
+  if(c.id==='paladin'&&L>=3){o.push('proteccion','santuario');if(L>=5)o.push('restablecer','verdad')}
+  if(c.id==='druida'&&L>=3&&LAND[st.land]){const s=LAND[st.land];o.push(s[0],s[1]);if(L>=5)o.push(s[2],s[3])}
+  return [...new Set(o)];
+}
 function spInfo(k){
-  const L=SPL[st.cls],c=k.c,racial=k.r&&k.r.id==='tiflin'?['tauma']:[];
-  return {L,racial,trN:L?c.cast.tr:0,n1:L?L.n1(k):0,fx:L&&L.fx||[],elf:!!(k.r&&k.r.id==='elfo')};
+  const ci=k.ci,L=ci?SPL[st.cls]:null,racial=k.r&&k.r.id==='tiflin'?['tauma']:[];
+  const lv=L?[1,2,3].filter(n=>n<=ci.maxL&&(L['c'+n]||[]).length):[];
+  const pool=lv.flatMap(n=>L['c'+n]);
+  const sp={L,ci,racial,lv,pool,trN:L?ci.trN:0,n1:L?ci.nK:0,fx:L?fxFor(k):[],elf:!!(k.r&&k.r.id==='elfo'),secN:st.cls==='bardo'&&st.lvl>=6?2:0,tomeN:st.cls==='brujo'&&st.lvl>=3&&st.pact==='tomo'?3:0};
+  sp.secPool=sp.secN?Object.keys(SLV).filter(s=>SLV[s]>=1&&SLV[s]<=ci.maxL&&!pool.includes(s)).sort((a,b)=>SLV[a]-SLV[b]):[];
+  sp.tomePool=sp.tomeN?Object.keys(SLV).filter(s=>SLV[s]===0&&!st.spT.includes(s)&&!racial.includes(s)):[];
+  return sp;
 }
 const WP={
  garrote:['Garrote','1d4','contundente','s','cc','ligera'],daga:['Daga','1d4','perforante','s','cc','sutil, ligera, arrojadiza (6/18 m)'],grangarrote:['Gran garrote','1d8','contundente','s','cc','a dos manos'],hachamano:['Hacha de mano','1d6','cortante','s','cc','ligera, arrojadiza (6/18 m)'],jabalina:['Jabalina','1d6','perforante','s','cc','arrojadiza (9/36 m)'],martilloligero:['Martillo ligero','1d4','contundente','s','cc','ligera, arrojadiza (6/18 m)'],maza:['Maza','1d6','contundente','s','cc',''],baston:['Bastón','1d6','contundente','s','cc','versátil (1d8)'],hoz:['Hoz','1d4','cortante','s','cc','ligera'],lanza:['Lanza','1d6','perforante','s','cc','arrojadiza (6/18 m), versátil (1d8)'],
@@ -435,7 +581,7 @@ const W={
  'Legal bueno':'Lawful good','Neutral bueno':'Neutral good','Caótico bueno':'Chaotic good','Legal neutral':'Lawful neutral','Neutral':'Neutral','Caótico neutral':'Chaotic neutral','Legal malvado':'Lawful evil','Neutral malvado':'Neutral evil','Caótico malvado':'Chaotic evil',
  'Hacha a dos manos':'Greataxe','Un arma marcial cuerpo a cuerpo':'Any martial melee weapon','Dos hachas de mano':'Two handaxes','Un arma sencilla':'Any simple weapon','Estoque':'Rapier','Espada larga':'Longsword','Laúd':'Lute','Otro instrumento musical':'Another musical instrument','Un instrumento musical a elegir':'A musical instrument of your choice','Maza':'Mace','Martillo de guerra':'Warhammer','Cota de escamas':'Scale mail','Armadura de cuero':'Leather armor','Cota de malla':'Chain mail','Ballesta ligera y 20 virotes':'Light crossbow and 20 bolts','Escudo de madera':'Wooden shield','Escudo':'Shield','Cimitarra':'Scimitar','Un arma sencilla cuerpo a cuerpo':'Any simple melee weapon','Armadura de cuero, arco largo y 20 flechas':'Leather armor, longbow and 20 arrows','Un arma marcial y un escudo':'A martial weapon and a shield','Dos armas marciales':'Two martial weapons','Espada corta':'Shortsword','Cinco jabalinas':'Five javelins','Dos espadas cortas':'Two shortswords','Dos armas sencillas cuerpo a cuerpo':'Two simple melee weapons','Arco corto y carcaj con 20 flechas':'Shortbow and quiver of 20 arrows','Bolsa de componentes':'Component pouch','Foco arcano':'Arcane focus','Bastón':'Quarterstaff','Daga':'Dagger','Símbolo sagrado':'Holy symbol','Foco druídico':'Druidic focus','20 flechas':'20 arrows','20 virotes':'20 bolts','Carcaj con 20 flechas':'Quiver with 20 arrows','Herramientas de ladrón':"Thieves' tools",'Libro de conjuros':'Spellbook',
  'Acción':'Action','Acción adicional':'Bonus action','Reacción':'Reaction','1 minuto':'1 minute','Acción (ritual)':'Action (ritual)','1 minuto (ritual)':'1 minute (ritual)','1 hora (ritual)':'1 hour (ritual)',
- '18 m':'60 ft','36 m':'120 ft','9 m':'30 ft','3 m':'10 ft','27 m':'90 ft','Toque':'Touch','Propio':'Self','Cubo de 4,5 m':'15 ft cube','Cono de 4,5 m':'15 ft cone',
+ '18 m':'60 ft','36 m':'120 ft','9 m':'30 ft','3 m':'10 ft','27 m':'90 ft','Toque':'Touch','Propio':'Self','Cubo de 4,5 m':'15 ft cube','Cono de 4,5 m':'15 ft cone','Cono de 9 m':'30 ft cone','Línea de 30 m':'100 ft line','45 m':'150 ft','1,5 km':'1 mile','Ilimitado':'Unlimited','10 minutos':'10 minutes','1 hora':'1 hour',
  'contundente':'bludgeoning','perforante':'piercing','cortante':'slashing',
  'Estilo de combate':'Fighting Style','Pericia':'Expertise','Enemigo predilecto':'Favored Enemy','Explorador nato':'Natural Explorer'
 };
@@ -478,12 +624,233 @@ const EN={
  bg:{acolito:['Acolyte','','You served in a temple; you get shelter and healing there.'],animador:['Entertainer','Disguise kit, one musical instrument','You performed for audiences; you always find a place to perform.'],artesano:['Guild Artisan',"One artisan's tool",'Member of a guild that supports you and gives you contacts.'],charlatan:['Charlatan','Disguise kit, forgery kit','You lived off scams; you have a false identity ready.'],criminal:['Criminal',"Thieves' tools, one gaming set",'You have a trusted contact in the underworld.'],ermitano:['Hermit','Herbalism kit','You lived in seclusion and discovered an important secret.'],forastero:['Outlander','One musical instrument','You grew up far from civilization; you never get lost.'],heroe:['Folk Hero',"One artisan's tool, land vehicles",'Common folk admire you and hide you if needed.'],marinero:['Sailor',"Navigator's tools, water vehicles",'You get free passage on ships.'],noble:['Noble','One gaming set','From a good family; high society opens its doors to you.'],pilluelo:['Urchin',"Disguise kit, thieves' tools",'You grew up on the streets; you move through the city twice as fast.'],sabio:['Sage','',"Scholar; if you don't know something, you know where to find out."],soldado:['Soldier','One gaming set, land vehicles','You hold a military rank; soldiers respect you.']},
  bgeq:{acolito:'holy symbol, prayer book, 5 sticks of incense, vestments and common clothes',animador:'musical instrument, a favor from an admirer and costume',artesano:"artisan's tools, letter of introduction from your guild and traveler's clothes",charlatan:'fine clothes, disguise kit and con tools',criminal:'crowbar and dark common clothes with a hood',ermitano:'scroll case full of notes, winter blanket, common clothes and herbalism kit',forastero:"staff, hunting trap, trophy from an animal and traveler's clothes",heroe:"artisan's tools, shovel, iron pot and common clothes",marinero:'belaying pin, 50 ft of silk rope, lucky charm and common clothes',noble:'fine clothes, signet ring and scroll of pedigree',pilluelo:'small knife, map of your home city, pet mouse, token from your parents and common clothes',sabio:'ink, quill, small knife, letter from a dead colleague and common clothes',soldado:'insignia of rank, trophy from a fallen enemy, a set of dice or cards and common clothes'},
  sp:{acido:['Acid Splash','One target, or two next to each other, make a DEX save or take 1d6 acid.'],toque:['Chill Touch',"Spell attack: 1d8 necrotic and the target can't regain HP until your next turn."],luces:['Dancing Lights','Up to four floating lights you move at will.'],fuego:['Fire Bolt','Spell attack: 1d10 fire. Ignites objects.'],luz:['Light','An object shines like a torch for 1 hour.'],mano:['Mage Hand','A spectral hand moves light objects, opens doors or picks things up.'],reparar:['Mending','Fixes a small break in an object.'],mensaje:['Message','You whisper a message to a creature and it can reply.'],ilusion:['Minor Illusion','A sound or a small still image for 1 minute.'],veneno:['Poison Spray','CON save or 1d12 poison.'],presti:['Prestidigitation','Minor tricks: clean, light a candle, warm food, sparks, marks.'],escarcha:['Ray of Frost','Spell attack: 1d8 cold and its speed drops by 10 ft.'],agarre:['Shocking Grasp',"Spell attack (advantage against metal armor): 1d8 lightning and it can't take reactions."],certero:['True Strike','Your next attack against the target has advantage.'],burla:['Vicious Mockery','WIS save or 1d4 psychic and disadvantage on its next attack.'],guia:['Guidance','The target adds 1d4 to one ability check.'],resist:['Resistance','The target adds 1d4 to one saving throw.'],llama:['Sacred Flame','DEX save or 1d8 radiant; ignores cover.'],piedad:['Spare the Dying','You stabilize a creature at 0 HP.'],tauma:['Thaumaturgy','Wondrous signs: booming voice, tremors, flickering flames, doors flying open.'],druid:['Druidcraft','Minor nature effects: predict the weather, make a flower bloom, sparks, scents.'],producir:['Produce Flame','A flame in your hand that sheds light; you can throw it 30 ft: 1d8 fire.'],garrote:['Shillelagh','Your club or staff uses your spellcasting ability and deals 1d8.'],sobrenat:['Eldritch Blast',"Spell attack: 1d10 force. The warlock's signature damage cantrip."],amistad:['Animal Friendship','A beast of low intelligence makes a WIS save or is charmed for 24 hours.'],perdicion:['Bane','Up to three enemies subtract 1d4 from their attacks and saves.'],hechizar:['Charm Person','A humanoid makes a WIS save or treats you as a friend for 1 hour.'],idiomas:['Comprehend Languages','You understand any spoken or written language for 1 hour.'],curar:['Cure Wounds','You heal 1d8 + your spellcasting modifier.'],detmagia:['Detect Magic','You sense magic within 30 ft and see its aura.'],disfraz:['Disguise Self','You change your appearance for 1 hour.'],feerico:['Faerie Fire','Creatures in a 20 ft cube glow: attacks against them have advantage.'],pluma:['Feather Fall','Up to five creatures fall slowly and take no damage.'],palabra:['Healing Word','You heal 1d4 + your spellcasting modifier at range.'],heroismo:['Heroism',"The target can't be frightened and gains temporary HP each turn."],risa:['Hideous Laughter','WIS save or it falls prone laughing, incapacitated.'],identificar:['Identify','You learn what a magic item does.'],escritura:['Illusory Script','A written message that only the people you choose can read.'],zancada:['Longstrider','+10 ft of speed for 1 hour.'],imagen:['Silent Image','A visual illusion up to 15 ft across that you can move.'],dormir:['Sleep','Puts to sleep creatures totaling up to 5d8 HP, starting with the weakest.'],hablar:['Speak with Animals','You talk with beasts for 10 minutes.'],onda:['Thunderwave','CON save or 2d8 thunder and pushed 10 ft.'],sirviente:['Unseen Servant','An invisible force does simple tasks for 1 hour.'],bendicion:['Bless','Up to three allies add 1d4 to their attacks and saves.'],orden:['Command','One word (flee, drop, grovel, halt): WIS save or it obeys.'],agua:['Create or Destroy Water','You create or remove up to 10 gallons of water.'],detbien:['Detect Evil and Good','You sense celestials, fiends, fey, elementals, aberrations and undead within 30 ft.'],detveneno:['Detect Poison and Disease','You sense poisons and diseases within 30 ft.'],saeta:['Guiding Bolt','Spell attack: 4d6 radiant and the next attack against it has advantage.'],infligir:['Inflict Wounds','Spell attack: 3d10 necrotic.'],proteccion:['Protection from Evil and Good','Protects an ally from celestials, fiends, fey, elementals, aberrations and undead.'],purificar:['Purify Food and Drink','Removes poison and rot from food and drink.'],santuario:['Sanctuary','Anyone who wants to attack the target must succeed on a WIS save.'],escudofe:['Shield of Faith','+2 AC to a creature for 10 minutes.'],enmaranar:['Entangle','Plants in a 20 ft square: STR save or restrained.'],niebla:['Fog Cloud','A 20 ft radius sphere of fog that blocks vision.'],bayas:['Goodberry','Ten berries: each heals 1 HP and feeds you for a day.'],salto:['Jump','Triples your jump distance for 1 minute.'],ardientes:['Burning Hands','DEX save or 3d6 fire.'],color:['Color Spray','Blinds creatures totaling up to 6d10 HP, starting with the weakest.'],retirada:['Expeditious Retreat','You can Dash as a bonus action each turn.'],falsavida:['False Life','You gain 1d4 + 4 temporary HP for 1 hour.'],armadura:['Mage Armor','Without armor, your AC becomes 13 + DEX for 8 hours.'],proyectil:['Magic Missile','Three darts that always hit: 1d4 + 1 force each.'],escudo:['Shield','+5 AC until your next turn; blocks magic missile.'],reprension:['Hellish Rebuke','Whoever damaged you makes a DEX save or takes 2d10 fire.'],alarma:['Alarm','Warns you if someone enters an area for 8 hours.'],familiar:['Find Familiar','A spirit in the shape of a small animal that serves you.'],disco:['Floating Disk','A disk that carries up to 500 lb and follows you.'],grasa:['Grease','A slippery 10 ft square: DEX save or fall prone.']},
- spl:{bardo:'spells known',clerigo:'prepared spells (WIS + 1); you change them after each long rest',druida:'prepared spells (WIS + 1); you change them after each long rest',hechicero:'spells known',brujo:'spells known (burning hands and command come from your patron)',mago:'spells in your spellbook; each day you prepare INT + 1 of them'},
+ spl:{bardo:'spells known',clerigo:'prepared spells (WIS + level); you change them after each long rest',druida:'prepared spells (WIS + level); you change them after each long rest',paladin:'prepared spells (CHA + half your level); you change them after each long rest',explorador:'spells known',hechicero:'spells known',brujo:'spells known (burning hands, command, blindness/deafness, scorching ray, fireball and stinking cloud come from your patron)',mago:'spells in your spellbook; each day you prepare INT + level of them'},
  wp:{garrote:'Club',daga:'Dagger',grangarrote:'Greatclub',hachamano:'Handaxe',jabalina:'Javelin',martilloligero:'Light hammer',maza:'Mace',baston:'Quarterstaff',hoz:'Sickle',lanza:'Spear',ballestaligera:'Light crossbow',dardo:'Dart',arcocorto:'Shortbow',honda:'Sling',hachabatalla:'Battleaxe',mangual:'Flail',guja:'Glaive',hachados:'Greataxe',espadon:'Greatsword',alabarda:'Halberd',espadalarga:'Longsword',mazo:'Maul',lucero:'Morningstar',pica:'Pike',estoque:'Rapier',cimitarra:'Scimitar',espadacorta:'Shortsword',tridente:'Trident',picoguerra:'War pick',martilloguerra:'Warhammer',latigo:'Whip',ballestamano:'Hand crossbow',ballestapesada:'Heavy crossbow',arcolargo:'Longbow'},
  arm:{cuero:'Leather armor',escamas:'Scale mail',malla:'Chain mail'},
  pk:{explorador:["Explorer's Pack",'backpack, bedroll, mess kit, tinderbox, 10 torches, 10 days of rations, waterskin and 50 ft of hempen rope'],mazmorras:["Dungeoneer's Pack",'backpack, crowbar, hammer, 10 pitons, 10 torches, tinderbox, 10 days of rations, waterskin and 50 ft of hempen rope'],sacerdote:["Priest's Pack",'backpack, blanket, 10 candles, tinderbox, alms box, 2 blocks of incense, censer, vestments, 2 days of rations and waterskin'],erudito:["Scholar's Pack",'backpack, book of lore, ink, ink pen, 10 sheets of parchment, little bag of sand and small knife'],artista:["Entertainer's Pack",'backpack, bedroll, 2 costumes, 5 candles, 5 days of rations, waterskin and disguise kit'],ladron:["Burglar's Pack",'backpack, bag of 1,000 ball bearings, 10 ft of string, bell, 5 candles, crowbar, hammer, 10 pitons, hooded lantern, 2 flasks of oil, 5 days of rations, tinderbox, waterskin and 50 ft of hempen rope'],diplomatico:["Diplomat's Pack",'chest, 2 cases for maps and scrolls, fine clothes, ink, ink pen, lamp, 2 flasks of oil, 5 sheets of paper, perfume, sealing wax and soap']}
 };
+Object.assign(EN.sp,{
+ favor:['Divine Favor','Your weapon attacks deal 1d4 extra radiant damage for 1 minute.'],
+ marca:["Hunter's Mark",'+1d6 damage to your weapon attacks against the target; if it drops, you move the mark to another.'],
+ acidflecha:['Acid Arrow','Spell attack: 4d4 acid and 2d4 more at the end of its next turn.'],
+ ayuda:['Aid','Up to three creatures gain 5 maximum and current HP for 8 hours.'],
+ alterar:['Alter Self','You change your body: breathe underwater, another appearance or 1d6 magic natural weapons.'],
+ mensajero:['Animal Messenger','A tiny animal carries a 25-word message to a place you describe.'],
+ augurio:['Augury','You ask about a plan for the next 30 minutes: weal, woe, both or nothing.'],
+ corteza:['Barkskin',"The target's AC can't be lower than 16 for 1 hour."],
+ ceguera:['Blindness/Deafness','CON save or it is blinded or deafened for 1 minute.'],
+ borroso:['Blur','Attacks against you have disadvantage for 1 minute.'],
+ calmar:['Calm Emotions','CHA save: you suppress fear and charm, or make hostile creatures indifferent.'],
+ llamaeterna:['Continual Flame','A heatless flame that never goes out.'],
+ oscuridad:['Darkness','A 15 ft sphere of magical darkness that not even darkvision pierces.'],
+ vision:['Darkvision','The target sees in the dark to 60 ft for 8 hours.'],
+ pensamientos:['Detect Thoughts','You read the surface thoughts of creatures within 30 ft.'],
+ potenciar:['Enhance Ability','Advantage on checks with one ability, plus a benefit depending on which, for 1 hour.'],
+ agrandar:['Enlarge/Reduce',"A creature or object doubles or halves in size; its weapons deal +1d4 or −1d4."],
+ embelesar:['Enthrall','WIS save or it has disadvantage on Perception to notice anyone other than you.'],
+ corcel:['Find Steed','You summon a warhorse or another loyal, intelligent mount.'],
+ trampas:['Find Traps','You sense whether there are traps in sight.'],
+ hojaflam:['Flame Blade','A fiery sword in your hand: melee spell attack, 3d6 fire.'],
+ esfera:['Flaming Sphere','A sphere of fire you move each turn: DEX save or 2d6 fire.'],
+ reposo:['Gentle Repose',"A corpse doesn't decay and can't rise as undead for 10 days."],
+ rafaga:['Gust of Wind','A 60 ft line of wind: STR save or pushed 15 ft.'],
+ calentar:['Heat Metal','A metal object glows red-hot: 2d8 fire to whoever touches or wears it, each turn.'],
+ inmovilizar:['Hold Person','A humanoid makes a WIS save or is paralyzed; it repeats the save at the end of each turn.'],
+ invisibilidad:['Invisibility','The target is invisible for up to 1 hour, or until it attacks or casts a spell.'],
+ apertura:['Knock','Opens a lock, bar or chain; it makes a loud noise.'],
+ restablecer:['Lesser Restoration','Ends a disease or the blinded, deafened, paralyzed or poisoned condition.'],
+ levitar:['Levitate',"A creature or object rises up to 20 ft; CON save if it's unwilling."],
+ localanim:['Locate Animals or Plants','You learn where the nearest beast or plant of the kind you name is, within 5 miles.'],
+ localobj:['Locate Object','You sense the direction of an object you know, within 1,000 ft.'],
+ armamagica:['Magic Weapon','A weapon becomes magic with +1 to attack and damage for 1 hour.'],
+ reflejos:['Mirror Image','Three illusory copies of you that draw attacks away.'],
+ paso:['Misty Step','You teleport up to 30 ft to a place you can see.'],
+ rayoluna:['Moonbeam','A 5 ft cylinder of light you move: CON save or 2d10 radiant.'],
+ sinrastro:['Pass without Trace','You and allies within 30 ft add +10 to Stealth and leave no tracks.'],
+ plegaria:['Prayer of Healing','Up to six creatures regain 2d8 + your spellcasting modifier.'],
+ protveneno:['Protection from Poison','Neutralizes a poison; advantage against poison and resistance to its damage for 1 hour.'],
+ debilidad:['Ray of Enfeeblement','Spell attack: the target deals half damage with Strength weapons.'],
+ abrasador:['Scorching Ray','Three rays: one spell attack per ray, 2d6 fire each.'],
+ verinvis:['See Invisibility','You see invisible creatures and objects for 1 hour.'],
+ romper:['Shatter','A ringing noise in a 10 ft sphere: CON save or 3d8 thunder.'],
+ silencio:['Silence',"A 20 ft sphere with no sound: no one can cast spells with a voice inside."],
+ trepar:['Spider Climb','The target climbs walls and ceilings with its hands free.'],
+ crecerpuas:['Spike Growth','The ground in a 20 ft radius sprouts spikes: 2d4 piercing for every 5 ft moved.'],
+ armaespiritual:['Spiritual Weapon','A floating weapon you move each turn: melee spell attack, 1d8 + your spellcasting modifier force.'],
+ sugestion:['Suggestion','WIS save or it follows a reasonable suggestion for up to 8 hours.'],
+ vinculo:['Warding Bond','+1 to AC and saves and resistance to all damage; you take the same damage it takes.'],
+ telarana:['Web','Webs fill a 20 ft cube: DEX save or restrained.'],
+ verdad:['Zone of Truth',"In a 15 ft circle, whoever fails a CHA save can't lie."],
+ reanimar:['Animate Dead','You raise a skeleton or zombie that obeys you for 24 hours.'],
+ faro:['Beacon of Hope','Your allies have advantage on WIS and death saves, and their healing is maximized.'],
+ maldicion:['Bestow Curse','WIS save or it suffers a curse: disadvantage, 1d8 extra necrotic or lost turns.'],
+ intermitencia:['Blink','At the end of each turn you roll a d20: on 11 or higher you vanish until your next turn.'],
+ relampagos:['Call Lightning','A storm cloud: each turn you call down a bolt, DEX save or 3d10 lightning.'],
+ clarividencia:['Clairvoyance','An invisible sensor in a place you know: you see or hear through it.'],
+ conjanimales:['Conjure Animals','You summon spirits shaped like beasts that fight for you; the DM picks them.'],
+ contraconjuro:['Counterspell','You stop a spell of level 3 or lower; if higher, you make a check.'],
+ comida:['Create Food and Water','Food and water for 15 people or 5 horses for a day.'],
+ luzdia:['Daylight','A 60 ft sphere of bright light that dispels magical darkness of level 3 or lower.'],
+ disipar:['Dispel Magic','Ends a spell of level 3 or lower; if higher, you make a check.'],
+ miedo:['Fear','WIS save or it drops what it holds and flees, frightened.'],
+ bola:['Fireball','A 20 ft radius explosion: DEX save or 8d6 fire.'],
+ volar:['Fly','The target flies 60 ft per turn for 10 minutes.'],
+ gaseosa:['Gaseous Form','The target turns to mist: it flies slowly, slips through cracks and resists physical damage.'],
+ glifo:['Glyph of Warding','A rune that explodes or releases a stored spell when someone triggers it.'],
+ prisa:['Haste','Double speed, +2 AC, advantage on DEX saves and one extra limited action.'],
+ patron:['Hypnotic Pattern','A 30 ft cube of colors: WIS save or charmed and incapacitated.'],
+ relampago:['Lightning Bolt','A 100 ft line: DEX save or 8d6 lightning.'],
+ imagenmayor:['Major Image','An illusion up to 20 ft across with sound, smell and temperature.'],
+ palabramasiva:['Mass Healing Word','Up to six creatures regain 1d4 + your spellcasting modifier.'],
+ fundirse:['Meld into Stone','You step into a block of stone and stay inside for up to 8 hours.'],
+ corcelfantasma:['Phantom Steed','A quasi-real horse that runs 100 ft per turn for 1 hour.'],
+ crecerplantas:['Plant Growth','Plants in a 100 ft radius tangle and moving costs four times as much; or you enrich a harvest.'],
+ protenergia:['Protection from Energy','Resistance to acid, cold, fire, lightning or thunder for 1 hour.'],
+ quitarmaldicion:['Remove Curse','You end every curse on a creature or object.'],
+ revivir:['Revivify','You bring back with 1 HP someone who died less than 1 minute ago (uses a 300 gp diamond).'],
+ recado:['Sending','You send a 25-word message to a creature you know, and it can reply.'],
+ aguanieve:['Sleet Storm','A 40 ft cylinder: difficult, slippery ground that breaks concentration and puts out flames.'],
+ ralentizar:['Slow','Up to six creatures: WIS save or they lose speed, AC, reactions and half their actions.'],
+ hablarmuertos:['Speak with Dead','A corpse answers five questions with what it knew in life.'],
+ hablarplantas:['Speak with Plants','You talk with plants for 10 minutes and can clear or tangle the terrain.'],
+ espiritus:['Spirit Guardians','Spirits within 15 ft of you: enemies move at half speed and make a WIS save or take 3d8.'],
+ nube:['Stinking Cloud','A 20 ft sphere of gas: CON save or it loses its action to nausea.'],
+ lenguas:['Tongues','The target understands and speaks any language for 1 hour.'],
+ toquevamp:['Vampiric Touch','Melee spell attack: 3d6 necrotic and you heal half. You repeat it each turn.'],
+ respiraragua:['Water Breathing','Up to ten creatures breathe underwater for 24 hours.'],
+ caminaragua:['Water Walk','Up to ten creatures walk on liquids for 1 hour.'],
+ muroviento:['Wind Wall','A wall of wind that deflects arrows, gases and small flying creatures.']
+});
 for(const id in PK)W[PK[id][0]]=EN.pk[id][0];
+// ---- Opciones al subir de nivel: [id, nombre, descripción, name, description] (INV lleva además nivel mínimo y requisito) ----
+const INV=[
+ ['agonizante',2,'sobrenat','Descarga agonizante','Sumas tu modificador de CAR al daño de descarga sobrenatural.','Agonizing Blast','You add your CHA modifier to eldritch blast damage.'],
+ ['sombras',2,'','Armadura de sombras','Lanzas armadura de mago sobre ti a voluntad, sin gastar espacio.','Armor of Shadows','You cast mage armor on yourself at will, without a slot.'],
+ ['bestias',2,'','Habla de las bestias','Lanzas hablar con los animales a voluntad.','Beast Speech','You cast speak with animals at will.'],
+ ['influjo',2,'','Influjo seductor','Competencia en Engaño y Persuasión (ya marcadas).','Beguiling Influence','Proficiency in Deception and Persuasion (already checked).'],
+ ['libro',2,'tomo','Libro de secretos antiguos','Escribes rituales en tu libro: empiezas con dos conjuros rituales de nivel 1 de cualquier clase.','Book of Ancient Secrets','You inscribe rituals in your book: you start with two 1st-level ritual spells from any class.'],
+ ['diablo',2,'','Vista del diablo','Ves con normalidad en la oscuridad, mágica o no, hasta 36 m.','Devil\'s Sight','You see normally in darkness, magical or not, to 120 ft.'],
+ ['vistasob',2,'','Vista sobrenatural','Lanzas detectar magia a voluntad.','Eldritch Sight','You cast detect magic at will.'],
+ ['lanzasob',2,'sobrenat','Lanza sobrenatural','Tu descarga sobrenatural alcanza 90 m.','Eldritch Spear','Your eldritch blast reaches 300 ft.'],
+ ['runas',2,'','Ojos del guardián de runas','Lees cualquier escritura.','Eyes of the Rune Keeper','You can read all writing.'],
+ ['vigor',2,'','Vigor infernal','Lanzas falsa vida sobre ti a voluntad.','Fiendish Vigor','You cast false life on yourself at will.'],
+ ['mentes',2,'','Mirada de dos mentes','Con una acción ves y oyes por los sentidos de un humanoide que acepte, hasta tu siguiente turno.','Gaze of Two Minds',"As an action you see and hear through a willing humanoid's senses until your next turn."],
+ ['mascara',2,'','Máscara de mil rostros','Lanzas disfrazarse a voluntad.','Mask of Many Faces','You cast disguise self at will.'],
+ ['visiones',2,'','Visiones brumosas','Lanzas imagen silenciosa a voluntad.','Misty Visions','You cast silent image at will.'],
+ ['repulsora',2,'sobrenat','Descarga repulsora','Tu descarga sobrenatural empuja 3 m al objetivo.','Repelling Blast','Your eldritch blast pushes the target 10 ft.'],
+ ['destinos',2,'','Ladrón de cinco destinos','Una vez por descanso largo lanzas perdición con un espacio de brujo.','Thief of Five Fates','Once per long rest you cast bane with a warlock slot.'],
+ ['cadenas',2,'cadena','Voz del amo de la cadena','Hablas a través de tu familiar y percibes por sus sentidos a cualquier distancia.','Voice of the Chain Master','You speak through your familiar and perceive through its senses at any distance.'],
+ ['mente',5,'','Mente cenagosa','Una vez por descanso largo lanzas ralentizar con un espacio de brujo.','Mire the Mind','Once per long rest you cast slow with a warlock slot.'],
+ ['sombra',5,'','Uno con las sombras','En penumbra u oscuridad, con una acción te vuelves invisible hasta que te muevas o actúes.','One with Shadows','In dim light or darkness, as an action you turn invisible until you move or act.'],
+ ['presagio',5,'','Señal de mal agüero','Una vez por descanso largo lanzas imponer maldición con un espacio de brujo.','Sign of Ill Omen','Once per long rest you cast bestow curse with a warlock slot.'],
+ ['sedienta',5,'filo','Hoja sedienta','Atacas dos veces con tu arma de pacto al usar la acción de Atacar.','Thirsting Blade','You attack twice with your pact weapon when you take the Attack action.']
+];
+const PACT=[['cadena','Pacto de la cadena','Aprendes encontrar familiar, que puede ser un diablillo, pseudodragón, quasit o duende, y puede atacar con su reacción.','Pact of the Chain','You learn find familiar, which can be an imp, pseudodragon, quasit or sprite, and it can attack with its reaction.'],['filo','Pacto del filo','Creas un arma de pacto mágica en tu mano; eres competente con ella.','Pact of the Blade','You create a magic pact weapon in your hand; you are proficient with it.'],['tomo','Pacto del tomo','Un libro de las sombras con tres trucos de cualquier clase (paso 5).','Pact of the Tome','A Book of Shadows with three cantrips from any class (step 5).']];
+const META=[['cuidadoso','Conjuro cuidadoso','1 punto: hasta tu mod. de CAR criaturas superan solas la salvación de tu conjuro.','Careful Spell',"1 point: up to your CHA modifier creatures automatically succeed on your spell's save."],['distante','Conjuro distante','1 punto: duplicas el alcance, o un conjuro de toque llega a 9 m.','Distant Spell','1 point: double the range, or a touch spell reaches 30 ft.'],['potenciado','Conjuro potenciado','1 punto: repites hasta tu mod. de CAR dados de daño.','Empowered Spell','1 point: reroll up to your CHA modifier damage dice.'],['extendido','Conjuro extendido','1 punto: duplicas la duración (máximo 24 horas).','Extended Spell','1 point: double the duration (up to 24 hours).'],['intensificado','Conjuro intensificado','3 puntos: un objetivo tiene desventaja en su primera salvación.','Heightened Spell','3 points: one target has disadvantage on its first save.'],['acelerado','Conjuro acelerado','2 puntos: lanzas un conjuro de una acción como acción adicional.','Quickened Spell','2 points: cast a 1-action spell as a bonus action.'],['sutil','Conjuro sutil','1 punto: sin componentes verbales ni somáticos; nadie nota que lanzas.','Subtle Spell','1 point: no verbal or somatic components; no one notices you casting.'],['gemelo','Conjuro gemelo','Puntos = nivel del conjuro (1 en trucos): un conjuro de un solo objetivo alcanza a un segundo.','Twinned Spell','Points = spell level (1 for cantrips): a single-target spell hits a second creature.']];
+const PREY=[['coloso','Asesino de colosos','Una vez por turno, +1d8 de daño con arma contra una criatura que ya está herida.','Colossus Slayer','Once per turn, +1d8 weapon damage against a creature that is already wounded.'],['gigantes','Asesino de gigantes','Reacción: atacas a una criatura Grande o mayor a 1,5 m que te ataque.','Giant Killer','Reaction: you attack a Large or larger creature within 5 ft that attacks you.'],['hordas','Rompehordas','Una vez por turno haces otro ataque contra una criatura junto a tu objetivo.','Horde Breaker','Once per turn you make another attack against a creature next to your target.']];
+const oN=o=>LANG==='en'?o[3]:o[1],oD=o=>LANG==='en'?o[4]:o[2];
+const iN=o=>LANG==='en'?o[5]:o[3],iD=o=>LANG==='en'?o[6]:o[4];
+const invOk=(o,L)=>o[1]<=L&&(!o[2]||(o[2]==='sobrenat'?st.spT.includes('sobrenat'):st.pact===o[2]));
+// Rasgos de nivel 1 que crecen con el nivel (clave: nombre en español)
+const SCL={
+ 'Furia':L=>[t('Furia','Rage'),t(`${L<3?'Dos':L<6?'Tres':'Cuatro'} veces por descanso largo, como acción adicional: ventaja en pruebas y salvaciones de Fuerza, +2 al daño cuerpo a cuerpo con Fuerza y resistencia a daño contundente, cortante y perforante. Dura 1 minuto.`,`${L<3?'Twice':L<6?'Three times':'Four times'} per long rest, as a bonus action: advantage on Strength checks and saves, +2 to melee damage with Strength and resistance to bludgeoning, piercing and slashing damage. Lasts 1 minute.`)],
+ 'Inspiración bárdica':L=>[t('Inspiración bárdica','Bardic Inspiration'),t(`Como acción adicional das a un aliado un d${L>=5?8:6} para sumar a una tirada. Tantas veces como tu mod. de CAR (mín. 1) por descanso ${L>=5?'corto o largo':'largo'}.`,`As a bonus action you give an ally a d${L>=5?8:6} to add to a roll. As many times as your CHA modifier (min. 1) per ${L>=5?'short or long':'long'} rest.`)],
+ 'Artes marciales':L=>[t('Artes marciales','Martial Arts'),t(`Usas DES con golpes sin armas y armas de monje, que hacen 1d${L>=5?6:4}. Tras atacar puedes dar un golpe sin armas extra como acción adicional.`,`You use DEX for unarmed strikes and monk weapons, which deal 1d${L>=5?6:4}. After attacking you can make an extra unarmed strike as a bonus action.`)],
+ 'Imposición de manos':L=>[t('Imposición de manos','Lay on Hands'),t(`Una reserva de ${5*L} PG por descanso largo para curar con el toque.`,`A pool of ${5*L} HP per long rest to heal by touch.`)],
+ 'Ataque furtivo':L=>[t('Ataque furtivo','Sneak Attack'),t(`Una vez por turno, +${Math.ceil(L/2)}d6 de daño si tienes ventaja o un aliado está junto al objetivo.`,`Once per turn, +${Math.ceil(L/2)}d6 damage if you have advantage or an ally is next to the target.`)],
+ 'Magia de pacto':L=>[t('Magia de pacto','Pact Magic'),t(`Conjuros de brujo con Carisma; ${L<2?'tu espacio se recupera':'tus espacios se recuperan'} con un descanso corto.`,`Warlock spells with Charisma; your ${L<2?'slot comes':'slots come'} back on a short rest.`)],
+ 'Recuperación arcana':L=>[t('Recuperación arcana','Arcane Recovery'),t(`Tras un descanso corto recuperas espacios de conjuro que sumen hasta ${Math.ceil(L/2)} niveles. Una vez al día.`,`After a short rest you recover spell slots totaling up to ${Math.ceil(L/2)} levels. Once per day.`)]
+};
+function clsFeats(k){
+  const c=k.c;if(!c)return [];
+  const es=orig(c,'ft');
+  return c.ft.map((f,i)=>st.lvl>1&&SCL[es[i][0]]?SCL[es[i][0]](st.lvl):f);
+}
+function asiTxt(k){
+  const ls=asiLv(k.c);
+  return ls.map((l,i)=>{const p=st.asi[i]||[];const ok=p[0]&&p[1];return t('Nivel ','Level ')+l+': '+(!ok?t('por elegir (paso 8)','to choose (step 8)'):p[0]===p[1]?'+2 '+ABS[p[0]]:'+1 '+ABS[p[0]]+', +1 '+ABS[p[1]])}).join('; ')+'.';
+}
+function lvFeats(k){
+  const c=k.c,L=st.lvl,P=k.prof,o=[];if(!c||L<2)return o;
+  const A=(lv,es,en,des,den)=>{if(L>=lv)o.push({lv,f:[t(es,en),t(des,den)]})};
+  const EA=()=>A(5,'Ataque adicional','Extra Attack','Atacas dos veces cuando usas la acción de Atacar.','You attack twice when you take the Attack action.');
+  const pend=t('por elegir (paso 8)','to choose (step 8)');
+  if(c.id==='barbaro'){
+    A(2,'Ataque temerario','Reckless Attack','Al atacar con Fuerza puedes tener ventaja en tus ataques cuerpo a cuerpo este turno; los ataques contra ti también tienen ventaja hasta tu siguiente turno.','When you attack with Strength you can have advantage on melee attacks this turn; attacks against you also have advantage until your next turn.');
+    A(2,'Sentido del peligro','Danger Sense','Ventaja en salvaciones de DES contra efectos que puedas ver, como trampas y conjuros.','Advantage on DEX saves against effects you can see, such as traps and spells.');
+    A(3,'Senda del berserker: frenesí','Path of the Berserker: Frenzy','Al entrar en furia puedes entrar en frenesí: un ataque cuerpo a cuerpo extra como acción adicional cada turno. Al terminar sufres un nivel de cansancio.','When you rage you can go into a frenzy: one extra melee attack as a bonus action each turn. When it ends you suffer one level of exhaustion.');
+    EA();A(5,'Movimiento rápido','Fast Movement','+3 m de velocidad si no llevas armadura pesada (ya sumado).','+10 ft of speed while not wearing heavy armor (already added).');
+    A(6,'Furia ciega','Mindless Rage','Mientras estás en furia no puedes quedar hechizado ni asustado.',"You can't be charmed or frightened while raging.");
+  }else if(c.id==='bardo'){
+    const h=Math.floor(P/2);
+    A(2,'Aprendiz de todo','Jack of All Trades',`Sumas +${h} a las pruebas en las que no eres competente (ya sumado en habilidades e iniciativa).`,`You add +${h} to checks you are not proficient in (already added to skills and initiative).`);
+    A(2,'Canción de descanso','Song of Rest','En un descanso corto, los aliados que gasten dados de golpe recuperan 1d6 PG extra.','During a short rest, allies who spend hit dice regain 1d6 extra HP.');
+    A(3,'Pericia','Expertise','Elige dos habilidades en las que seas competente: su competencia se duplica.','Choose two skills you are proficient in: your proficiency bonus is doubled.');
+    A(3,'Colegio del Saber','College of Lore','Competencia en tres habilidades a tu elección (paso 4).','Proficiency in three skills of your choice (step 4).');
+    A(3,'Palabras cortantes','Cutting Words','Como reacción gastas una inspiración bárdica y restas el dado a un ataque, prueba o daño de un enemigo a 18 m.','As a reaction you spend a Bardic Inspiration and subtract the die from an attack, check or damage roll of an enemy within 60 ft.');
+    A(5,'Fuente de inspiración','Font of Inspiration','Recuperas tus inspiraciones bárdicas también con un descanso corto.','You also regain your Bardic Inspiration on a short rest.');
+    A(6,'Contraencanto','Countercharm','Con una acción, tú y tus aliados a 9 m tienen ventaja contra quedar asustados o hechizados hasta el final de tu siguiente turno.','As an action, you and allies within 30 ft have advantage against being frightened or charmed until the end of your next turn.');
+    A(6,'Secretos mágicos adicionales','Additional Magical Secrets','Aprendes dos conjuros de cualquier clase (paso 5); cuentan como de bardo.','You learn two spells from any class (step 5); they count as bard spells.');
+  }else if(c.id==='clerigo'){
+    A(2,'Canalizar divinidad','Channel Divinity',`${L>=6?'Dos veces':'Una vez'} por descanso corto o largo. Expulsar muertos vivientes: los muertos vivientes a 9 m hacen salvación de SAB o huyen durante 1 minuto${L>=5?'; los de VD 1/2 o menos se destruyen':''}.`,`${L>=6?'Twice':'Once'} per short or long rest. Turn Undead: undead within 30 ft make a WIS save or flee for 1 minute${L>=5?'; those of CR 1/2 or lower are destroyed':''}.`);
+    A(2,'Preservar la vida','Preserve Life',`Con canalizar divinidad repartes ${5*L} PG entre criaturas a 9 m, sin pasar de la mitad de su máximo.`,`With Channel Divinity you split ${5*L} HP among creatures within 30 ft, up to half their maximum.`);
+    A(6,'Sanador bendito','Blessed Healer','Cuando curas a otro con un conjuro de nivel 1 o más, tú recuperas 2 + el nivel del conjuro.','When you heal someone else with a spell of 1st level or higher, you regain 2 + the spell level.');
+  }else if(c.id==='druida'){
+    A(2,'Forma salvaje','Wild Shape',`Dos veces por descanso corto, te conviertes en una bestia que hayas visto, de VD ${L>=4?'1/2':'1/4'} o menos y ${L>=4?'sin velocidad de vuelo':'sin velocidad de vuelo ni de nado'}, durante hasta ${Math.floor(L/2)} hora${L>=4?'s':''}.`,`Twice per short rest, you turn into a beast you have seen, of CR ${L>=4?'1/2':'1/4'} or lower and ${L>=4?'with no flying speed':'with no flying or swimming speed'}, for up to ${Math.floor(L/2)} hour${L>=4?'s':''}.`);
+    A(2,'Círculo de la Tierra'+(st.land?': '+st.land:''),'Circle of the Land'+(st.land?': '+x(st.land):''),'Un truco de druida extra. Recuperación natural: tras un descanso corto recuperas espacios que sumen hasta la mitad de tu nivel (redondeando hacia arriba), una vez al día.','One extra druid cantrip. Natural Recovery: after a short rest you recover slots totaling up to half your level (rounded up), once per day.');
+    A(3,'Conjuros de círculo','Circle Spells','Según tu terreno, siempre tienes preparados algunos conjuros que no cuentan en tu límite (paso 5).','Depending on your terrain, some spells are always prepared and do not count against your limit (step 5).');
+    A(6,'Zancada de la tierra',"Land's Stride",'El terreno difícil no mágico no te frena y las plantas no te dañan; ventaja contra plantas mágicas que estorban.',"Nonmagical difficult terrain doesn't slow you and plants don't hurt you; advantage against magical plants that impede you.");
+  }else if(c.id==='guerrero'){
+    A(2,'Oleada de acción','Action Surge','Una vez por descanso corto o largo, ganas una acción extra en tu turno.','Once per short or long rest, you take one extra action on your turn.');
+    A(3,'Campeón: crítico mejorado','Champion: Improved Critical','Tus ataques con arma son crítico con 19 o 20.','Your weapon attacks score a critical hit on a 19 or 20.');
+    EA();
+  }else if(c.id==='monje'){
+    const dc=8+P+k.m.sab;
+    A(2,'Ki','Ki',`${L} puntos de ki por descanso corto. Por 1 ki cada uno, como acción adicional: Ráfaga de golpes (dos golpes sin armas), Defensa paciente (esquivar) o Paso del viento (destrabarte o correr, y saltas el doble). CD de ki ${dc}.`,`${L} ki points per short rest. For 1 ki each, as a bonus action: Flurry of Blows (two unarmed strikes), Patient Defense (Dodge) or Step of the Wind (Disengage or Dash, and your jump doubles). Ki save DC ${dc}.`);
+    A(2,'Movimiento sin armadura','Unarmored Movement',`+${L>=6?'4,5':'3'} m de velocidad sin armadura ni escudo (ya sumado).`,`+${L>=6?15:10} ft of speed without armor or shield (already added).`);
+    A(3,'Camino de la Mano Abierta','Way of the Open Hand','Al acertar con la ráfaga de golpes eliges: salvación de DES o cae al suelo, salvación de FUE o lo empujas 4,5 m, o no puede usar reacciones hasta tu siguiente turno.',"When you hit with Flurry of Blows you choose: DEX save or it falls prone, STR save or you push it 15 ft, or it can't take reactions until your next turn.");
+    A(3,'Desviar proyectiles','Deflect Missiles',`Reacción: reduces el daño de un ataque a distancia en 1d10 + DES + ${L}; si llega a 0 lo atrapas y puedes devolverlo por 1 ki.`,`Reaction: you reduce ranged attack damage by 1d10 + DEX + ${L}; if it drops to 0 you catch it and can throw it back for 1 ki.`);
+    A(4,'Caída lenta','Slow Fall',`Reacción: reduces el daño por caída en ${5*L}.`,`Reaction: you reduce falling damage by ${5*L}.`);
+    EA();A(5,'Golpe aturdidor','Stunning Strike',`Al acertar un ataque cuerpo a cuerpo gastas 1 ki: salvación de CON CD ${dc} o queda aturdido hasta el final de tu siguiente turno.`,`When you hit with a melee attack you spend 1 ki: CON save DC ${dc} or it is stunned until the end of your next turn.`);
+    A(6,'Golpes potenciados con ki','Ki-Empowered Strikes','Tus golpes sin armas cuentan como mágicos.','Your unarmed strikes count as magical.');
+    A(6,'Integridad corporal','Wholeness of Body',`Una vez por descanso largo, con una acción recuperas ${3*L} PG.`,`Once per long rest, as an action you regain ${3*L} HP.`);
+  }else if(c.id==='paladin'){
+    A(2,'Estilo de combate','Fighting Style','Elige uno (paso 8).','Choose one (step 8).');
+    A(2,'Lanzamiento de conjuros','Spellcasting','Conjuros de paladín con Carisma (paso 5).','Paladin spells with Charisma (step 5).');
+    A(2,'Golpe divino','Divine Smite','Al acertar cuerpo a cuerpo gastas un espacio: +2d8 radiante, +1d8 por cada nivel de espacio arriba de 1 y +1d8 contra muertos vivientes e infernales.','When you hit in melee you spend a slot: +2d8 radiant, +1d8 per slot level above 1st and +1d8 against undead and fiends.');
+    A(3,'Salud divina','Divine Health','Eres inmune a las enfermedades.','You are immune to disease.');
+    A(3,'Juramento de devoción','Oath of Devotion','Conjuros de juramento siempre preparados (paso 5). Canalizar divinidad una vez por descanso corto: Arma sagrada (sumas CAR al ataque con tu arma durante 1 minuto) o Expulsar lo profano (infernales y muertos vivientes huyen).','Oath spells always prepared (step 5). Channel Divinity once per short rest: Sacred Weapon (add CHA to attacks with your weapon for 1 minute) or Turn the Unholy (fiends and undead flee).');
+    EA();
+    A(6,'Aura de protección','Aura of Protection',`Tú y tus aliados a 3 m suman ${sg(Math.max(1,k.m.car))} a sus salvaciones (ya sumado a las tuyas).`,`You and allies within 10 ft add ${sg(Math.max(1,k.m.car))} to saving throws (already added to yours).`);
+  }else if(c.id==='explorador'){
+    A(2,'Estilo de combate','Fighting Style','Elige uno (paso 8).','Choose one (step 8).');
+    A(2,'Lanzamiento de conjuros','Spellcasting','Conjuros de explorador con Sabiduría (paso 5).','Ranger spells with Wisdom (step 5).');
+    A(3,'Conciencia primigenia','Primeval Awareness','Gastas un espacio para sentir aberraciones, celestiales, dragones, elementales, feéricos, infernales y muertos vivientes a 1,5 km, 1 minuto por nivel del espacio.','You spend a slot to sense aberrations, celestials, dragons, elementals, fey, fiends and undead within 1 mile, 1 minute per slot level.');
+    const pr=PREY.find(p=>p[0]===st.prey);
+    if(L>=3)o.push({lv:3,f:[t('Cazador: ','Hunter: ')+(pr?oN(pr):t('presa del cazador','Hunter\'s Prey')),pr?oD(pr):pend]});
+    EA();
+    if(L>=6)o.push({lv:6,f:[t('Enemigo y terreno predilectos mejorados','Greater Favored Enemy and Terrain'),t(`Otro enemigo predilecto: ${st.fenemy2||'por elegir'}; otro terreno: ${st.fterrain2||'por elegir'} (paso 8).`,`Another favored enemy: ${st.fenemy2?x(st.fenemy2):'to choose'}; another terrain: ${st.fterrain2?x(st.fterrain2):'to choose'} (step 8).`)]});
+  }else if(c.id==='picaro'){
+    A(2,'Acción astuta','Cunning Action','Como acción adicional puedes correr, destrabarte o esconderte.','As a bonus action you can Dash, Disengage or Hide.');
+    A(3,'Ladrón: manos rápidas','Thief: Fast Hands',"Con tu acción adicional usas Juego de manos, herramientas de ladrón o la acción de usar un objeto.","With your bonus action you use Sleight of Hand, thieves' tools or the Use an Object action.");
+    A(3,'Trabajo de segundo piso','Second-Story Work','Trepar no te cuesta movimiento extra y saltas más lejos (+ tu mod. de DES en pies).','Climbing costs no extra movement and you jump farther (+ your DEX modifier in feet).');
+    A(5,'Esquiva asombrosa','Uncanny Dodge','Reacción: reduces a la mitad el daño de un ataque que veas.','Reaction: you halve the damage of an attack you can see.');
+  }else if(c.id==='hechicero'){
+    A(2,'Fuente de magia','Font of Magic',`${L} puntos de hechicería por descanso largo. Conviertes espacios en puntos o puntos en espacios (nv1: 2 puntos, nv2: 3, nv3: 5).`,`${L} sorcery points per long rest. You turn slots into points or points into slots (1st: 2 points, 2nd: 3, 3rd: 5).`);
+    if(L>=3){const ms=META.filter(mm=>st.meta.includes(mm[0]));if(ms.length)ms.forEach(mm=>o.push({lv:3,f:[t('Metamagia: ','Metamagic: ')+oN(mm),oD(mm)]}));if(ms.length<2)o.push({lv:3,f:[t('Metamagia','Metamagic'),t(`Elige ${2-ms.length} más (paso 8).`,`Choose ${2-ms.length} more (step 8).`)]})}
+    A(6,'Afinidad elemental','Elemental Affinity','Sumas tu mod. de CAR al daño de tus conjuros del tipo de daño de tu ancestro dracónico; con 1 punto ganas resistencia a ese daño durante 1 hora.',"You add your CHA modifier to damage of your spells of your draconic ancestor's damage type; for 1 point you gain resistance to it for 1 hour.");
+  }else if(c.id==='brujo'){
+    if(L>=2){const is=INV.filter(v=>st.inv.includes(v[0]));is.forEach(v=>o.push({lv:v[1],f:[t('Invocación: ','Invocation: ')+iN(v),iD(v)]}));const n=invN(c)-is.length;if(n>0)o.push({lv:2,f:[t('Invocaciones sobrenaturales','Eldritch Invocations'),t(`Elige ${n} más (paso 8).`,`Choose ${n} more (step 8).`)]})}
+    if(L>=3){const pc=PACT.find(p=>p[0]===st.pact);o.push({lv:3,f:[pc?oN(pc):t('Don del pacto','Pact Boon'),pc?oD(pc):pend]})}
+    A(6,'Suerte del oscuro',"Dark One's Own Luck",'Una vez por descanso corto o largo sumas 1d10 a una prueba o salvación.','Once per short or long rest you add 1d10 to an ability check or saving throw.');
+  }else if(c.id==='mago'){
+    A(2,'Escuela de evocación','School of Evocation','Copiar conjuros de evocación cuesta la mitad. Esculpir conjuros: al lanzar una evocación eliges 1 + nivel del conjuro criaturas que la superan sin daño.','Copying evocation spells costs half. Sculpt Spells: when you cast an evocation you pick 1 + the spell level creatures that succeed and take no damage.');
+    A(6,'Truco potente','Potent Cantrip','Si un objetivo supera la salvación de tu truco de daño, recibe la mitad del daño.','If a target succeeds on the save against your damage cantrip, it takes half the damage.');
+  }
+  const ls=asiLv(c);
+  if(ls.length)o.push({lv:ls[0],f:[t('Mejora de característica','Ability Score Improvement'),asiTxt(k)]});
+  return o.sort((a,b)=>a.lv-b.lv);
+}
 function swap(o,en){
   if(!o||!en)return;
   if(!o.__es)Object.defineProperty(o,'__es',{value:{},enumerable:false});
@@ -537,7 +904,7 @@ function inv(k){
 }
 function acCalc(k,I){
   const m=k.m,c=k.c;let ac,lab;
-  if(I.armor){const A=ARM[I.armor];ac=A.b+(A.d===9?m.des:Math.min(m.des,A.d));lab=A.n}
+  if(I.armor){const A=ARM[I.armor];ac=A.b+(A.d===9?m.des:A.d===0?0:Math.min(m.des,A.d));lab=A.n}
   else if(c.id==='barbaro'){ac=10+m.des+m.con;lab=t('defensa sin armadura (10 + DES + CON)','unarmored defense (10 + DEX + CON)')}
   else if(c.id==='monje'){ac=10+m.des+m.sab;lab=t('defensa sin armadura (10 + DES + SAB)','unarmored defense (10 + DEX + WIS)')}
   else if(c.id==='hechicero'){ac=13+m.des;lab=t('escamas dracónicas (13 + DES)','draconic scales (13 + DEX)')}
@@ -557,9 +924,9 @@ function attacks(k,I){
     if(!rng&&st.cstyle==='duelo'&&!w[5].includes('dos manos'))extra.push(t('+2 al daño si es tu única arma (Duelo)','+2 damage if it is your only weapon (Dueling)'));
     if(!rng&&st.cstyle==='granarma'&&/dos manos|versátil/.test(w[5]))extra.push(t('repites 1 y 2 de daño a dos manos (Gran arma)','reroll 1s and 2s on damage two-handed (Great Weapon Fighting)'));
     const pr=[xs(w[5]),p?'':t('sin competencia','not proficient'),small&&w[5].includes('pesada')?t('desventaja por ser Pequeño','disadvantage for being Small'):'',...extra].filter(Boolean).join('; ');
-    rows.push({n:w[0]+(q>1?' ×'+q:''),at:sg(mod+(p?2:0)+bon),dm:w[1]+(mod?sg(mod):'')+' '+w[2],pr});
+    rows.push({n:w[0]+(q>1?' ×'+q:''),at:sg(mod+(p?k.prof:0)+bon),dm:w[1]+(mod?sg(mod):'')+' '+w[2],pr});
   }
-  if(c&&c.id==='monje'){const mod=Math.max(m.fue,m.des);rows.push({n:t('Golpe sin armas','Unarmed strike'),at:sg(mod+2),dm:'1d4'+sg(mod)+' '+x('contundente'),pr:t('artes marciales','martial arts')})}
+  if(c&&c.id==='monje'){const mod=Math.max(m.fue,m.des);rows.push({n:t('Golpe sin armas','Unarmed strike'),at:sg(mod+k.prof),dm:'1d'+(st.lvl>=5?6:4)+sg(mod)+' '+x('contundente'),pr:t('artes marciales','martial arts')})}
   return rows;
 }
 const ALIGN=['Legal bueno','Neutral bueno','Caótico bueno','Legal neutral','Neutral','Caótico neutral','Legal malvado','Neutral malvado','Caótico malvado'];
@@ -567,12 +934,15 @@ const ARR=[15,14,13,12,10,8];
 const PBC={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
 const KEY='creador-pj-v1';
 const EX={ex:1,race:'enano',anc:'',hef:[],cls:'clerigo',method:'array',asg:{sab:0,con:1,fue:2,des:3,car:4,int:5},pb:{fue:8,des:8,con:8,int:8,sab:8,car:8},rolls:[],bg:'acolito',picks:[],cs:['med','his'],cstyle:'',exp:[],fenemy:'',fterrain:'',langs:['Celestial','Gnomo'],dtool:'Herramientas de herrero',docId:'',spT:['guia','llama','piedad'],sp1:['saeta','palabra','santuario','escudofe'],spE:[],eq:{cls:'clerigo',mode:'pack',ch:[0,2,0,0],pk:{},gold:null},nm:'Dorna Piedrahonda',pl:'',al:'Legal bueno',notes:'Ejemplo: sacerdotisa enana que cuida un pequeño templo cerca de Phandalin.'};
-const blank=()=>({ex:0,race:'',anc:'',hef:[],cls:'',method:'array',asg:{fue:-1,des:-1,con:-1,int:-1,sab:-1,car:-1},pb:{fue:8,des:8,con:8,int:8,sab:8,car:8},rolls:[],bg:'',picks:[],cs:[],cstyle:'',exp:[],fenemy:'',fterrain:'',langs:[],dtool:'',docId:'',spT:[],sp1:[],spE:[],eq:{cls:'',mode:'pack',ch:[],pk:{},gold:null},nm:'',pl:'',al:'',notes:''});
+const blank=()=>({ex:0,race:'',anc:'',hef:[],cls:'',method:'array',asg:{fue:-1,des:-1,con:-1,int:-1,sab:-1,car:-1},pb:{fue:8,des:8,con:8,int:8,sab:8,car:8},rolls:[],bg:'',picks:[],cs:[],cstyle:'',exp:[],fenemy:'',fterrain:'',langs:[],dtool:'',docId:'',spT:[],sp1:[],spE:[],eq:{cls:'',mode:'pack',ch:[],pk:{},gold:null},nm:'',pl:'',al:'',notes:'',lvl:1,hpm:'avg',hpr:[],asi:[],land:'',pact:'',prey:'',fenemy2:'',fterrain2:'',inv:[],meta:[],spS:[],spB:[]});
+const ARRF=['spT','sp1','spE','cs','exp','langs','picks','hef','hpr','asi','inv','meta','spS','spB'],STRF=['cstyle','fenemy','fterrain','dtool','docId','land','pact','prey','fenemy2','fterrain2'];
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
 if(!st||typeof st!=='object'||!st.asg)st=JSON.parse(JSON.stringify(EX));
-for(const f of ['spT','sp1','spE','cs','exp','langs','picks','hef'])if(!Array.isArray(st[f]))st[f]=[];
-for(const f of ['cstyle','fenemy','fterrain','dtool','docId'])if(typeof st[f]!=='string')st[f]='';
+for(const f of ARRF)if(!Array.isArray(st[f]))st[f]=[];
+for(const f of STRF)if(typeof st[f]!=='string')st[f]='';
+if(!Number.isInteger(st.lvl)||st.lvl<1||st.lvl>6)st.lvl=1;
+if(st.hpm!=='roll')st.hpm='avg';
 const eqBlank=()=>({cls:st.cls,mode:'pack',ch:[],pk:{},gold:null});
 if(!st.eq||typeof st.eq!=='object')st.eq=eqBlank();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -588,15 +958,21 @@ const andJ=a=>a.join(t(' y ',' and '));
 
 function calc(){
   const r=RACES.find(x=>x.id===st.race),c=CLS.find(x=>x.id===st.cls),b=BG.find(x=>x.id===st.bg);
-  const base={},bonus={},score={},m={},miss=[];
-  const p=pool();
+  const base={},bonus={},score={},m={},miss=[],asiB={},L=st.lvl,prof=profB(L);
+  const p=pool(),asiL=asiLv(c);
+  AB.forEach(a=>asiB[a]=0);
+  asiL.forEach((l,i)=>{const q=st.asi[i]||[];[0,1].forEach(j=>{if(AB.includes(q[j]))asiB[q[j]]++})});
+  const over=[];
   for(const a of AB){
     bonus[a]=(r&&r.bon[a]||0)+(r&&r.hef&&st.hef.includes(a)?1:0);
     if(st.method==='pb')base[a]=st.pb[a];
     else base[a]=st.asg[a]>=0&&st.asg[a]<p.length?p[st.asg[a]]:null;
-    score[a]=base[a]==null?null:base[a]+bonus[a];
+    score[a]=base[a]==null?null:base[a]+bonus[a]+asiB[a];
+    if(score[a]>20){score[a]=20;over.push(ABN[a])}
     m[a]=score[a]==null?0:md(score[a]);
   }
+  if(over.length)miss.push(t(`Tu mejora de característica pasa ${andJ(over)} de 20, que es el máximo: elige otra (paso 8).`,`Your ability score improvement takes ${andJ(over)} past 20, the maximum: choose another (step 8).`));
+  asiL.forEach((l,i)=>{const q=st.asi[i]||[];if(!q[0]||!q[1])miss.push(t(`Elige tu mejora de característica de nivel ${l} (paso 8).`,`Choose your level ${l} ability score improvement (step 8).`))});
   const fixed=new Map();
   if(r)r.sk.forEach(s=>fixed.set(s,r.n));
   const N=c?c.pick:0;
@@ -604,7 +980,9 @@ function calc(){
   const cs=st.cs.slice(0,N).filter(Boolean);
   let overlap=0;
   if(b)b.sk.forEach(s=>{if(fixed.has(s)||cs.includes(s))overlap++;fixed.set(s,fixed.has(s)?fixed.get(s)+t(' y ',' and ')+b.n:b.n)});
-  const free=(r&&r.sx||0)+overlap;
+  const lore=c&&c.id==='bardo'&&L>=3?3:0;
+  const free=(r&&r.sx||0)+overlap+lore;
+  if(c&&c.id==='brujo'&&st.inv.includes('influjo'))['eng','prs'].forEach(s=>fixed.set(s,fixed.has(s)?fixed.get(s)+t(' y ',' and ')+t('invocación','invocation'):t('Invocación','Invocation')));
   const baseLangs=[...new Set([...(r?r.lang:[]),...(c&&CLANG[c.id]||[])])];
   const lx=(r?r.lx:0)+(b?b.lx:0);
   if(!r)miss.push(t('Elige una raza.','Choose a race.'));
@@ -614,8 +992,16 @@ function calc(){
   if(!c)miss.push(t('Elige una clase.','Choose a class.'));
   if(c&&cs.length<N)miss.push(t(`Elige ${N} habilidades de clase en el paso 2 (${cs.length}/${N}).`,`Choose ${N} class skills in step 2 (${cs.length}/${N}).`));
   if(c&&c.id==='guerrero'&&!st.cstyle)miss.push(t('Elige tu estilo de combate (paso 2).','Choose your fighting style (step 2).'));
-  if(c&&c.id==='picaro'&&st.exp.filter(Boolean).length<2)miss.push(t('Elige tus dos pericias (paso 2).','Choose your two expertise picks (step 2).'));
+  if(c&&STYC[c.id]&&L>=2&&!st.cstyle)miss.push(t('Elige tu estilo de combate (paso 8).','Choose your fighting style (step 8).'));
+  {const n=expN(c),hv=st.exp.filter(Boolean).length,stp=c&&c.id==='bardo'?8:2;if(hv<n)miss.push(t(`Elige tus pericias (paso ${stp}): ${hv}/${n}.`,`Choose your expertise picks (step ${stp}): ${hv}/${n}.`))}
   if(c&&c.id==='explorador'&&(!st.fenemy||!st.fterrain))miss.push(t('Elige tu enemigo predilecto y tu terreno (paso 2).','Choose your favored enemy and terrain (step 2).'));
+  if(c&&c.id==='explorador'&&L>=6&&(!st.fenemy2||!st.fterrain2))miss.push(t('Elige tu segundo enemigo predilecto y tu segundo terreno (paso 8).','Choose your second favored enemy and terrain (step 8).'));
+  if(c&&c.id==='explorador'&&L>=3&&!st.prey)miss.push(t('Elige la presa del cazador (paso 8).',"Choose your Hunter's Prey (step 8)."));
+  if(c&&c.id==='druida'&&L>=2&&!st.land)miss.push(t('Elige el terreno de tu círculo (paso 8).','Choose your circle terrain (step 8).'));
+  if(c&&c.id==='brujo'&&st.inv.length<invN(c))miss.push(t(`Elige tus invocaciones (paso 8): ${st.inv.length}/${invN(c)}.`,`Choose your invocations (step 8): ${st.inv.length}/${invN(c)}.`));
+  if(c&&c.id==='brujo'&&L>=3&&!st.pact)miss.push(t('Elige tu don del pacto (paso 8).','Choose your pact boon (step 8).'));
+  if(c&&c.id==='hechicero'&&L>=3&&st.meta.length<2)miss.push(t(`Elige tus opciones de metamagia (paso 8): ${st.meta.length}/2.`,`Choose your metamagic options (step 8): ${st.meta.length}/2.`));
+  if(c&&L>=2&&st.hpm==='roll'&&Array.from({length:L-1},(_,i)=>st.hpr[i]).some(v=>!v))miss.push(t('Tira tus dados de golpe (paso 8).','Roll your hit dice (step 8).'));
   {const f=free-st.picks.length;if(f>0)miss.push(t(`Elige ${f} habilidad${f>1?'es':''} libre${f>1?'s':''} en el paso 4.`,`Choose ${f} free skill${f>1?'s':''} in step 4.`))}
   {const n=st.langs.filter(Boolean).length;if(n<lx)miss.push(t(`Elige ${lx} idioma${lx>1?'s':''} extra en el paso 4 (${n}/${lx}).`,`Choose ${lx} extra language${lx>1?'s':''} in step 4 (${n}/${lx}).`))}
   const un=AB.filter(a=>base[a]==null);
@@ -624,12 +1010,15 @@ function calc(){
   const left=27-AB.reduce((s,a)=>s+PBC[st.pb[a]],0);
   if(st.method==='pb'&&left>0)miss.push(t('Te quedan '+left+' puntos por gastar.','You have '+left+' points left to spend.'));
   if(!b)miss.push(t('Elige un trasfondo.','Choose a background.'));
-  const k={r,c,b,base,bonus,score,m,fixed,free,overlap,N,cs,clsList,baseLangs,lx,miss,left,un};
+  const k={r,c,b,base,bonus,score,m,fixed,free,overlap,N,cs,clsList,baseLangs,lx,miss,left,un,asiB,prof,lore};
+  k.ci=castInfo(k);
   k.sp=spInfo(k);
   const sp=k.sp;
   if(sp.L){
     if(st.spT.length<sp.trN)miss.push(t(`Elige ${sp.trN} trucos (${st.spT.length}/${sp.trN}).`,`Choose ${sp.trN} cantrips (${st.spT.length}/${sp.trN}).`));
-    if(sp.n1!=null&&st.sp1.length<sp.n1)miss.push(t(`Elige ${sp.n1} conjuros de nivel 1 (${st.sp1.length}/${sp.n1}).`,`Choose ${sp.n1} 1st-level spells (${st.sp1.length}/${sp.n1}).`));
+    if(sp.n1!=null&&st.sp1.length<sp.n1)miss.push(t(`Elige ${sp.n1} conjuros en el paso 5 (${st.sp1.length}/${sp.n1}).`,`Choose ${sp.n1} spells in step 5 (${st.sp1.length}/${sp.n1}).`));
+    if(st.spS.length<sp.secN)miss.push(t(`Elige tus secretos mágicos en el paso 5 (${st.spS.length}/${sp.secN}).`,`Choose your magical secrets in step 5 (${st.spS.length}/${sp.secN}).`));
+    if(st.spB.length<sp.tomeN)miss.push(t(`Elige los trucos de tu libro de las sombras en el paso 5 (${st.spB.length}/${sp.tomeN}).`,`Choose your Book of Shadows cantrips in step 5 (${st.spB.length}/${sp.tomeN}).`));
   }
   if(sp.elf&&!st.spE.length)miss.push(t('Elige el truco de mago de tu raza élfica.','Choose the wizard cantrip from your elf race.'));
   if(c&&st.eq.cls===st.cls){
@@ -649,11 +1038,20 @@ function prune(){
   st.picks=[...new Set(st.picks)].filter(s=>SKN[s]&&!k.fixed.has(s)&&!k.cs.includes(s)).slice(0,k.free);
   k=calc();
   const pp=profPool(k);
-  st.exp=k.c&&k.c.id==='picaro'?posList(st.exp,2,s=>pp.includes(s)):[];
-  if(!(k.c&&k.c.id==='guerrero'&&STY.some(s=>s[0]===st.cstyle)))st.cstyle='';
-  if(!(k.c&&k.c.id==='explorador')){st.fenemy='';st.fterrain=''}
+  const c=k.c,L=st.lvl,is=id=>!!(c&&c.id===id);
+  st.exp=posList(st.exp,expN(c),s=>pp.includes(s)&&(s!=='tl'||is('picaro')));
+  if(!styleOk(c).includes(st.cstyle))st.cstyle='';
+  if(!is('explorador')){st.fenemy='';st.fterrain=''}
   if(!ENEM.includes(st.fenemy))st.fenemy='';
   if(!TERR.includes(st.fterrain))st.fterrain='';
+  if(!(is('explorador')&&L>=6&&ENEM.includes(st.fenemy2)&&st.fenemy2!==st.fenemy))st.fenemy2='';
+  if(!(is('explorador')&&L>=6&&TERR.includes(st.fterrain2)&&st.fterrain2!==st.fterrain))st.fterrain2='';
+  if(!(is('explorador')&&L>=3&&PREY.some(o=>o[0]===st.prey)))st.prey='';
+  if(!(is('druida')&&L>=2&&TERR.includes(st.land)))st.land='';
+  if(!(is('brujo')&&L>=3&&PACT.some(o=>o[0]===st.pact)))st.pact='';
+  st.meta=is('hechicero')&&L>=3?[...new Set(st.meta)].filter(v=>META.some(o=>o[0]===v)).slice(0,2):[];
+  st.asi=asiLv(c).map((l,i)=>{const q=st.asi[i];return [0,1].map(j=>Array.isArray(q)&&AB.includes(q[j])?q[j]:'')});
+  st.hpr=Array.from({length:5},(_,i)=>{const v=st.hpr[i];return c&&Number.isInteger(v)&&v>=1&&v<=c.hd?v:0});
   if(!(k.r&&k.r.id==='enano'&&DTOOL.includes(st.dtool)))st.dtool='';
   st.langs=posList(st.langs,k.lx,v=>LANGS.includes(v)&&!k.baseLangs.includes(v));
   if(!(k.r&&k.r.hef))st.hef=[];
@@ -661,11 +1059,15 @@ function prune(){
   const sp=k.sp;
   if(!sp.L){st.spT=[];st.sp1=[]}
   else{
-    st.spT=st.spT.filter(s=>sp.L.tr.includes(s)&&!sp.racial.includes(s)).slice(0,sp.trN);
-    st.sp1=st.sp1.filter(s=>sp.L.c1.includes(s)&&!sp.fx.includes(s));
+    st.spT=[...new Set(st.spT)].filter(s=>sp.L.tr.includes(s)&&!sp.racial.includes(s)).slice(0,sp.trN);
+    st.sp1=[...new Set(st.sp1)].filter(s=>sp.pool.includes(s)&&!sp.fx.includes(s));
     if(sp.n1!=null)st.sp1=st.sp1.slice(0,sp.n1);
   }
   st.spE=sp.elf?st.spE.filter(s=>WTR.includes(s)&&!st.spT.includes(s)).slice(0,1):[];
+  const sp2=calc().sp;
+  st.spS=sp2.secN?[...new Set(st.spS)].filter(s=>sp2.secPool.includes(s)).slice(0,sp2.secN):[];
+  st.spB=sp2.tomeN?[...new Set(st.spB)].filter(s=>sp2.tomePool.includes(s)&&!st.spE.includes(s)).slice(0,sp2.tomeN):[];
+  st.inv=invN(c)?[...new Set(st.inv)].filter(v=>INV.some(o=>o[0]===v&&invOk(o,L))).slice(0,invN(c)):[];
   if(st.eq.cls!==st.cls)st.eq=eqBlank();
 }
 function itemLabel(k,code,key){
@@ -718,21 +1120,28 @@ function spCard(id,g,on,dis){
   const s=SP[id];
   return `<label class="spell${on?' on':''}"><input type="checkbox" data-sp="${g}" value="${id}"${on?' checked':''}${dis?' disabled':''}><span><b>${s[0]}</b><small>${s[1]} · ${s[2]}${s[3]?t(' · concentración',' · concentration'):''}</small><em>${s[4]}</em></span></label>`;
 }
-function spGroup(title,ids,g,arr,max,note){
+function spHead(title,arr,max,note){
   const full=max!=null&&arr.length>=max;
   const pill=max==null?`<span class="pill">${t('Asigna tus puntuaciones primero','Assign your scores first')}</span>`:`<span class="pill${full?' done':''}">${arr.length}/${max}</span>`;
-  return `<h3 class="sph">${title} ${pill}</h3>${note?`<p class="note" style="margin:0 0 8px">${note}</p>`:''}<div class="spells">${ids.map(id=>spCard(id,g,arr.includes(id),!arr.includes(id)&&(max==null||full))).join('')}</div>`;
+  return `<h3 class="sph">${title} ${pill}</h3>${note?`<p class="note" style="margin:0 0 8px">${note}</p>`:''}`;
 }
+const spDiv=(ids,g,arr,max)=>`<div class="spells">${ids.map(id=>spCard(id,g,arr.includes(id),!arr.includes(id)&&(max==null||arr.length>=max))).join('')}</div>`;
+const spGroup=(title,ids,g,arr,max,note)=>spHead(title,arr,max,note)+spDiv(ids,g,arr,max);
+const lvT=n=>t('Nivel '+n,['1st level','2nd level','3rd level'][n-1]);
 function renderSpells(k){
-  const sp=k.sp,c=k.c;let h='';
+  const sp=k.sp,c=k.c,ci=k.ci;let h='';
   if(sp.racial.length)h+=`<p class="choice">${t('<b>Tiflin:</b> ya conoces el truco <b>taumaturgia</b> (usa Carisma).','<b>Tiefling:</b> you already know the <b>thaumaturgy</b> cantrip (uses Charisma).')}</p>`;
   if(sp.L){
-    const mod=k.score[c.cast.ab]==null?null:k.m[c.cast.ab];
-    h+=`<p class="lead">${t('Lanzas con','You cast with')} <b>${ABN[c.cast.ab]}</b>${mod==null?'':`: ${t('CD de salvación','save DC')} <b>${10+mod}</b>, ${t('ataque de conjuro','spell attack')} <b>${sg(2+mod)}</b>`}. ${t('Espacios de nivel 1','1st-level slots')}: <b>${c.cast.esp}</b>. ${t('Los trucos se lanzan sin gastar espacios.','Cantrips cost no slots.')}</p>`;
-    h+=spGroup(t('Trucos','Cantrips'),sp.L.tr.filter(s=>!sp.racial.includes(s)),'T',st.spT,sp.trN,'');
-    h+=spGroup(t('Conjuros de nivel 1','1st-level spells'),sp.L.c1.filter(s=>!sp.fx.includes(s)),'1',st.sp1,sp.n1,sp.L.lab.charAt(0).toUpperCase()+sp.L.lab.slice(1)+'.'+(sp.fx.length?t(' Además, siempre tienes preparados bendición y curar heridas por tu dominio.',' Your domain also keeps bless and cure wounds always prepared.'):''));
+    const mod=k.score[ci.ab]==null?null:k.m[ci.ab];
+    h+=`<p class="lead">${t('Lanzas con','You cast with')} <b>${ABN[ci.ab]}</b>${mod==null?'':`: ${t('CD de salvación','save DC')} <b>${8+k.prof+mod}</b>, ${t('ataque de conjuro','spell attack')} <b>${sg(k.prof+mod)}</b>`}. ${t('Espacios de conjuro','Spell slots')}: <b>${slotTxt(ci)}</b>.${ci.trN?' '+t('Los trucos se lanzan sin gastar espacios.','Cantrips cost no slots.'):''}${st.lvl>=5&&ci.trN?' '+t('Desde nivel 5 tus trucos de daño tiran un dado más (descarga sobrenatural: dos rayos).','From level 5 your damage cantrips roll one more die (eldritch blast: two beams).'):''}</p>`;
+    if(ci.trN)h+=spGroup(t('Trucos','Cantrips'),sp.L.tr.filter(s=>!sp.racial.includes(s)),'T',st.spT,sp.trN,c.id==='druida'&&st.lvl>=2?t('Incluye el truco extra del Círculo de la Tierra.','Includes the extra cantrip from the Circle of the Land.'):'');
+    const fxN=sp.fx.map(s=>SP[s][0]).join(', ');
+    h+=spHead(t('Conjuros','Spells'),st.sp1,sp.n1,sp.L.lab.charAt(0).toUpperCase()+sp.L.lab.slice(1)+'.'+(fxN?' '+t('Siempre preparados, sin contar en tu límite: ','Always prepared, not counted against your limit: ')+fxN+'.':'')+(sp.lv.length>1?' '+t('Puedes repartirlos entre los niveles que ya tienes.','You can spread them across the levels you already have.'):''));
+    h+=sp.lv.map(n=>`<h4 class="spl">${lvT(n)}</h4>`+spDiv(sp.L['c'+n].filter(s=>!sp.fx.includes(s)),'1',st.sp1,sp.n1)).join('');
+    if(sp.secN)h+=spGroup(t('Secretos mágicos adicionales','Additional Magical Secrets'),sp.secPool,'S',st.spS,sp.secN,t('Dos conjuros de cualquier clase; cuentan como de bardo y no entran en tu límite.','Two spells from any class; they count as bard spells and are not part of your limit.'));
+    if(sp.tomeN)h+=spGroup(t('Libro de las sombras','Book of Shadows'),sp.tomePool,'B',st.spB,sp.tomeN,t('Tres trucos de cualquier clase, por tu pacto del tomo.','Three cantrips from any class, from your Pact of the Tome.'));
   }else if(c){
-    h+=`<p class="note">${['paladin','explorador'].includes(c.id)?t('Tu clase gana conjuros a partir del nivel 2.','Your class gains spells from level 2.'):t('Tu clase no usa conjuros.','Your class does not use spells.')}</p>`;
+    h+=`<p class="note">${HALF.includes(c.id)?t('Tu clase gana conjuros a partir del nivel 2 (paso 8).','Your class gains spells from level 2 (step 8).'):t('Tu clase no usa conjuros.','Your class does not use spells.')}</p>`;
   }else h+=`<p class="note">${t('Elige una clase para ver sus conjuros.','Choose a class to see its spells.')}</p>`;
   if(sp.elf)h+=spGroup(t('Truco de elfo alto','High elf cantrip'),WTR.filter(s=>!st.spT.includes(s)),'E',st.spE,1,t('Un truco de mago a tu elección; lo lanzas con Inteligencia.','One wizard cantrip of your choice; you cast it with Intelligence.'));
   $('spells').innerHTML=h+'<p class="flash" id="spFlash"></p>';
@@ -753,20 +1162,23 @@ function renderRace(k){
   const langs=r.lang.map(x).join(', ')+(r.lx?' + '+r.lx+t(' a elegir (paso 4)',' of your choice (step 4)'):'');
   $('raceDet').innerHTML=`<div class="det"><p class="lead">${r.desc}</p><dl class="facts"><div><dt>${t('Puntuaciones','Ability scores')}</dt><dd>${bonText(r)}</dd></div><div><dt>${t('Tamaño','Size')}</dt><dd>${sizeT(r)}</dd></div><div><dt>${t('Velocidad','Speed')}</dt><dd>${pies(r.spd)}</dd></div><div><dt>${t('Idiomas','Languages')}</dt><dd>${langs}</dd></div>${r.wp?`<div><dt>${t('Armas','Weapons')}</dt><dd>${r.wp}</dd></div>`:''}${r.tl?`<div><dt>${t('Herramientas','Tools')}</dt><dd>${r.tl}</dd></div>`:''}</dl>${extra}<ul class="traits">${r.tr.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')}</ul></div>`;
 }
+function expBlock(k,hint){
+  const n=expN(k.c),pp=profPool(k).filter(s=>s!=='tl'||k.c.id==='picaro');
+  return `<h3 class="sph">${t('Pericia','Expertise')} ${pill(st.exp.filter(Boolean).length,n)}</h3><p class="hint">${hint}</p><div class="sels">${Array.from({length:n},(_,i)=>{const cur=st.exp[i]||'';return selBox('ex-'+i,t('Pericia ','Expertise ')+(i+1),` data-exp="${i}"`,pp.filter(s=>s===cur||!st.exp.includes(s)).map(s=>[s,s==='tl'?x('Herramientas de ladrón'):SKN[s]]),cur,null)}).join('')}</div>`;
+}
 function renderCls(k){
   $('clsChips').innerHTML=chips(CLS,st.cls,'cls',c=>CX[c.id][1]+' · d'+c.hd,c=>ico(c.id,34),c=>`${c.desc} <i>${CX[c.id][0]}. ${t('Puntuación clave','Key ability')}: ${c.key}.${c.cast?' '+t('Usa magia.','Uses magic.'):''}</i>`);
   const c=k.c;
   if(!c){$('clsDet').innerHTML=`<p class="note">${t('Toca una clase para ver qué te da.','Tap a class to see what it gives you.')}</p>`;return}
-  const cast=c.cast?`<div class="choice">${t(`<b>Magia.</b> Usa ${ABN[c.cast.ab]}. Trucos: ${c.cast.tr}. Conjuros: ${c.cast.cj}. Espacios de nivel 1: ${c.cast.esp}.`,`<b>Magic.</b> Uses ${ABN[c.cast.ab]}. Cantrips: ${c.cast.tr}. Spells: ${c.cast.cj}. 1st-level slots: ${c.cast.esp}.`)}</div>`:'';
+  const cast=c.cast?`<div class="choice">${t(`<b>Magia a nivel 1.</b> Usa ${ABN[c.cast.ab]}. Trucos: ${c.cast.tr}. Conjuros: ${c.cast.cj}. Espacios de nivel 1: ${c.cast.esp}.`,`<b>Magic at level 1.</b> Uses ${ABN[c.cast.ab]}. Cantrips: ${c.cast.tr}. Spells: ${c.cast.cj}. 1st-level slots: ${c.cast.esp}.`)}</div>`:'';
   const rs=k.r?k.r.sk:[],bs=k.b?k.b.sk:[];
   const sels=Array.from({length:k.N},(_,i)=>{const cur=st.cs[i]||'';
     const opts=k.clsList.filter(s=>!rs.includes(s)&&(s===cur||!st.cs.includes(s))).map(s=>[s,`${SKN[s]} (${ABS[SKA[s]]})${bs.includes(s)?t(' · ya te la da tu trasfondo',' · your background already gives it'):''}`]);
     return selBox('cs-'+i,t('Habilidad ','Skill ')+(i+1),` data-cs="${i}"`,opts,cur,cur?SKD[cur]:'');}).join('');
   const raceNote=rs.filter(s=>k.clsList.includes(s)).map(s=>SKN[s]);
-  let ch=`<h3 class="sph">${t(`Elige ${k.N} habilidades de tu clase`,`Choose ${k.N} class skills`)} ${pill(k.cs.length,k.N)}</h3><p class="hint">${t('Eres bueno en ellas: sumas +2 a esas tiradas. En el paso 4 aparecen ya marcadas.','You are good at them: you add +2 to those rolls. They show up already checked in step 4.')}${raceNote.length?' '+andJ(raceNote)+t(' ya te la da tu raza, por eso no aparece.',' already comes from your race, so it is not listed.'):''}</p><div class="sels">${sels}</div><details class="newbie"><summary>${t('¿Qué hace cada habilidad?','What does each skill do?')}</summary><dl class="glos">${k.clsList.map(s=>`<dt>${SKN[s]} (${ABS[SKA[s]]})</dt><dd>${SKD[s]}</dd>`).join('')}</dl></details>`;
+  let ch=`<h3 class="sph">${t(`Elige ${k.N} habilidades de tu clase`,`Choose ${k.N} class skills`)} ${pill(k.cs.length,k.N)}</h3><p class="hint">${t(`Eres bueno en ellas: sumas +${k.prof} a esas tiradas. En el paso 4 aparecen ya marcadas.`,`You are good at them: you add +${k.prof} to those rolls. They show up already checked in step 4.`)}${raceNote.length?' '+andJ(raceNote)+t(' ya te la da tu raza, por eso no aparece.',' already comes from your race, so it is not listed.'):''}</p><div class="sels">${sels}</div><details class="newbie"><summary>${t('¿Qué hace cada habilidad?','What does each skill do?')}</summary><dl class="glos">${k.clsList.map(s=>`<dt>${SKN[s]} (${ABS[SKA[s]]})</dt><dd>${SKD[s]}</dd>`).join('')}</dl></details>`;
   if(c.id==='guerrero')ch+=`<h3 class="sph">${t('Estilo de combate','Fighting style')} ${pill(st.cstyle?1:0,1)}</h3><p class="hint newbie">${t('¿Escudo y armadura pesada? Defensa o Protección. ¿Arma grande a dos manos? Gran arma. ¿Arco? Combate con arco. ¿Espada y escudo para pegar fuerte? Duelo.','Shield and heavy armor? Defense or Protection. Big two-handed weapon? Great Weapon Fighting. Bow? Archery. Sword and shield to hit hard? Dueling.')}</p><div class="styles">${STY.map(s=>`<label class="spell${st.cstyle===s[0]?' on':''}"><input type="radio" name="cstyle" data-style="${s[0]}"${st.cstyle===s[0]?' checked':''}><span><b>${s[1]}</b><em>${s[2]}</em></span></label>`).join('')}</div>`;
-  if(c.id==='picaro'){const pp=profPool(k);
-    ch+=`<h3 class="sph">${t('Pericia','Expertise')} ${pill(st.exp.filter(Boolean).length,2)}</h3><p class="hint">${t('Dos habilidades en las que ya eres competente (o tus herramientas de ladrón): sumas el doble de competencia (+4). Si eliges tu trasfondo después, vuelve aquí: aparecerán sus habilidades.',"Two skills you are already proficient in (or your thieves' tools): you add double proficiency (+4). If you choose your background later, come back here: its skills will show up.")}</p><div class="sels">${[0,1].map(i=>{const cur=st.exp[i]||'';return selBox('ex-'+i,t('Pericia ','Expertise ')+(i+1),` data-exp="${i}"`,pp.filter(s=>s===cur||!st.exp.includes(s)).map(s=>[s,s==='tl'?x('Herramientas de ladrón'):SKN[s]]),cur,null)}).join('')}</div>`}
+  if(c.id==='picaro')ch+=expBlock(k,t(`Habilidades en las que ya eres competente (o tus herramientas de ladrón): sumas el doble de competencia (+${2*k.prof}).${st.lvl>=6?' A nivel 6 eliges dos más.':''} Si eliges tu trasfondo después, vuelve aquí: aparecerán sus habilidades.`,`Skills you are already proficient in (or your thieves' tools): you add double proficiency (+${2*k.prof}).${st.lvl>=6?' At level 6 you choose two more.':''} If you choose your background later, come back here: its skills will show up.`));
   if(c.id==='explorador')ch+=`<h3 class="sph">${t('Tu presa y tu terreno','Your prey and your terrain')} ${pill((st.fenemy?1:0)+(st.fterrain?1:0),2)}</h3><p class="hint newbie">${t('En la zona de Phandalin abundan orcos, goblins, bestias y dragones; bosque y montaña son buenos terrenos. Pregúntale al DM si dudas.','Around Phandalin you will meet plenty of orcs, goblins, beasts and dragons; forest and mountain are good terrains. Ask the DM if unsure.')}</p><div class="sels">${selBox('fenemy',t('Enemigo predilecto','Favored enemy'),'',ENEM.map(v=>[v,x(v)]),st.fenemy,null)}${selBox('fterrain',t('Terreno predilecto','Favored terrain'),'',TERR.map(v=>[v,x(v)]),st.fterrain,null)}</div>`;
   $('clsDet').innerHTML=`<div class="det"><div class="chead"><div class="badge">${ico(c.id,96)}</div><div><div class="tags"><span class="pill">${CX[c.id][0]}</span><span class="pill">${t('Dificultad','Difficulty')}: ${CX[c.id][1]}</span></div><p class="lead">${c.desc}</p></div></div><dl class="facts"><div><dt>${t('Dado de golpe','Hit die')}</dt><dd>d${c.hd} (${t('PG a nivel 1','HP at level 1')}: ${c.hd} + CON)</dd></div><div><dt>${t('Puntuación clave','Key ability')}</dt><dd>${c.key}</dd></div><div><dt>${t('Salvaciones','Saving throws')}</dt><dd>${c.sv.map(a=>ABN[a]).join(', ')}</dd></div><div><dt>${t('Armadura','Armor')}</dt><dd>${c.ar}</dd></div><div><dt>${t('Armas','Weapons')}</dt><dd>${c.wp}</dd></div>${c.tl?`<div><dt>${t('Herramientas','Tools')}</dt><dd>${c.tl}</dd></div>`:''}</dl>${cast}<ul class="traits">${c.ft.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')}<li>${t('<b>Equipo inicial.</b> Lo eliges en el paso 6.','<b>Starting equipment.</b> You choose it in step 6.')}</li></ul>${ch}<p class="flash" id="clsFlash"></p></div>`;
 }
@@ -778,15 +1190,15 @@ function renderScores(k){
   if(st.method==='pb')top=`<p class="big">${t('Puntos restantes','Points left')}: ${k.left} / 27</p>`;
   if(st.method==='roll')top=`<button class="btn pri" data-act="roll">${st.rolls.length?t('Tirar otra vez','Roll again'):t('Tirar 4d6 × 6','Roll 4d6 × 6')}</button>${st.rolls.length?`<div class="dice">${st.rolls.map(r=>`<span class="roll">${r.d.map((d,i)=>i===r.low?`<s>${d}</s>`:d).join(' ')} = <b>${r.v}</b></span>`).join('')}</div>`:''}`;
   if(st.method!=='pb'&&k.c)top+=` <button class="btn" data-act="suggest">${t('Acomodar según mi clase','Arrange for my class')}</button>`;
-  const used=AB.map(a=>st.asg[a]);
+  const used=AB.map(a=>st.asg[a]),hasAsi=asiLv(k.c).length>0;
   const rows=AB.map(a=>{
     let ctl;
     if(st.method==='pb'){const v=st.pb[a],next=v<15?PBC[v+1]-PBC[v]:99;ctl=`<span class="pb"><button data-act="pb" data-ab="${a}" data-d="-1" aria-label="${t('Bajar','Lower')} ${ABN[a]}"${v<=8?' disabled':''}>−</button><b class="big">${v}</b><button data-act="pb" data-ab="${a}" data-d="1" aria-label="${t('Subir','Raise')} ${ABN[a]}"${v>=15||next>k.left?' disabled':''}>+</button></span>`}
     else ctl=`<select id="as-${a}" data-ab="${a}" aria-label="${ABN[a]}"${!p.length?' disabled':''}><option value="-1">—</option>${p.map((v,i)=>`<option value="${i}"${st.asg[a]===i?' selected':''}${used.includes(i)&&st.asg[a]!==i?' disabled':''}>${v}</option>`).join('')}</select>`;
     const sc=k.score[a];
-    return `<tr><td><b>${ABN[a]}</b></td><td>${ctl}</td><td class="n">${k.bonus[a]?sg(k.bonus[a]):'—'}</td><td class="n big">${sc??'—'}</td><td class="n big">${sc==null?'—':sg(md(sc))}</td></tr>`;
+    return `<tr><td><b>${ABN[a]}</b></td><td>${ctl}</td><td class="n">${k.bonus[a]?sg(k.bonus[a]):'—'}</td>${hasAsi?`<td class="n">${k.asiB[a]?sg(k.asiB[a]):'—'}</td>`:''}<td class="n big">${sc??'—'}</td><td class="n big">${sc==null?'—':sg(md(sc))}</td></tr>`;
   }).join('');
-  $('scores').innerHTML=`<div class="seg">${seg}</div><p class="hint">${help}</p>${top}<div class="scroll"><table><thead><tr><th>${t('Puntuación','Ability')}</th><th>Base</th><th class="n">${t('Raza','Race')}</th><th class="n">Total</th><th class="n">Mod.</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  $('scores').innerHTML=`<div class="seg">${seg}</div><p class="hint">${help}</p>${top}<div class="scroll"><table><thead><tr><th>${t('Puntuación','Ability')}</th><th>Base</th><th class="n">${t('Raza','Race')}</th>${hasAsi?`<th class="n">${t('Mejora','Increase')}</th>`:''}<th class="n">Total</th><th class="n">Mod.</th></tr></thead><tbody>${rows}</tbody></table></div>${hasAsi?`<p class="note">${t('La columna «Mejora» viene de tus mejoras de característica (paso 8).','The “Increase” column comes from your ability score improvements (step 8).')}</p>`:''}`;
 }
 function renderSkills(k){
   $('bgChips').innerHTML=chips(BG,st.bg,'bg',b=>b.sk.map(s=>SKN[s]).join(', '),null,b=>`${b.d}${b.tl?` <i>${t('Herramientas','Tools')}: ${b.tl}.</i>`:''}${b.lx?` <i>${t('Idiomas extra','Extra languages')}: ${b.lx}.</i>`:''}`);
@@ -797,6 +1209,7 @@ function renderSkills(k){
   const info=b?`<p class="lead" style="margin-top:14px">${b.d}${b.tl?' '+t('Herramientas','Tools')+': '+b.tl+'.':''}${b.lx?' '+t('Idiomas extra','Extra languages')+': '+b.lx+'.':''}</p>`:`<p class="note">${t('Toca un trasfondo.','Tap a background.')}</p>`;
   const notes=[];
   if(k.r&&k.r.sx)notes.push(t('Como semielfo eliges 2 habilidades libres.','As a half-elf you choose 2 free skills.'));
+  if(k.lore)notes.push(t('Como bardo del Colegio del Saber eliges 3 habilidades libres.','As a College of Lore bard you choose 3 free skills.'));
   if(k.overlap)notes.push(LANG==='en'?`Your background repeats ${k.overlap===1?'a skill':k.overlap+' skills'} you already had: you choose ${k.overlap===1?'a free one':k.overlap+' free ones'} instead.`:`Tu trasfondo repite ${k.overlap===1?'una habilidad':k.overlap+' habilidades'} que ya tenías: a cambio eliges ${k.overlap===1?'una libre':k.overlap+' libres'}.`);
   if(k.free)notes.push(t('Toca las casillas libres para elegir.','Tap the free boxes to choose.'));
   else notes.push(t('Las marcadas vienen de tu raza, tu clase y tu trasfondo. Las de clase se cambian en el paso 2.','Checked ones come from your race, class and background. Class skills are changed in step 2.'));
@@ -816,74 +1229,125 @@ function renderSkills(k){
 }
 function sheetData(k){
   const r=k.r,c=k.c,m=k.m,ok=!k.un.length;
-  const prof=2,profSk=new Set([...k.fixed.keys(),...k.cs,...st.picks]),exS=new Set(st.exp.filter(Boolean));
-  const hp=c&&ok?c.hd+m.con+(r&&r.hp||0)+(c.hp||0):null;
+  const prof=k.prof,L=st.lvl,profSk=new Set([...k.fixed.keys(),...k.cs,...st.picks]),exS=new Set(st.exp.filter(Boolean));
+  const jack=c&&c.id==='bardo'&&L>=2?Math.floor(prof/2):0;
+  const aura=c&&c.id==='paladin'&&L>=6?Math.max(1,m.car):0;
+  const hp=c&&ok?hpCalc(k):null;
   const I=k.inv,ac=c&&ok?acCalc(k,I):null;
   const A=I.armor&&ARM[I.armor],eqNotes=[];
   let spdP=r?r.spd:null;
   if(A&&A.fue&&ok&&k.score.fue<A.fue&&!(r&&r.id==='enano')){spdP-=10;eqNotes.push(t(`${A.n} sin FUE ${A.fue}: −3 m de velocidad.`,`${A.n} without STR ${A.fue}: −10 ft of speed.`))}
+  if(spdP!=null&&c&&c.id==='monje'&&L>=2&&!I.armor&&!I.shield)spdP+=L>=6?15:10;
+  if(spdP!=null&&c&&c.id==='barbaro'&&L>=5&&!(A&&A.t==='p'))spdP+=10;
   if(A&&A.sig)eqNotes.push(t(`${A.n}: desventaja en Sigilo.`,`${A.n}: disadvantage on Stealth.`));
   if(!I.armor&&ok&&st.sp1.includes('armadura'))eqNotes.push(t(`Con armadura de mago tu CA sube a ${13+m.des}.`,`With mage armor your AC rises to ${13+m.des}.`));
   const atks=ok?attacks(k,I):[];
   const be=k.b&&BGEQ[k.b.id];
   const gold=(be?be[1]:0)+(st.eq.mode==='gold'&&st.eq.gold!=null?st.eq.gold:0);
   const items=[A&&A.n,I.shield&&x(I.shield),...Object.entries(I.w).map(([id,q])=>(q>1?q+' × ':'')+WP[id][0]),...I.gear.map(x),...I.packs.map(p=>PK[p][0]+' ('+PK[p][1]+')'),be&&be[0].charAt(0).toUpperCase()+be[0].slice(1)].filter(Boolean);
-  const sk=SK.map(([id,,a])=>({n:SKN[id]+(exS.has(id)?' ★':''),p:profSk.has(id),v:m[a]+(profSk.has(id)?prof*(exS.has(id)?2:1):0),id}));
+  const sk=SK.map(([id,,a])=>({n:SKN[id]+(exS.has(id)?' ★':''),p:profSk.has(id),v:m[a]+(profSk.has(id)?prof*(exS.has(id)?2:1):jack),id}));
   const per=sk.find(s=>s.id==='per');
-  const sv=AB.map(a=>({n:ABN[a],p:!!(c&&c.sv.includes(a)),v:m[a]+(c&&c.sv.includes(a)?prof:0)}));
+  const sv=AB.map(a=>({n:ABN[a],p:!!(c&&c.sv.includes(a)),v:m[a]+(c&&c.sv.includes(a)?prof:0)+aura}));
+  const init=m.des+jack;
   const anc=ANC.find(a=>a[0]===st.anc);
   const sty=STY.find(s=>s[0]===st.cstyle);
   const exN=[...exS].map(s=>s==='tl'?x('Herramientas de ladrón').toLowerCase():SKN[s]);
   const is=(f,es)=>f[0]===es||f[0]===W[es];
-  const traits=[...(r?r.tr:[]),...(c?c.ft:[]).map(f=>
+  const traits=[...(r?r.tr:[]),...clsFeats(k),...lvFeats(k).map(o=>o.f)].map(f=>
     is(f,'Estilo de combate')&&sty?[x('Estilo de combate')+': '+sty[1],sty[2]]:
     is(f,'Pericia')&&exN.length?[x('Pericia'),t(`Competencia doble (★) en ${andJ(exN)}.`,`Double proficiency (★) in ${andJ(exN)}.`)]:
     is(f,'Enemigo predilecto')&&st.fenemy?[x('Enemigo predilecto')+': '+x(st.fenemy),f[1]]:
-    is(f,'Explorador nato')&&st.fterrain?[x('Explorador nato')+': '+x(st.fterrain),f[1]]:f)];
+    is(f,'Explorador nato')&&st.fterrain?[x('Explorador nato')+': '+x(st.fterrain),f[1]]:f);
+  const bd=L>=6?3:2;
   if(anc)traits.push(
-    [t('Arma de aliento','Breath Weapon'),t(`Acción: ${anc[2]} en ${anc[3]}. Salvación de ${anc[4]} CD ${8+m.con+prof}; 2d6 de daño, la mitad si la supera. Una vez por descanso corto.`,`Action: ${anc[2]} in a ${anc[3]}. ${anc[4]} save DC ${8+m.con+prof}; 2d6 damage, half on a success. Once per short rest.`)],
+    [t('Arma de aliento','Breath Weapon'),t(`Acción: ${anc[2]} en ${anc[3]}. Salvación de ${anc[4]} CD ${8+m.con+prof}; ${bd}d6 de daño, la mitad si la supera. Una vez por descanso corto.`,`Action: ${anc[2]} in a ${anc[3]}. ${anc[4]} save DC ${8+m.con+prof}; ${bd}d6 damage, half on a success. Once per short rest.`)],
     [t('Resistencia dracónica','Draconic Resistance'),t('Resistencia al daño de '+anc[2]+'.','Resistance to '+anc[2]+' damage.')]);
   const chosen=st.langs.filter(Boolean),pend=k.lx-chosen.length;
   const langs=[...k.baseLangs,...chosen].map(x).join(', ')+(pend>0?' + '+pend+t(' por elegir',' to choose'):'');
   const tools=[c&&c.tl,r&&(r.id==='enano'?(st.dtool?x(st.dtool):r.tl):r.tl),k.b&&k.b.tl].filter(Boolean).join('; ');
   const weap=[c&&c.wp,r&&r.wp].filter(Boolean).join('; ');
-  const cast=c&&c.cast&&ok?{ab:ABN[c.cast.ab],dc:8+prof+m[c.cast.ab],at:prof+m[c.cast.ab],tr:c.cast.tr+(r&&r.id==='elfo'&&c.id==='mago'?t(' (+1 de elfo)',' (+1 from elf)'):''),cj:c.cast.cj,esp:c.cast.esp}:null;
+  const ci=k.ci,cast=ci&&ok?{ab:ABN[ci.ab],dc:8+prof+m[ci.ab],at:prof+m[ci.ab],esp:slotTxt(ci)}:null;
   const nm=a=>a.map(s=>SP[s][0]);
-  const spells={tr:[...nm(st.spT),...nm(k.sp.racial).map(v=>v+t(' (tiflin, CAR)',' (tiefling, CHA)')),...nm(st.spE).map(v=>v+t(' (elfo, INT)',' (elf, INT)'))],c1:nm(st.sp1),fx:nm(k.sp.fx)};
-  return {hp,ac,sk,sv,per:per.v,traits,langs,tools,weap,cast,ok,prof,spells,spd:spdP==null?'—':pies(spdP),eqNotes,atks,gold,items};
+  const fxl={clerigo:t(' (dominio)',' (domain)'),paladin:t(' (juramento)',' (oath)'),druida:t(' (círculo)',' (circle)')}[st.cls]||'';
+  const lvs=[];
+  for(const n of [1,2,3]){const a=[...k.sp.fx.filter(s=>SLV[s]===n).map(s=>SP[s][0]+fxl),...st.sp1.filter(s=>SLV[s]===n).map(s=>SP[s][0]),...st.spS.filter(s=>SLV[s]===n).map(s=>SP[s][0]+t(' (secreto)',' (secret)'))];if(a.length)lvs.push([n,a])}
+  const spells={tr:[...nm(st.spT),...nm(st.spB).map(v=>v+t(' (libro)',' (book)')),...nm(k.sp.racial).map(v=>v+t(' (tiflin, CAR)',' (tiefling, CHA)')),...nm(st.spE).map(v=>v+t(' (elfo, INT)',' (elf, INT)'))],lv:lvs};
+  return {hp,ac,sk,sv,per:per.v,init,traits,langs,tools,weap,cast,ok,prof,spells,spd:spdP==null?'—':pies(spdP),eqNotes,atks,gold,items,hd:c?L+'d'+c.hd:'—'};
+}
+function hpCalc(k){
+  const c=k.c,r=k.r,m=k.m,per=(r&&r.hp||0)+(c.hp||0);let hp=c.hd+m.con+per;
+  for(let l=2;l<=st.lvl;l++){const v=st.hpm==='roll'&&st.hpr[l-2]?st.hpr[l-2]:c.hd/2+1;hp+=Math.max(1,v+m.con)+per}
+  return hp;
+}
+const optCard=(multi,f,id,name,desc,on,dis)=>`<label class="spell${on?' on':''}"><input type="${multi?'checkbox':'radio'}"${multi?'':` name="o-${f}"`} data-${multi?'many':'one'}="${f}" value="${id}"${on?' checked':''}${dis?' disabled':''}><span><b>${name}</b><em>${desc}</em></span></label>`;
+function renderLevel(k){
+  const c=k.c,L=st.lvl;
+  let h=`<div class="seg" role="group" aria-label="${t('Nivel','Level')}">${[1,2,3,4,5,6].map(n=>`<button class="btn" data-act="lvl" data-n="${n}" aria-pressed="${L===n}">${t('Nivel ','Level ')+n}</button>`).join('')}</div>`;
+  if(!c){$('level').innerHTML=h+`<p class="note">${t('Elige una clase para ver qué ganas al subir de nivel.','Choose a class to see what you gain when you level up.')}</p>`;return}
+  h+=`<p class="lead">${t('Competencia','Proficiency')}: <b>${sg(k.prof)}</b> · ${t('Dados de golpe','Hit dice')}: <b>${L}d${c.hd}</b>${k.un.length?'':` · ${t('Puntos de golpe','Hit points')}: <b>${hpCalc(k)}</b>`}</p>`;
+  if(L===1)h+=`<p class="note newbie">${t('Cuando subas de nivel, toca el nuevo nivel arriba: la ficha suma tus puntos de golpe y tus rasgos nuevos, y aquí aparece lo que tienes que elegir.','When you level up, tap the new level above: the sheet adds your hit points and new traits, and what you need to choose shows up here.')}</p>`;
+  if(L>=2){
+    const avg=c.hd/2+1,con=k.m.con,per=(k.r&&k.r.hp||0)+(c.hp||0);
+    const seg=[['avg',t('Usar el promedio','Take the average')],['roll',t('Tirar el dado','Roll the die')]].map(([v,l])=>`<button class="btn" data-act="hpm" data-m="${v}" aria-pressed="${st.hpm===v}">${l}</button>`).join('');
+    const rows=Array.from({length:L-1},(_,i)=>{const l=i+2,r=st.hpr[i],v=st.hpm==='roll'?(r||null):avg;return `<tr><td>${t('Nivel ','Level ')+l}</td><td class="n">${v==null?'—':v}</td><td class="n">${sg(con)}${per?' '+sg(per):''}</td><td class="n"><b>${v==null?'—':'+'+(Math.max(1,v+con)+per)}</b></td></tr>`}).join('');
+    const miss=st.hpm==='roll'&&Array.from({length:L-1},(_,i)=>st.hpr[i]).some(v=>!v);
+    h+=`<h3 class="sph">${t('Puntos de golpe','Hit points')}</h3><p class="hint">${t(`Cada nivel ganas d${c.hd} + CON (mínimo 1). El promedio (${avg}) es lo más seguro; tirar puede dar más o menos. Pregúntale al DM cuál usa la mesa.`,`Each level you gain d${c.hd} + CON (minimum 1). The average (${avg}) is the safe choice; rolling can give more or less. Ask the DM which one the table uses.`)}${per?' '+t(`Incluye +${per} por nivel de tu raza o tu linaje.`,`Includes +${per} per level from your race or bloodline.`):''}</p><div class="seg">${seg}</div>${miss?`<p><button class="btn pri" data-act="hproll">${t('Tirar los dados que faltan','Roll the missing dice')}</button></p>`:''}<div class="scroll"><table class="hpt"><thead><tr><th>${t('Nivel','Level')}</th><th class="n">d${c.hd}</th><th class="n">${t('Bono','Bonus')}</th><th class="n">${t('PG','HP')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  const al=asiLv(c);
+  if(al.length){
+    const done=al.filter((l,i)=>st.asi[i]&&st.asi[i][0]&&st.asi[i][1]).length;
+    const opts=AB.map(a=>[a,`${ABN[a]} (${k.score[a]??'—'})`]);
+    h+=`<h3 class="sph">${t('Mejora de característica','Ability score improvement')} ${pill(done,al.length)}</h3><p class="hint">${t('Sube una puntuación +2 o dos puntuaciones +1 (máximo 20). Entre paréntesis va la puntuación actual, ya con la mejora.','Raise one score by +2 or two scores by +1 (maximum 20). The current score, with the increase already added, is in parentheses.')}</p>`+al.map((l,i)=>{const q=st.asi[i]||['',''];return `<div class="sels">${selBox(`asi-${i}-0`,t(`Nivel ${l}: +1 a`,`Level ${l}: +1 to`),` data-asi="${i}-0"`,opts,q[0],null)}${selBox(`asi-${i}-1`,t('y otro +1 a','and another +1 to'),` data-asi="${i}-1"`,opts,q[1],t('Elige la misma para +2.','Pick the same one for +2.'))}</div>`}).join('');
+  }
+  if(STYC[c.id]&&L>=2)h+=`<h3 class="sph">${t('Estilo de combate','Fighting style')} ${pill(st.cstyle?1:0,1)}</h3><div class="styles">${STY.filter(s=>STYC[c.id].includes(s[0])).map(s=>`<label class="spell${st.cstyle===s[0]?' on':''}"><input type="radio" name="cstyle" data-style="${s[0]}"${st.cstyle===s[0]?' checked':''}><span><b>${s[1]}</b><em>${s[2]}</em></span></label>`).join('')}</div>`;
+  if(c.id==='bardo'&&L>=3)h+=expBlock(k,t(`Dos habilidades en las que ya eres competente: sumas el doble de competencia (+${2*k.prof}).`,`Two skills you are already proficient in: you add double proficiency (+${2*k.prof}).`));
+  if(c.id==='druida'&&L>=2)h+=`<h3 class="sph">${t('Terreno de tu círculo','Your circle terrain')} ${pill(st.land?1:0,1)}</h3><p class="hint">${t('Decide qué conjuros de círculo tienes siempre preparados desde nivel 3.','It decides which circle spells you always have prepared from level 3.')}</p><div class="sels">${selBox('land',t('Terreno','Terrain'),'',TERR.map(v=>[v,x(v)+' — '+LAND[v].map(s=>SP[s][0]).join(', ')]),st.land,null)}</div>`;
+  if(c.id==='explorador'&&L>=3)h+=`<h3 class="sph">${t('Presa del cazador',"Hunter's Prey")} ${pill(st.prey?1:0,1)}</h3><div class="spells">${PREY.map(o=>optCard(0,'prey',o[0],oN(o),oD(o),st.prey===o[0],0)).join('')}</div>`;
+  if(c.id==='explorador'&&L>=6)h+=`<h3 class="sph">${t('Segundo enemigo y terreno','Second enemy and terrain')} ${pill((st.fenemy2?1:0)+(st.fterrain2?1:0),2)}</h3><div class="sels">${selBox('fenemy2',t('Otro enemigo predilecto','Another favored enemy'),'',ENEM.filter(v=>v!==st.fenemy).map(v=>[v,x(v)]),st.fenemy2,null)}${selBox('fterrain2',t('Otro terreno predilecto','Another favored terrain'),'',TERR.filter(v=>v!==st.fterrain).map(v=>[v,x(v)]),st.fterrain2,null)}</div>`;
+  if(c.id==='brujo'&&L>=3)h+=`<h3 class="sph">${t('Don del pacto','Pact boon')} ${pill(st.pact?1:0,1)}</h3><div class="spells">${PACT.map(o=>optCard(0,'pact',o[0],oN(o),oD(o),st.pact===o[0],0)).join('')}</div>`;
+  if(c.id==='brujo'&&L>=2){const n=invN(c),full=st.inv.length>=n,vis=INV.filter(o=>invOk(o,L));
+    h+=`<h3 class="sph">${t('Invocaciones sobrenaturales','Eldritch invocations')} ${pill(st.inv.length,n)}</h3><p class="hint">${t('Poderes permanentes de tu pacto. Las que mejoran descarga sobrenatural solo aparecen si conoces ese truco; las de un pacto, cuando lo eliges.','Permanent powers from your pact. Those that improve eldritch blast only show up if you know that cantrip; pact ones, once you choose the pact.')}</p><div class="spells">${vis.map(o=>{const on=st.inv.includes(o[0]);return optCard(1,'inv',o[0],iN(o),iD(o),on,!on&&full)}).join('')}</div>`}
+  if(c.id==='hechicero'&&L>=3){const full=st.meta.length>=2;
+    h+=`<h3 class="sph">${t('Metamagia','Metamagic')} ${pill(st.meta.length,2)}</h3><p class="hint">${t('Gastas puntos de hechicería para cambiar cómo funciona un conjuro. Solo una opción por conjuro.','You spend sorcery points to change how a spell works. Only one option per spell.')}</p><div class="spells">${META.map(o=>{const on=st.meta.includes(o[0]);return optCard(1,'meta',o[0],oN(o),oD(o),on,!on&&full)}).join('')}</div>`}
+  if(k.ci&&L>=2)h+=`<p class="note">${t('Tus conjuros nuevos se eligen en el paso 5.','Pick your new spells in step 5.')}</p>`;
+  const F=lvFeats(k);
+  if(L>=2){
+    const by=[];for(let l=2;l<=L;l++){const n=F.filter(o=>o.lv===l).map(o=>o.f[0]);if(al.includes(l)&&!n.includes(t('Mejora de característica','Ability Score Improvement')))n.push(t('Mejora de característica','Ability Score Improvement'));if(l===5)n.push(t('Competencia +3','Proficiency +3'));if(n.length)by.push(`<li><b>${t('Nivel ','Level ')+l}.</b> ${n.join(', ')}</li>`)}
+    h+=`<h3 class="sph">${t('Lo que ganaste por nivel','What you gained per level')}</h3><ul class="traits">${by.join('')}</ul><p class="note">${t('La explicación de cada rasgo está en la ficha, en «Rasgos».','Each trait is explained on the sheet, under “Traits”.')}</p>`;
+  }
+  $('level').innerHTML=h+'<p class="flash" id="lvFlash"></p>';
 }
 function renderSheet(k){
   const d=sheetData(k),r=k.r,c=k.c,b=k.b;
   const name=st.nm.trim()||t('Sin nombre','No name');
-  const line=[r&&r.n,c&&c.n+t(' nivel 1',' level 1'),b&&b.n,st.al&&x(st.al)].filter(Boolean).map(esc).join(' · ')||t('Elige raza y clase','Choose race and class');
+  const line=[r&&r.n,c&&c.n+t(' nivel ',' level ')+st.lvl,b&&b.n,st.al&&x(st.al)].filter(Boolean).map(esc).join(' · ')||t('Elige raza y clase','Choose race and class');
   const warn=k.miss.length?`<div class="warn"><b>${t('Falta para terminar:','Still to do:')}</b><ul>${k.miss.map(v=>`<li>${v}</li>`).join('')}</ul></div>`:'';
   const abil=AB.map(a=>`<div class="ab"><small>${ABS[a]}</small><b>${k.score[a]==null?'—':sg(k.m[a])}</b><span>${k.score[a]??t('sin asignar','unassigned')}</span></div>`).join('');
   const q=v=>v==null?'—':v;
   const spd=d.spd;
   const atk=d.atks.length?`<h3>${t('Ataques','Attacks')}</h3><div class="scroll"><table class="atk"><thead><tr><th>${t('Arma','Weapon')}</th><th class="n">${t('Ataque','Attack')}</th><th>${t('Daño','Damage')}</th></tr></thead><tbody>${d.atks.map(a=>`<tr><td><b>${a.n}</b>${a.pr?`<small>${a.pr}</small>`:''}</td><td class="n big">${a.at}</td><td>${a.dm}</td></tr>`).join('')}</tbody></table></div>`:'';
   const eqh=`<h3>${t('Equipo','Equipment')}</h3><div class="small">${d.items.length?`<ul class="traits">${d.items.map(v=>`<li>${v}</li>`).join('')}</ul>`:`<p>${t('Elige clase y trasfondo.','Choose class and background.')}</p>`}<p><b>${t('Oro','Gold')}:</b> ${d.gold} ${t('po','gp')}</p>${d.eqNotes.map(v=>`<p>${v}</p>`).join('')}</div>`;
-  const stats=`<div class="st"><small>${t('Clase de armadura','Armor class')}</small><b>${d.ac?d.ac[0]:'—'}</b></div><div class="st"><small>${t('Puntos de golpe','Hit points')}</small><b>${q(d.hp)}</b></div><div class="st"><small>${t('Iniciativa','Initiative')}</small><b>${d.ok?sg(k.m.des):'—'}</b></div><div class="st"><small>${t('Velocidad','Speed')}</small><b style="font-size:16px">${spd}</b></div><div class="st"><small>${t('Competencia','Proficiency')}</small><b>+2</b></div><div class="st"><small>${t('Percepción pasiva','Passive Perception')}</small><b>${d.ok?10+d.per:'—'}</b></div>`;
+  const stats=`<div class="st"><small>${t('Clase de armadura','Armor class')}</small><b>${d.ac?d.ac[0]:'—'}</b></div><div class="st"><small>${t('Puntos de golpe','Hit points')}</small><b>${q(d.hp)}</b></div><div class="st"><small>${t('Iniciativa','Initiative')}</small><b>${d.ok?sg(d.init):'—'}</b></div><div class="st"><small>${t('Velocidad','Speed')}</small><b style="font-size:16px">${spd}</b></div><div class="st"><small>${t('Competencia','Proficiency')}</small><b>${sg(d.prof)}</b></div><div class="st"><small>${t('Percepción pasiva','Passive Perception')}</small><b>${d.ok?10+d.per:'—'}</b></div>`;
   const li=v=>`<li class="${v.p?'p':''}">${v.n}<b>${d.ok?sg(v.v):'—'}</b></li>`;
-  const S=d.spells,hasSp=S.tr.length||S.c1.length||S.fx.length;
-  const dom=t(' (dominio)',' (domain)');
-  const cast=d.cast||hasSp?`<h3>${t('Magia','Magic')}</h3><div class="small">${d.cast?`<p>${t('Característica','Ability')}: <b>${d.cast.ab}</b> · ${t('CD de salvación','Save DC')} <b>${d.cast.dc}</b> · ${t('Ataque de conjuro','Spell attack')} <b>${sg(d.cast.at)}</b> · ${t('Espacios de nivel 1','1st-level slots')}: <b>${d.cast.esp}</b></p>`:''}${S.tr.length?`<p><b>${t('Trucos','Cantrips')}:</b> ${S.tr.join(', ')}</p>`:''}${S.c1.length||S.fx.length?`<p><b>${t('Nivel 1','Level 1')}:</b> ${[...S.fx.map(v=>v+dom),...S.c1].join(', ')}</p>`:''}</div>`:'';
+  const S=d.spells,hasSp=S.tr.length||S.lv.length;
+  const cast=d.cast||hasSp?`<h3>${t('Magia','Magic')}</h3><div class="small">${d.cast?`<p>${t('Característica','Ability')}: <b>${d.cast.ab}</b> · ${t('CD de salvación','Save DC')} <b>${d.cast.dc}</b> · ${t('Ataque de conjuro','Spell attack')} <b>${sg(d.cast.at)}</b> · ${t('Espacios','Slots')}: <b>${d.cast.esp}</b></p>`:''}${S.tr.length?`<p><b>${t('Trucos','Cantrips')}:</b> ${S.tr.join(', ')}</p>`:''}${S.lv.map(([n,a])=>`<p><b>${lvT(n)}:</b> ${a.join(', ')}</p>`).join('')}</div>`:'';
   const notes=st.notes.trim()?`<h3>${t('Personalidad e historia','Personality and backstory')}</h3><p class="small" style="white-space:pre-wrap">${esc(st.notes)}</p>`:'';
-  $('ficha').innerHTML=`<h2>${esc(name)}</h2><p class="sub">${line}${st.pl.trim()?' · '+t('Jugador','Player')+': '+esc(st.pl):''}</p>${st.ex?`<p class="note" style="margin-top:-6px">${t('Personaje de ejemplo: toca «Empezar de nuevo» para crear el tuyo.','Sample character: tap “Start over” to create yours.')}</p>`:''}${warn}<div class="abil">${abil}</div><div class="stats">${stats}</div>${d.ac?`<p class="note" style="margin-top:-8px">${t('CA con','AC with')} ${d.ac[1]}.</p>`:''}<div class="two"><div><h3>${t('Salvaciones','Saving throws')}</h3><ul class="list">${d.sv.map(li).join('')}</ul></div><div><h3>${t('Habilidades','Skills')}</h3><ul class="list">${d.sk.map(li).join('')}</ul>${st.exp.some(Boolean)?`<p class="note">${t('★ = pericia: competencia doble.','★ = expertise: double proficiency.')}</p>`:''}</div></div>${atk}${cast}<h3>${t('Rasgos','Traits')}</h3><ul class="traits small">${d.traits.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')||`<li>${t('Elige raza y clase.','Choose race and class.')}</li>`}</ul><h3>${t('Competencias e idiomas','Proficiencies and languages')}</h3><div class="small"><p><b>${t('Armadura','Armor')}:</b> ${c?c.ar:'—'}</p><p><b>${t('Armas','Weapons')}:</b> ${d.weap||'—'}</p><p><b>${t('Herramientas','Tools')}:</b> ${d.tools||'—'}</p><p><b>${t('Idiomas','Languages')}:</b> ${d.langs||'—'}</p></div>${eqh}${notes}<div class="acts"><button class="btn pri" data-act="copy">${t('Copiar ficha','Copy sheet')}</button><button class="btn" data-act="pdf">${t('Guardar PDF','Save PDF')}</button><button class="btn" data-act="png">${t('Descargar imagen','Download image')}</button><a class="btn" href="#regStep">${t('Guardar para el DM','Save for the DM')}</a><button class="btn" data-act="reset" id="resetBtn">${t('Empezar de nuevo','Start over')}</button></div><p class="note" id="copyMsg"></p><div id="copyBox"></div>`;
-  $('mbarTxt').textContent=`${name} · ${[r&&r.n,c&&c.n].filter(Boolean).join(' ')||t('sin raza ni clase','no race or class')} · ${t('CA','AC')} ${d.ac?d.ac[0]:'—'} · ${t('PG','HP')} ${q(d.hp)}`;
+  $('ficha').innerHTML=`<h2>${esc(name)}</h2><p class="sub">${line}${st.pl.trim()?' · '+t('Jugador','Player')+': '+esc(st.pl):''}</p>${st.ex?`<p class="note" style="margin-top:-6px">${t('Personaje de ejemplo: toca «Empezar de nuevo» para crear el tuyo.','Sample character: tap “Start over” to create yours.')}</p>`:''}${warn}<div class="abil">${abil}</div><div class="stats">${stats}</div>${d.ac?`<p class="note" style="margin-top:-8px">${t('CA con','AC with')} ${d.ac[1]}. ${t('Dados de golpe','Hit dice')}: ${d.hd}.</p>`:''}<div class="two"><div><h3>${t('Salvaciones','Saving throws')}</h3><ul class="list">${d.sv.map(li).join('')}</ul></div><div><h3>${t('Habilidades','Skills')}</h3><ul class="list">${d.sk.map(li).join('')}</ul>${st.exp.some(Boolean)?`<p class="note">${t('★ = pericia: competencia doble.','★ = expertise: double proficiency.')}</p>`:''}</div></div>${atk}${cast}<h3>${t('Rasgos','Traits')}</h3><ul class="traits small">${d.traits.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')||`<li>${t('Elige raza y clase.','Choose race and class.')}</li>`}</ul><h3>${t('Competencias e idiomas','Proficiencies and languages')}</h3><div class="small"><p><b>${t('Armadura','Armor')}:</b> ${c?c.ar:'—'}</p><p><b>${t('Armas','Weapons')}:</b> ${d.weap||'—'}</p><p><b>${t('Herramientas','Tools')}:</b> ${d.tools||'—'}</p><p><b>${t('Idiomas','Languages')}:</b> ${d.langs||'—'}</p></div>${eqh}${notes}<div class="acts"><button class="btn pri" data-act="copy">${t('Copiar ficha','Copy sheet')}</button><button class="btn" data-act="pdf">${t('Guardar PDF','Save PDF')}</button><button class="btn" data-act="png">${t('Descargar imagen','Download image')}</button><a class="btn" href="#regStep">${t('Guardar para el DM','Save for the DM')}</a><button class="btn" data-act="reset" id="resetBtn">${t('Empezar de nuevo','Start over')}</button></div><p class="note" id="copyMsg"></p><div id="copyBox"></div>`;
+  $('mbarTxt').textContent=`${name} · ${[r&&r.n,c&&c.n].filter(Boolean).join(' ')||t('sin raza ni clase','no race or class')}${c?' '+st.lvl:''} · ${t('CA','AC')} ${d.ac?d.ac[0]:'—'} · ${t('PG','HP')} ${q(d.hp)}`;
 }
 function sheetText(k){
   const d=sheetData(k),r=k.r,c=k.c,b=k.b;
   const L=[],dom=t(' (dominio)',' (domain)');
   L.push((st.nm.trim()||t('Sin nombre','No name'))+(st.pl.trim()?t(' (jugador: ',' (player: ')+st.pl.trim()+')':''));
-  L.push([r&&r.n,c&&c.n+t(' nivel 1',' level 1'),b&&b.n,st.al&&x(st.al)].filter(Boolean).join(' · '));
+  L.push([r&&r.n,c&&c.n+t(' nivel ',' level ')+st.lvl,b&&b.n,st.al&&x(st.al)].filter(Boolean).join(' · '));
   L.push('');
   L.push(AB.map(a=>ABS[a]+' '+(k.score[a]??'—')+(k.score[a]==null?'':' ('+sg(k.m[a])+')')).join('  '));
-  L.push(`${t('CA','AC')} ${d.ac?d.ac[0]+' ('+d.ac[1]+')':'—'} · ${t('PG','HP')} ${d.hp??'—'} · ${t('Iniciativa','Initiative')} ${d.ok?sg(k.m.des):'—'} · ${t('Velocidad','Speed')} ${d.spd} · ${t('Competencia','Proficiency')} +2 · ${t('Percepción pasiva','Passive Perception')} ${d.ok?10+d.per:'—'}`);
+  L.push(`${t('CA','AC')} ${d.ac?d.ac[0]+' ('+d.ac[1]+')':'—'} · ${t('PG','HP')} ${d.hp??'—'} · ${t('Iniciativa','Initiative')} ${d.ok?sg(d.init):'—'} · ${t('Velocidad','Speed')} ${d.spd} · ${t('Competencia','Proficiency')} ${sg(d.prof)} · ${t('Dados de golpe','Hit dice')} ${d.hd} · ${t('Percepción pasiva','Passive Perception')} ${d.ok?10+d.per:'—'}`);
   L.push(t('Salvaciones competentes: ','Proficient saves: ')+(d.sv.filter(v=>v.p).map(v=>v.n+' '+sg(v.v)).join(', ')||'—'));
   L.push(t('Habilidades competentes: ','Proficient skills: ')+(d.sk.filter(v=>v.p).map(v=>v.n+' '+sg(v.v)).join(', ')||'—'));
-  if(d.cast)L.push(t(`Magia: ${d.cast.ab}, CD ${d.cast.dc}, ataque ${sg(d.cast.at)}, espacios nv1 ${d.cast.esp}`,`Magic: ${d.cast.ab}, DC ${d.cast.dc}, attack ${sg(d.cast.at)}, 1st-level slots ${d.cast.esp}`));
+  if(d.cast)L.push(t(`Magia: ${d.cast.ab}, CD ${d.cast.dc}, ataque ${sg(d.cast.at)}, espacios ${d.cast.esp}`,`Magic: ${d.cast.ab}, DC ${d.cast.dc}, attack ${sg(d.cast.at)}, slots ${d.cast.esp}`));
   if(d.spells.tr.length)L.push(t('Trucos: ','Cantrips: ')+d.spells.tr.join(', '));
-  if(d.spells.c1.length||d.spells.fx.length)L.push(t('Conjuros nivel 1: ','1st-level spells: ')+[...d.spells.fx.map(v=>v+dom),...d.spells.c1].join(', '));
+  d.spells.lv.forEach(([n,a])=>L.push(lvT(n)+': '+a.join(', ')));
   L.push(t('Rasgos: ','Traits: ')+d.traits.map(f=>f[0]).join(', '));
   L.push(t('Armadura: ','Armor: ')+(c?c.ar:'—')+t(' | Armas: ',' | Weapons: ')+(d.weap||'—'));
   L.push(t('Herramientas: ','Tools: ')+(d.tools||'—')+t(' | Idiomas: ',' | Languages: ')+(d.langs||'—'));
@@ -911,17 +1375,17 @@ function sheetCanvas(){
     y=0;
     if(on){const gr=g.createLinearGradient(0,0,Wd,170);gr.addColorStop(0,'#0d1820');gr.addColorStop(.55,'#1f3a4d');gr.addColorStop(1,'#4b7189');g.fillStyle=gr;g.fillRect(0,0,Wd,170);g.fillStyle=C.red;g.fillRect(0,170,Wd,6)}
     txt(st.nm.trim()||t('Sin nombre','No name'),P,82,F(800,46,1),'#ffffff');
-    txt([r&&r.n,c&&c.n+t(' nivel 1',' level 1'),b&&b.n,st.al&&x(st.al)].filter(Boolean).join(' · ')||t('Elige raza y clase','Choose race and class'),P,122,F(600,22),'#cfe2f0');
+    txt([r&&r.n,c&&c.n+t(' nivel ',' level ')+st.lvl,b&&b.n,st.al&&x(st.al)].filter(Boolean).join(' · ')||t('Elige raza y clase','Choose race and class'),P,122,F(600,22),'#cfe2f0');
     if(st.pl.trim())txt(t('Jugador: ','Player: ')+st.pl.trim(),P,152,F(400,18),'#a9c3d8');
     y=206;
     if(k.miss.length){const y0=y;y+=6;para(t('Falta para terminar:','Still to do:'),k.miss.join(' '),P+16,IW-32,17,24,'#7a1020');y+=14;const h=y-y0;if(on){g.save();g.globalCompositeOperation='destination-over';box(P,y0,IW,h,'#fbe6e9');g.restore()}y+=12}
     const bw=(IW-5*16)/6;
     AB.forEach((a,i)=>{const bx=P+i*(bw+16);box(bx,y,bw,118,C.card,C.line);txt(ABS[a],bx+bw/2,y+30,F(700,17),C.acc,'center');txt(k.score[a]==null?'—':sg(k.m[a]),bx+bw/2,y+76,F(800,42),C.ink,'center');txt(k.score[a]??'—',bx+bw/2,y+104,F(400,18),C.mut,'center')});
     y+=134;
-    const stl=[[t('Clase de armadura','Armor class'),d.ac?d.ac[0]:'—'],[t('Puntos de golpe','Hit points'),d.hp??'—'],[t('Iniciativa','Initiative'),d.ok?sg(k.m.des):'—'],[t('Velocidad','Speed'),d.spd],[t('Competencia','Proficiency'),'+2'],[t('Percepción pasiva','Passive Perception'),d.ok?10+d.per:'—']];
+    const stl=[[t('Clase de armadura','Armor class'),d.ac?d.ac[0]:'—'],[t('Puntos de golpe','Hit points'),d.hp??'—'],[t('Iniciativa','Initiative'),d.ok?sg(d.init):'—'],[t('Velocidad','Speed'),d.spd],[t('Competencia','Proficiency'),sg(d.prof)],[t('Percepción pasiva','Passive Perception'),d.ok?10+d.per:'—']];
     stl.forEach(([l,v],i)=>{const bx=P+i*(bw+16);box(bx,y,bw,96,C.pale);txt(l,bx+bw/2,y+28,F(600,15),C.mut,'center');txt(v,bx+bw/2,y+72,F(800,String(v).length>6?20:32),C.ink,'center')});
     y+=96;
-    if(d.ac)para('',t('CA con ','AC with ')+d.ac[1]+'.',P,IW,16,28,C.mut);
+    if(d.ac)para('',t('CA con ','AC with ')+d.ac[1]+'. '+t('Dados de golpe: ','Hit dice: ')+d.hd+'.',P,IW,16,28,C.mut);
     head(t('Salvaciones y habilidades','Saving throws and skills'));
     const cw=IW/3,row=(v,cx,yy)=>{if(on){g.beginPath();g.arc(cx+8,yy-6,6,0,7);if(v.p){g.fillStyle=C.acc;g.fill()}else{g.strokeStyle=C.mut;g.lineWidth=1.5;g.stroke()}}txt(v.n,cx+24,yy,F(v.p?700:400,18),C.ink);txt(d.ok?sg(v.v):'—',cx+cw-28,yy,F(700,18),C.ink,'right')};
     const half=Math.ceil(d.sk.length/2),y0=y+6;
@@ -931,10 +1395,10 @@ function sheetCanvas(){
     if(d.atks.length){head(t('Ataques','Attacks'));y+=8;txt(t('Arma','Weapon'),P,y+18,F(700,15),C.mut);txt(t('Ataque','Attack'),P+520,y+18,F(700,15),C.mut,'center');txt(t('Daño','Damage'),P+640,y+18,F(700,15),C.mut);y+=22;
       d.atks.forEach(a=>{y+=32;txt(a.n,P,y,F(700,19),C.ink);txt(a.at,P+520,y,F(800,21),C.ink,'center');txt(a.dm,P+640,y,F(400,18),C.ink);if(a.pr){y+=22;txt(a.pr,P,y,F(400,15),C.mut)}})}
     const S=d.spells;
-    if(d.cast||S.tr.length||S.c1.length||S.fx.length){head(t('Magia','Magic'));
-      if(d.cast)para('',`${t('Característica','Ability')}: ${d.cast.ab} · ${t('CD de salvación','Save DC')} ${d.cast.dc} · ${t('Ataque de conjuro','Spell attack')} ${sg(d.cast.at)} · ${t('Espacios de nivel 1','1st-level slots')}: ${d.cast.esp}`,P,IW,18,30);
+    if(d.cast||S.tr.length||S.lv.length){head(t('Magia','Magic'));
+      if(d.cast)para('',`${t('Característica','Ability')}: ${d.cast.ab} · ${t('CD de salvación','Save DC')} ${d.cast.dc} · ${t('Ataque de conjuro','Spell attack')} ${sg(d.cast.at)} · ${t('Espacios','Slots')}: ${d.cast.esp}`,P,IW,18,30);
       if(S.tr.length)para(t('Trucos:','Cantrips:'),S.tr.join(', '),P,IW,18,28);
-      if(S.c1.length||S.fx.length)para(t('Nivel 1:','Level 1:'),[...S.fx.map(v=>v+t(' (dominio)',' (domain)')),...S.c1].join(', '),P,IW,18,28)}
+      S.lv.forEach(([n,a])=>para(lvT(n)+':',a.join(', '),P,IW,18,28))}
     head(t('Rasgos','Traits'));
     if(d.traits.length)d.traits.forEach(f=>{para(f[0]+'.',f[1],P,IW,17,25);y+=4});else para('',t('Elige raza y clase.','Choose race and class.'),P,IW,17,25);
     head(t('Competencias e idiomas','Proficiencies and languages'));
@@ -998,7 +1462,7 @@ async function exportPdf(msg){
   const fname=fbase()+'.pdf';
   msg.textContent=saveMsg(await saveFile(blob,fname),fname);
 }
-function render(){prune();const k=calc();renderRace(k);renderCls(k);renderScores(k);renderSkills(k);renderSpells(k);renderEquip(k);renderSheet(k);save()}
+function render(){prune();const k=calc();renderRace(k);renderCls(k);renderScores(k);renderSkills(k);renderSpells(k);renderEquip(k);renderLevel(k);renderSheet(k);save()}
 function fillDetails(){
   $('al').innerHTML=`<option value="">${t('Elige…','Choose…')}</option>`+ALIGN.map(a=>`<option value="${a}"${st.al===a?' selected':''}>${x(a)}</option>`).join('');
   $('nm').value=st.nm;$('pl').value=st.pl;$('notes').value=st.notes;
@@ -1010,7 +1474,10 @@ document.addEventListener('click',e=>{
   const a=t.dataset.act,id=t.dataset.id;
   if(a!=='reset')resetArm=0;
   if(a==='race'){st.race=id;st.ex=0}
-  else if(a==='cls'){st.cls=id;st.ex=0}
+  else if(a==='cls'){if(st.cls!==id)st.hpr=[];st.cls=id;st.ex=0}
+  else if(a==='lvl'){st.lvl=Math.min(6,Math.max(1,+t.dataset.n||1));st.ex=0}
+  else if(a==='hpm'){st.hpm=t.dataset.m==='roll'?'roll':'avg';st.ex=0}
+  else if(a==='hproll'){const c=CLS.find(x=>x.id===st.cls);if(c)for(let l=2;l<=st.lvl;l++)if(!st.hpr[l-2])st.hpr[l-2]=rnd(c.hd);st.ex=0}
   else if(a==='bg'){st.bg=id;st.ex=0}
   else if(a==='method'){if(st.method!==t.dataset.m){st.method=t.dataset.m;AB.forEach(x=>st.asg[x]=-1)}}
   else if(a==='pb'){const ab=t.dataset.ab,v=st.pb[ab]+(+t.dataset.d);if(v>=8&&v<=15)st.pb[ab]=v}
@@ -1048,8 +1515,13 @@ document.addEventListener('change',e=>{
   else if(t.dataset.style){st.cstyle=t.dataset.style;st.ex=0;render()}
   else if('exp' in t.dataset){st.exp[+t.dataset.exp]=t.value;st.ex=0;render()}
   else if('lang' in t.dataset){st.langs[+t.dataset.lang]=t.value;st.ex=0;render()}
-  else if(['fenemy','fterrain','dtool'].includes(t.id)){st[t.id]=t.value;st.ex=0;render()}
-  else if(t.dataset.sp){const g=t.dataset.sp,f={T:'spT','1':'sp1',E:'spE'}[g],k=calc(),max=g==='T'?k.sp.trN:g==='1'?k.sp.n1:1;
+  else if(['fenemy','fterrain','dtool','land','fenemy2','fterrain2'].includes(t.id)){st[t.id]=t.value;st.ex=0;render()}
+  else if(t.dataset.asi){const [i,j]=t.dataset.asi.split('-').map(Number);st.asi[i]=st.asi[i]||['',''];st.asi[i][j]=t.value;st.ex=0;render()}
+  else if(t.dataset.one){st[t.dataset.one]=t.value;st.ex=0;render()}
+  else if(t.dataset.many){const f=t.dataset.many,k=calc(),max=f==='inv'?invN(k.c):2;
+    if(t.checked){if(st[f].length<max){st[f]=[...st[f],t.value];st.ex=0;render()}else{t.checked=false;$('lvFlash').textContent=tx('Ya elegiste todas. Desmarca una para cambiarla.','You already chose them all. Uncheck one to change it.')}}
+    else{st[f]=st[f].filter(x=>x!==t.value);render()}}
+  else if(t.dataset.sp){const g=t.dataset.sp,f={T:'spT','1':'sp1',E:'spE',S:'spS',B:'spB'}[g],k=calc(),max=g==='T'?k.sp.trN:g==='1'?k.sp.n1:g==='S'?k.sp.secN:g==='B'?k.sp.tomeN:1;
     if(t.checked){if(max!=null&&st[f].length<max){st[f]=[...st[f],t.value];st.ex=0;render()}else{t.checked=false;$('spFlash').textContent=tx('Ya elegiste todos. Desmarca uno para cambiarlo.','You already chose them all. Uncheck one to change it.')}}
     else{st[f]=st[f].filter(x=>x!==t.value);render()}}
   else if(t.dataset.eqg){st.eq.ch[+t.dataset.eqg]=+t.value;st.ex=0;render()}
@@ -1074,8 +1546,13 @@ function sanitize(o){
   if(Array.isArray(o.rolls)&&o.rolls.length===6&&o.rolls.every(r=>r&&Array.isArray(r.d)&&r.d.length===4&&r.d.every(d=>Number.isInteger(d)&&d>=1&&d<=6)))
     s.rolls=o.rolls.map(r=>{const d=r.d.slice(),low=d.indexOf(Math.min(...d));return{d,low,v:d.reduce((x,y)=>x+y,0)-d[low]}});
   for(const f of ['picks','cs','exp','langs'])s[f]=arr(o[f],8);
-  for(const f of ['spT','sp1','spE'])s[f]=arr(o[f],12).filter(x=>SP[x]);
-  for(const f of ['cstyle','fenemy','fterrain','dtool'])s[f]=str(o[f],80);
+  for(const f of ['spT','sp1','spE','spS','spB'])s[f]=arr(o[f],20).filter(x=>SP[x]);
+  for(const f of ['cstyle','fenemy','fterrain','dtool','land','pact','prey','fenemy2','fterrain2'])s[f]=str(o[f],80);
+  for(const f of ['inv','meta'])s[f]=arr(o[f],4);
+  s.lvl=Number.isInteger(o.lvl)&&o.lvl>=1&&o.lvl<=6?o.lvl:1;
+  s.hpm=o.hpm==='roll'?'roll':'avg';
+  s.hpr=Array.isArray(o.hpr)?o.hpr.slice(0,5).map(v=>Number.isInteger(v)&&v>=1&&v<=12?v:0):[];
+  s.asi=Array.isArray(o.asi)?o.asi.slice(0,2).map(q=>[0,1].map(j=>Array.isArray(q)&&AB.includes(q[j])?q[j]:'')):[];
   s.allW=o.allW===true;
   s.nm=str(o.nm,60);s.pl=str(o.pl,40);s.notes=str(o.notes,1500);s.al=ALIGN.includes(o.al)?o.al:'';
   const e=o.eq;
