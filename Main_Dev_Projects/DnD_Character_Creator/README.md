@@ -12,14 +12,14 @@ Step-by-step level 1 character creator for D&D 5e, built for a *Dragon of Icespi
 
 | File | Language | Purpose |
 |---|---|---|
-| `index.html` | HTML, CSS, JavaScript | The whole app in one file: rules data, UI, sheet, registry |
+| `index.html` | HTML, CSS, JavaScript | The whole app in one file: rules data, UI, sheet, export |
 
 ## How to run
 
 Open `index.html` in a browser. No server needed.
 
 - Progress is saved in the browser's `localStorage`.
-- **Table registry** (players save their sheet so the DM can see every sheet) only works when the page runs as a published Claude artifact, because it uses that platform's shared storage. Anywhere else the page says so, and players use **Copy code** / **Load code** to send their sheet to the DM.
+- Players send their sheet to the DM as a PDF, an image or a sheet code (**Copy code** / **Load code**).
 
 ## Notes
 

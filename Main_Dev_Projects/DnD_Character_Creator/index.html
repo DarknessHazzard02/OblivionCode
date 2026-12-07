@@ -85,7 +85,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .atk td,.atk th{padding:6px 4px;font-size:15px}
 .form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .form label{display:grid;gap:4px;font-weight:600;font-size:14px}
-.flash{color:var(--red);font-weight:600;min-height:1.5em;margin:8px 0 0}
 .sheet{background:var(--sheet);border:1px solid var(--line);border-top:6px solid var(--red);border-radius:12px;padding:18px}
 .sheet h2{font-size:28px}
 .sub{color:var(--mut);margin:4px 0 12px}
@@ -158,9 +157,6 @@ body.expert .newbie,body.expert .hint,body.expert .skills label em,body.expert .
 .btn.ghost[aria-pressed=true]{background:#2a5876;border-color:#8fc0dc}
 .btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
-table.reg small{display:block;color:var(--mut);font-size:13px}
-.racts{display:flex;flex-wrap:wrap;gap:6px}
-pre.view{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:14px/1.45 "Source Sans 3",system-ui,sans-serif;margin:8px 0}
 @media(max-width:600px){.step{padding:16px}.abil,.stats{gap:6px}.ab b{font-size:26px}
  table.stack thead{display:none}table.stack tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}table.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}table.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}table.stack td.n{text-align:right}.chead{align-items:flex-start}.badge svg{width:64px;height:64px}}
 </style>
@@ -216,15 +212,14 @@ pre.view{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);
       </div>
       <label for="notes" style="display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:12px"><span data-en="Personality, appearance, backstory">Personalidad, apariencia, historia</span><textarea id="notes" maxlength="1500"></textarea></label>
     </section>
-    <section class="step" id="regStep"><h2><span>8</span><span class="h2t" data-en="Save and table registry">Guardar y registro de la mesa</span></h2>
-      <p class="hint" data-en="Save your sheet so the DM can see it. You can save it again whenever you change it.">Guarda tu ficha para que el DM la vea. Puedes volver a guardarla cuando la cambies.</p>
-      <div id="reg"></div>
+    <section class="step" id="regStep"><h2><span>8</span><span class="h2t" data-en="Save for the DM">Guardar para el DM</span></h2>
+      <p class="hint" data-en="Send your sheet to the DM as a PDF, an image or a sheet code. Send it again whenever you change it.">Mándale tu ficha al DM en PDF, en imagen o como código de ficha. Vuelve a mandarla cuando la cambies.</p>
       <h3 class="sph" data-en="PDF or image">PDF o imagen</h3>
       <p class="hint" data-en="To print it for the table or send it by chat. The PDF comes in letter size, ready to print.">Para imprimirla para la mesa o mandarla por chat. El PDF sale en tamaño carta, listo para imprimir.</p>
       <div class="acts" style="margin-top:0"><button class="btn" data-act="pdf" data-en="Save PDF">Guardar PDF</button><button class="btn" data-act="png" data-en="Download image">Descargar imagen</button></div>
       <p class="note" id="expMsg" aria-live="polite"></p><div id="expBox" class="expbox"></div>
       <h3 class="sph" data-en="Sheet code">Código de ficha</h3>
-      <p class="hint" data-en="A piece of text that holds your whole character. Use it to move it to another device or to send it to the DM if you cannot save above.">Un texto que contiene todo tu personaje. Sirve para pasarlo a otro equipo o mandárselo al DM si no puedes guardar arriba.</p>
+      <p class="hint" data-en="A piece of text that holds your whole character. Use it to move it to another device or to send it to the DM, who can load it here.">Un texto que contiene todo tu personaje. Sirve para pasarlo a otro equipo o mandárselo al DM, que lo puede cargar aquí.</p>
       <div class="acts" style="margin-top:0"><button class="btn" data-act="code" data-en="Copy code">Copiar código</button></div>
       <label for="codeIn" style="display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:12px"><span data-en="Paste a code">Pegar un código</span><textarea id="codeIn" rows="3" spellcheck="false"></textarea></label>
       <div class="acts" style="margin-top:8px"><button class="btn" data-act="import" data-en="Load code">Cargar código</button></div>
@@ -953,11 +948,7 @@ function sheetCanvas(){
   cv.width=Wd;cv.height=H;on=true;g.fillStyle=C.bg;g.fillRect(0,0,Wd,H);draw();
   cv._brk=brk;return cv;
 }
-let DLNS;
-const dlReady=(async()=>{try{DLNS=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){DLNS=null}return DLNS})();
 async function saveFile(blob,fname){
-  const dl=DLNS!==undefined?DLNS:await dlReady;
-  if(dl){try{await dl.save({filename:fname,data:blob});return 'saved'}catch(e){const c=e&&e.code;if(c==='declined')return 'declined';if(c==='rate_limited')return 'busy';if(c==='host_unavailable')return 'host';return 'fail'}}
   try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return 'saved'}catch(e){return 'fail'}
 }
 const saveMsg=(r,fname)=>r==='saved'?tx(`Listo: ${fname}.`,`Done: ${fname}.`):r==='declined'?tx('Cancelaste la descarga.','You cancelled the download.'):r==='busy'?tx('Ya hay una descarga esperando tu respuesta; inténtalo en un momento.','A download is already waiting for your answer; try again in a moment.'):r==='host'?tx('Esta app no puede guardar archivos; abre la página en un navegador o en la computadora.','This app cannot save files; open the page in a browser or on a computer.'):tx('No se pudo descargar.','Could not download.');
@@ -1006,7 +997,7 @@ async function exportPdf(msg){
   const fname=fbase()+'.pdf';
   msg.textContent=saveMsg(await saveFile(blob,fname),fname);
 }
-function render(){prune();const k=calc();renderRace(k);renderCls(k);renderScores(k);renderSkills(k);renderSpells(k);renderEquip(k);renderSheet(k);save();if(typeof renderReg==='function')renderReg()}
+function render(){prune();const k=calc();renderRace(k);renderCls(k);renderScores(k);renderSkills(k);renderSpells(k);renderEquip(k);renderSheet(k);save()}
 function fillDetails(){
   $('al').innerHTML=`<option value="">${t('Elige…','Choose…')}</option>`+ALIGN.map(a=>`<option value="${a}"${st.al===a?' selected':''}>${x(a)}</option>`).join('');
   $('nm').value=st.nm;$('pl').value=st.pl;$('notes').value=st.notes;
@@ -1042,7 +1033,6 @@ document.addEventListener('click',e=>{
     try{o=JSON.parse(raw.replace(/^PJ1:/,''))}catch(err){o=null}
     if(!o||typeof o!=='object'){$('codeMsg').textContent=tx('Ese código no es válido. Revisa que lo copiaste completo, desde «PJ1:».','That code is not valid. Check that you copied all of it, starting at “PJ1:”.');return}
     st=sanitize(o);st.docId='';fillDetails();$('codeIn').value='';$('codeMsg').textContent=tx('Personaje cargado: ','Character loaded: ')+(st.nm||tx('sin nombre','no name'))+'.'}
-  else if(a&&a.startsWith('reg')){regAct(a,t);return}
   render();
 });
 document.addEventListener('change',e=>{
@@ -1097,79 +1087,6 @@ function sanitize(o){
 // ---- Modo experto ----
 const UIKEY='creador-pj-ui';
 function setExpert(on){document.body.classList.toggle('expert',on);const b=$('expertBtn');b.setAttribute('aria-pressed',on);b.textContent=on?t('Mostrar explicaciones','Show explanations'):t('Ya sé jugar: ocultar explicaciones','I know how to play: hide explanations');try{localStorage.setItem(UIKEY,on?'1':'0')}catch(e){}}
-// ---- Registro de la mesa (db compartida) ----
-let DB=null,UID='',IS_OWNER=false,CAN_W=false,regArm='';
-const REG={state:'loading',docs:[],err:'',view:'',msg:''};
-const fmtAt=s=>{const d=new Date(s);return isNaN(d)?'—':d.toLocaleString(LANG==='en'?'en-US':'es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
-async function initDb(){
-  const use=window.claude&&window.claude.use;
-  if(typeof use!=='function'){REG.state='none';renderReg();return}
-  const timer=setTimeout(()=>{if(REG.state==='loading'){REG.state='slow';renderReg()}},10000);
-  try{
-    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
-    if(!db){clearTimeout(timer);REG.state='none';renderReg();return}
-    DB=db;
-    if(user){
-      try{UID=String(await user.id()||'')}catch(e){}
-      try{IS_OWNER=typeof user.isOwner==='function'?!!(await user.isOwner()):false}catch(e){}
-      try{CAN_W=typeof user.can==='function'?!!(await user.can('data.write')):true}catch(e){CAN_W=true}
-    }
-    DB.collection('fichas').orderBy('at','desc').onSnapshot(snap=>{
-      clearTimeout(timer);REG.state='ok';REG.err='';
-      REG.docs=snap.docs.map(d=>({...d.data(),id:d.id}));renderReg();
-    },err=>{clearTimeout(timer);REG.state='err';REG.err=String(err&&(err.code||err.message)||err);renderReg()});
-  }catch(e){clearTimeout(timer);REG.state='none';renderReg()}
-}
-function renderReg(){
-  const el=$('reg');if(!el)return;
-  if(REG.state==='none'){el.innerHTML=`<p class="warn">${t('El registro compartido solo funciona al abrir esta página desde su enlace de Claude con tu sesión iniciada. Usa «Copiar ficha» o el código de abajo y mándaselo al DM.','The shared registry only works when this page is opened from its Claude link while signed in. Use “Copy sheet” or the code below and send it to the DM.')}</p>`;return}
-  let h='';
-  if(REG.state==='loading')h+=`<p class="note">${t('Cargando el registro…','Loading the registry…')}</p>`;
-  if(REG.state==='slow')h+=`<p class="warn">${t('El registro está tardando. Puedes seguir creando tu personaje; si no carga, usa el código de abajo.','The registry is taking a while. You can keep building your character; if it does not load, use the code below.')}</p>`;
-  if(REG.state==='err')h+=`<p class="warn">${t('No se pudo leer el registro','Could not read the registry')} (${esc(REG.err)}). ${t('Usa el código de abajo.','Use the code below.')}</p>`;
-  const k=calc(),mine=st.docId&&st.docId===UID;
-  if(DB&&UID){
-    const btns=[];
-    if(!IS_OWNER||!st.docId||mine)btns.push(`<button class="btn pri" data-act="regsave" data-to="self">${REG.docs.some(d=>d.id===UID)?t('Actualizar mi ficha','Update my sheet'):t('Guardar mi ficha','Save my sheet')}</button>`);
-    if(IS_OWNER&&st.docId&&!mine)btns.push(`<button class="btn pri" data-act="regsave" data-to="cur">${t('Actualizar esta ficha','Update this sheet')}</button>`);
-    if(IS_OWNER)btns.push(`<button class="btn" data-act="regsave" data-to="new">${t('Guardar como ficha nueva','Save as a new sheet')}</button>`);
-    h+=`<div class="acts" style="margin-top:0">${btns.join('')}</div>`;
-    if(!CAN_W&&!IS_OWNER)h+=`<p class="note">${t('Puede que tu acceso a esta página sea solo de lectura. Si guardar falla, pídele al DM acceso de colaborador o mándale el código.','Your access to this page may be read-only. If saving fails, ask the DM for contributor access or send them the code.')}</p>`;
-    if(k.miss.length)h+=`<p class="note">${t('Tu ficha todavía tiene pendientes; puedes guardarla igual y terminarla después.','Your sheet still has pending items; you can save it anyway and finish it later.')}</p>`;
-  }
-  if(REG.msg)h+=`<p class="flash">${esc(t(REG.msg[0],REG.msg[1]))}</p>`;
-  const docs=REG.docs;
-  h+=`<h3 class="sph">${t('Fichas de la mesa','Table sheets')} (${docs.length})</h3>`;
-  if(!docs.length&&REG.state==='ok')h+=`<p class="note">${t('Todavía no hay fichas guardadas.','No sheets saved yet.')}</p>`;
-  const lP=t('Personaje','Character'),lR=t('Raza y clase','Race and class'),lC=t('CA','AC'),lH=t('PG','HP'),lS=t('Guardada','Saved');
-  if(docs.length)h+=`<div class="scroll"><table class="reg stack"><thead><tr><th>${lP}</th><th>${lR}</th><th class="n">${lC}</th><th class="n">${lH}</th><th>${lS}</th><th></th></tr></thead><tbody>${docs.map(d=>{
-    const own=d.id===UID,del=IS_OWNER||own;
-    return `<tr><td data-l="${lP}"><b>${esc(d.nm||t('Sin nombre','No name'))}</b><small>${esc(d.pl?t('Jugador: ','Player: ')+d.pl:'')}${own?t(' (tuya)',' (yours)'):''}</small></td><td data-l="${lR}">${esc([d.raza,d.clase].filter(Boolean).join(' · ')||'—')}</td><td class="n" data-l="${lC}">${esc(d.ca??'—')}</td><td class="n" data-l="${lH}">${esc(d.pg??'—')}</td><td data-l="${lS}">${esc(fmtAt(d.at))}</td><td data-l=""><div class="racts"><button class="btn sm" data-act="regview" data-id="${esc(d.id)}" aria-pressed="${REG.view===d.id}">${t('Ver','View')}</button><button class="btn sm" data-act="regopen" data-id="${esc(d.id)}">${t('Abrir en el creador','Open in the creator')}</button>${del?`<button class="btn sm" data-act="regdel" data-id="${esc(d.id)}">${regArm===d.id?t('¿Borrar? Toca otra vez','Delete? Tap again'):t('Borrar','Delete')}</button>`:''}</div></td></tr>${REG.view===d.id?`<tr><td colspan="6"><pre class="view">${esc(d.texto||'')}</pre></td></tr>`:''}`}).join('')}</tbody></table></div>`;
-  el.innerHTML=h;
-}
-async function regSave(to){
-  const k=calc(),d=sheetData(k);
-  const id=to==='self'?UID:to==='cur'?st.docId:'';
-  const ref=id?DB.doc('fichas/'+id):DB.collection('fichas').doc();
-  const body={v:1,nm:st.nm.trim(),pl:st.pl.trim(),raza:k.r?k.r.n:'',clase:k.c?k.c.n:'',ca:d.ac?d.ac[0]:null,pg:d.hp,texto:sheetText(k),estado:JSON.parse(JSON.stringify({...st,docId:'',ex:0})),at:new Date().toISOString(),por:UID};
-  REG.msg=['Guardando…','Saving…'];renderReg();
-  try{await ref.set(body);st.docId=ref.id||id;save();REG.msg=['Ficha guardada. El DM ya la puede ver.','Sheet saved. The DM can see it now.']}
-  catch(e){const c=e&&e.code;
-    if(c==='invalid_argument'||c==='permission_denied'){CAN_W=false;REG.msg=['No tienes permiso para guardar aquí. Pídele al DM acceso de colaborador o mándale el código de ficha.','You do not have permission to save here. Ask the DM for contributor access or send them the sheet code.']}
-    else if(c==='quota_exceeded')REG.msg=['El registro llegó a su límite de espacio. Avísale al DM y mándale el código de ficha.','The registry is out of space. Tell the DM and send them the sheet code.'];
-    else REG.msg=['No se pudo guardar ('+(c||'error')+'). Inténtalo otra vez o usa el código de ficha.','Could not save ('+(c||'error')+'). Try again or use the sheet code.']}
-  renderReg();
-}
-async function regAct(a,el){
-  const id=el.dataset.id;
-  if(a!=='regdel')regArm='';
-  if(a==='regsave'){if(DB)await regSave(el.dataset.to);return}
-  if(a==='regview'){REG.view=REG.view===id?'':id;renderReg();return}
-  if(a==='regopen'){const d=REG.docs.find(o=>o.id===id);if(!d||!d.estado||typeof d.estado!=='object'){REG.msg=['Esa ficha no trae datos para abrir.','That sheet has no data to open.'];renderReg();return}
-    st=sanitize(d.estado);st.docId=(id===UID||IS_OWNER)?id:'';fillDetails();const n=st.nm||t('Sin nombre','No name');REG.msg=['Abriste «'+n+'». Sube para revisarla o editarla.','You opened “'+n+'”. Scroll up to review or edit it.'];render();renderReg();window.scrollTo({top:0,behavior:'smooth'});return}
-  if(a==='regdel'){if(regArm!==id){regArm=id;renderReg();return}
-    regArm='';try{await DB.doc('fichas/'+id).delete();if(st.docId===id){st.docId='';save()}REG.msg=['Ficha borrada.','Sheet deleted.']}catch(e){const c=(e&&e.code)||'error';REG.msg=['No se pudo borrar ('+c+').','Could not delete ('+c+').']}renderReg()}
-}
 function setLang(l){
   LANG=l==='en'?'en':'es';
   try{localStorage.setItem(LKEY,LANG)}catch(e){}
@@ -1179,7 +1096,7 @@ const LKEY='creador-pj-lang';
 try{LANG=localStorage.getItem(LKEY)==='en'?'en':'es'}catch(e){}
 applyLang();
 try{setExpert(localStorage.getItem(UIKEY)==='1')}catch(e){setExpert(false)}
-fillDetails();render();renderReg();initDb();
+fillDetails();render();
 }
 </script>
 </body>
