@@ -64,6 +64,7 @@ Beginners get explanations (glossary, how a turn works, what each condition does
 | `mesa/pantalla.html` | HTML, CSS, JavaScript | Player screen that reads the DM's saved state |
 | `sw.js` | JavaScript | Service worker: pages network-first with offline fallback, icons and fonts cached |
 | `manifest.webmanifest`, `icons/` | JSON, PNG | Installable app (generated icons) |
+| `docs/Guia_de_uso.pdf`, `docs/User_guide.pdf` | PDF | User guide for players and DM (Spanish / English); the header link picks the one for the current language |
 | `netlify.toml` | TOML | Publish settings and security headers; `sw.js` is never cached |
 
 ## How to run

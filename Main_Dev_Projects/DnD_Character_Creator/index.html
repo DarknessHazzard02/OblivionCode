@@ -211,6 +211,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <button class="btn ghost" id="instBtn" hidden data-en="Install as an app (works offline)">Instalar como app (sirve sin internet)</button>
   <button class="btn ghost" data-act="play" id="playBtn" aria-pressed="false">Modo partida: jugar con tu ficha</button>
   <a class="btn ghost" id="mesaLink" href="mesa/" data-en="DM tools: encounters and initiative →">Herramientas del DM: encuentros e iniciativa →</a>
+  <a class="btn ghost" id="guiaLink" href="docs/Guia_de_uso.pdf" data-es-href="docs/Guia_de_uso.pdf" data-en-href="docs/User_guide.pdf" target="_blank" rel="noopener" data-en="User guide (PDF)">Guía de uso (PDF)</a>
 </header>
 <main class="wrap">
   <div id="steps">
@@ -915,6 +916,7 @@ function applyLang(){
   for(const id in PK)swap(PK[id],{0:EN.pk[id][0],1:EN.pk[id][1]});
   document.documentElement.lang=LANG;
   document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.es==null)el.dataset.es=el.innerHTML;el.innerHTML=LANG==='en'?el.dataset.en:el.dataset.es});
+  document.querySelectorAll('[data-en-href]').forEach(el=>{el.href=LANG==='en'?el.dataset.enHref:el.dataset.esHref});
   document.title=t('Creador de personajes','Character creator');
   document.querySelectorAll('[data-act=lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
 }

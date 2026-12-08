@@ -48,6 +48,7 @@ header a.back{color:#cfe3f2;font-weight:600;display:inline-flex;min-height:36px;
 .btn.ghost{background:transparent;color:#eef5fb;border-color:#2f4e6b;margin-top:12px}
 .btn.ghost[aria-pressed=true]{background:#2a5876;border-color:#8fc0dc}
 .langsw .btn{margin:0;min-height:36px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn.warnb{border-color:var(--dead);color:var(--dead)}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 select,input[type=text],input[type=number],input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
@@ -170,6 +171,7 @@ textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);bor
   <h1 data-en="DM tools">Herramientas del DM</h1>
   <p data-en="Set up your group, build an encounter and see how dangerous it is, then run the fight turn by turn. Everything is saved in this browser.">Registra a tu grupo, arma un encuentro y mira qué tan peligroso es; luego lleva el combate turno por turno. Todo se guarda en este navegador.</p>
   <button class="btn ghost" data-act="expert" id="expertBtn" aria-pressed="false">Ya sé dirigir: ocultar explicaciones</button>
+  <a class="btn ghost" id="guiaLink" href="../docs/Guia_de_uso.pdf" data-es-href="../docs/Guia_de_uso.pdf" data-en-href="../docs/User_guide.pdf" target="_blank" rel="noopener" data-en="User guide (PDF)">Guía de uso (PDF)</a>
 </header>
 <main class="wrap">
   <nav class="tabs" role="tablist" aria-label="Secciones">
@@ -518,6 +520,7 @@ function logIt(s){S.cb.log.unshift((S.cb.round?t('R','R')+S.cb.round+': ':'')+s)
 function applyLang(){
   document.documentElement.lang=LANG;
   document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.es==null)el.dataset.es=el.innerHTML;el.innerHTML=LANG==='en'?el.dataset.en:el.dataset.es});
+  document.querySelectorAll('[data-en-href]').forEach(el=>{el.href=LANG==='en'?el.dataset.enHref:el.dataset.esHref});
   document.querySelectorAll('[data-ph]').forEach(el=>{el.placeholder=LANG==='en'?el.dataset.phEn:el.dataset.ph});
   document.querySelectorAll('[data-act=lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
   document.title=t('Herramientas del DM','DM tools');
