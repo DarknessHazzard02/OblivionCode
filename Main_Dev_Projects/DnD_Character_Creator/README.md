@@ -28,6 +28,8 @@ The adventure runs from level 1 to 6. In step 8 the player picks the character's
 - **Concentration:** pick the spell; damage asks for a CON save at DC max(10, half the damage).
 - **Resources:** spell slots (pact slots back on a short rest), class and race features with uses, hit dice. Short and long rest buttons recover what each rest gives back.
 - **Dice:** tap any check, save, skill, initiative or attack to roll d20 + modifier. Advantage/disadvantage applies to the next roll; conditions and exhaustion apply it automatically. Crits double the damage dice; halfling Lucky rerolls 1s.
+- **Spells:** each known spell has a button per slot level. Casting spends the slot, marks concentration and rolls attack, damage or healing (cantrips scale at level 5; higher slots add dice where the SRD says so). Shows the save DC for save spells.
+- **Pouch:** gold to receive or pay (starts with the sheet's gold) and consumables with counters; a potion of healing has a "Drink" button that rolls 2d4+2 and heals you.
 - State lives in the browser under `creador-pj-juego` and resets when the character's class or name changes.
 
 Only SRD rules: no book or adventure text is included.
@@ -39,7 +41,11 @@ Linked from the creator's header. Four tabs, in order:
 1. **Group**: one row per player character (name, level, initiative bonus, AC, max HP, passive Perception, XP). Paste the sheet codes players copy in step 9 of the creator to add or update them in one go; the code carries a `mesa` summary with those numbers. When a player's XP reaches the next level, the page says so.
 2. **Encounter**: pick SRD monsters (CR 0 to 6, with their attacks), and see base XP, the group-size multiplier, adjusted XP, the difficulty (easy, medium, hard, deadly) against the group's XP thresholds, the XP each player earns and how much of the adventuring day it uses. Encounters can be saved and loaded. **Your own monsters**: a form (name, type, CR up to 10, AC, HP, hit dice, initiative, attacks as `Name | bonus | damage`, notes) for anything not on the list; they are saved in the browser and show up marked "custom".
 3. **Combat**: initiative tracker. Monsters roll their own initiative and get average or rolled HP; players type their roll. It tracks turns and rounds, damage, healing and temporary HP, conditions with a duration in rounds (they end at the end of that creature's turn), concentration saves, death saves, and a log. Ending a combat can add the XP to the players (option). Shortcut: N = next turn, P = previous.
-4. **Campaign**: quests with XP, gold and loot; completing one splits the XP among the group and puts the gold and items in the group treasure (with a history). **Backup**: download everything as a JSON file and load it on another device (it asks before replacing).
+4. **Campaign**: session journal; quests with XP, gold and loot; completing one splits the XP among the group and puts the gold and items in the group treasure (with a history). **Backup**: download everything as a JSON file and load it on another device (it asks before replacing).
+
+5. **Improvise**: random encounter for the group at the difficulty you pick (from the SRD list plus your monsters), quick NPC (name, ancestry, job, trait, want, secret), loot by CR band (can go straight to the treasure), weather with its effect, and names. Tables are written for this page.
+
+**Player screen** (`mesa/pantalla.html`, button in the Combat tab): a second window with the turn order, round, conditions, players' HP and how hurt monsters look (no monster HP), plus active quests and the group treasure. It updates itself when the DM changes something.
 
 Every quest, monster and note is text the DM types; the page ships no adventure content.
 
@@ -50,18 +56,24 @@ Beginners get explanations (glossary, how a turn works, what each condition does
 | File | Language | Purpose |
 |---|---|---|
 | `index.html` | HTML, CSS, JavaScript | The character creator in one file: rules data (levels 1 to 6), UI, sheet, export |
-| `mesa/index.html` | HTML, CSS, JavaScript | DM tools: group, encounter difficulty and initiative tracker |
+| `mesa/index.html` | HTML, CSS, JavaScript | DM tools: group, encounters, combat, campaign, improvising |
+| `mesa/pantalla.html` | HTML, CSS, JavaScript | Player screen that reads the DM's saved state |
+| `sw.js` | JavaScript | Service worker: pages network-first with offline fallback, icons and fonts cached |
+| `manifest.webmanifest`, `icons/` | JSON, PNG | Installable app (generated icons) |
+| `netlify.toml` | TOML | Publish settings and security headers; `sw.js` is never cached |
 
 ## How to run
 
-Open `index.html` in a browser. No server needed.
+Open `index.html` in a browser. Offline mode and installing need it served over http(s) (Netlify, or any local server).
+
+- **Install:** on Android/desktop Chrome or Edge, the "Instalar como app" button (or the browser menu). On iPhone: Share → Add to Home Screen. After the first visit everything works without internet.
 
 - Progress is saved in the browser's `localStorage`.
 - Players send their sheet to the DM as a PDF, an image or a sheet code (**Copy code** / **Load code**).
 
 ## Notes
 
-- Fonts load from Google Fonts. Without internet the page still works, using system fonts.
+- Fonts load from Google Fonts and are cached by the service worker after the first visit.
 - Rules content is based on the System Reference Document 5.1 by Wizards of the Coast, under CC-BY-4.0. Dungeons & Dragons is a trademark of Wizards of the Coast; this tool is unofficial and uses no book art.
 - No data files: everything is hard-coded rules text. Monster statistics and conditions are summarized from the SRD 5.1; no adventure content is included.
 

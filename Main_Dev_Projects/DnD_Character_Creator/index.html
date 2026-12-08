@@ -4,6 +4,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1820">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
 <title>Creador de personajes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,6 +21,7 @@
    LAYOUT pasos a la izquierda y ficha fija a la derecha; en teléfono, pasos, luego ficha, con barra resumen abajo */
 :root{color-scheme:light dark;--bg:light-dark(#eef3f7,#08111c);--ink:light-dark(#0f1c2a,#e8f1f8);--mut:light-dark(#53677a,#93a8bb);--card:light-dark(#fff,#0f1c2b);--line:light-dark(#cfdde8,#1f3347);--red:light-dark(#2a5876,#8fc0dc);--redbg:light-dark(#e2eff8,#11293d);--sheet:light-dark(#f8fbfd,#0c1724);--ok:light-dark(#1f6b3a,#6fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -199,6 +204,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <h1 data-en="Character creator">Creador de personajes</h1>
   <p data-en="Choose race, class, ability scores, background, spells and equipment. The sheet fills itself in with everything your character can do, from level 1 to 6, and at the end you save it so the DM can see it.">Elige raza, clase, puntuaciones, trasfondo, conjuros y equipo. La ficha se llena sola con todo lo que tu personaje sabe hacer, de nivel 1 a 6, y al final la guardas para que el DM la vea.</p>
   <button class="btn ghost" data-act="expert" id="expertBtn" aria-pressed="false">Ya sé jugar: ocultar explicaciones</button>
+  <button class="btn ghost" id="instBtn" hidden data-en="Install as an app (works offline)">Instalar como app (sirve sin internet)</button>
   <button class="btn ghost" data-act="play" id="playBtn" aria-pressed="false">Modo partida: jugar con tu ficha</button>
   <a class="btn ghost" id="mesaLink" href="mesa/" data-en="DM tools: encounters and initiative →">Herramientas del DM: encuentros e iniciativa →</a>
 </header>
@@ -1586,7 +1592,7 @@ const COND={
 };
 const cN=c=>t(COND[c][0],COND[c][1]),cD=c=>t(COND[c][2],COND[c][3]);
 const EXH=[['',''],['Desventaja en pruebas de característica.','Disadvantage on ability checks.'],['Velocidad a la mitad.','Speed halved.'],['Desventaja en ataques y salvaciones.','Disadvantage on attacks and saving throws.'],['PG máximos a la mitad.','Hit point maximum halved.'],['Velocidad 0.','Speed 0.'],['Muerte.','Death.']];
-const pBlank=()=>({sig:'',max:null,hp:null,tmp:0,sl:[0,0,0],u:{},hd:0,ds:[0,0],cond:[],exh:0,conc:'',pend:0,log:[],adv:0,last:null});
+const pBlank=()=>({sig:'',max:null,hp:null,tmp:0,sl:[0,0,0],u:{},hd:0,ds:[0,0],cond:[],exh:0,conc:'',pend:0,log:[],adv:0,last:null,gp:null,items:[]});
 let pl;try{pl=JSON.parse(localStorage.getItem(PKEY))}catch(e){pl=null}
 if(!pl||typeof pl!=='object'||Array.isArray(pl))pl=pBlank();
 const pSave=()=>{try{localStorage.setItem(PKEY,JSON.stringify(pl))}catch(e){}};
@@ -1611,6 +1617,64 @@ function resList(k){
   return o;
 }
 const slotRows=ci=>!ci?[]:ci.pact?[[ci.pact,ci.pn,1]]:ci.slots.map((n,i)=>[i+1,n,0]);
+// ---- Conjuros con dados (SRD 5.1) ----
+// [tipo, dados, daño es|en, salvación, mejora por nivel de espacio, instancias, extra]
+// tipo: a = ataque de conjuro, s = salvación, h = cura (+ mod), t = PG temporales propios, x = impacta sin tirada, p = reserva de PG
+const SPM={
+ acido:['s','1d6','ácido|acid','des'],toque:['a','1d8','necrótico|necrotic'],fuego:['a','1d10','fuego|fire'],veneno:['s','1d12','veneno|poison','con'],escarcha:['a','1d8','frío|cold'],agarre:['a','1d8','rayo|lightning'],burla:['s','1d4','psíquico|psychic','sab'],llama:['s','1d8','radiante|radiant','des'],producir:['a','1d8','fuego|fire'],sobrenat:['a','1d10','fuerza|force'],
+ curar:['h','1d8','','','1d8'],palabra:['h','1d4','','','1d4'],saeta:['a','4d6','radiante|radiant','','1d6'],infligir:['a','3d10','necrótico|necrotic','','1d10'],ardientes:['s','3d6','fuego|fire','des','1d6'],onda:['s','2d8','trueno|thunder','con','1d8'],proyectil:['x','1d4+1','fuerza|force','','',3],reprension:['s','2d10','fuego|fire','des','1d10'],falsavida:['t','1d4+4','','','+5'],acidflecha:['a','4d4','ácido|acid','','1d4'],dormir:['p','5d8','','','2d8'],color:['p','6d10','','','2d10'],
+ esfera:['s','2d6','fuego|fire','des','1d6'],calentar:['x','2d8','fuego|fire','','1d8'],rayoluna:['s','2d10','radiante|radiant','con','1d10'],abrasador:['a','2d6','fuego|fire','','',3],romper:['s','3d8','trueno|thunder','con','1d8'],armaespiritual:['a','1d8','fuerza|force','','',1,'m'],hojaflam:['a','3d6','fuego|fire'],plegaria:['h','2d8','','','1d8'],crecerpuas:['x','2d4','perforante|piercing'],
+ relampagos:['s','3d10','rayo|lightning','des','1d10'],bola:['s','8d6','fuego|fire','des','1d6'],relampago:['s','8d6','rayo|lightning','des','1d6'],palabramasiva:['h','1d4','','','1d4'],espiritus:['s','3d8','radiante o necrótico|radiant or necrotic','sab','1d8'],toquevamp:['a','3d6','necrótico|necrotic','','1d6']
+};
+const tyL=s=>s?s.split('|')[LANG==='en'?1:0]:'';
+function knownSpells(k){
+  const tr=[...st.spT.map(s=>[s,'']),...st.spB.map(s=>[s,'']),...k.sp.racial.map(s=>[s,'car']),...st.spE.map(s=>[s,'int'])].filter(([s])=>SP[s]);
+  const lv=[...new Set([...k.sp.fx,...st.sp1,...st.spS])].filter(s=>SP[s]&&SLV[s]>0).sort((a,b)=>SLV[a]-SLV[b]||SP[a][0].localeCompare(SP[b][0])).map(s=>[s,'']);
+  return {tr,lv};
+}
+function castSpell(k,id,abOver,slot){
+  if(!SP[id])return;
+  const lvS=SLV[id]||0,nm=SP[id][0],a=abOver||(k.ci&&k.ci.ab)||'car',mod=k.m[a],atk=k.prof+mod,dc=8+k.prof+mod,notes=[];
+  if(lvS>0){
+    const row=slotRows(k.ci).find(x=>x[0]===slot);
+    if(!row||slot<lvS||pl.sl[slot-1]>=row[1]){toast(esc(t('No te quedan espacios de ese nivel.','You have no slots of that level left.')));return}
+    pl.sl[slot-1]++;notes.push(t(`gastas un espacio de nivel ${slot}`,`you spend a level ${slot} slot`));
+  }
+  if(SP[id][3]){if(pl.conc&&pl.conc!==id)notes.push(t('terminas ','you end ')+SP[pl.conc][0]);pl.conc=id;pl.pend=0;notes.push(t('te concentras','you concentrate'))}
+  const M=SPM[id];
+  if(!M){pLog({l:nm,v:'✓',det:notes.join(' · ')||t('Lanzado. Su efecto está en la descripción.','Cast. Its effect is in the description.')});return}
+  const kind=M[0],upd=M[4]||'',extra=M[6]||'',L=st.lvl,up=lvS>0?slot-lvS:0;let n=M[5]||1;
+  const mm=/^(\d+)d(\d+)([+-]\d+)?$/.exec(M[1]);let cnt=+mm[1];const face=+mm[2];let flat=+(mm[3]||0);
+  if(lvS===0&&L>=5){if(id==='sobrenat')n=2;else cnt*=2}
+  if(up>0){
+    if(upd==='+5')flat+=5*up;
+    else if(upd){const u=/^(\d+)d(\d+)$/.exec(upd);if(u&&+u[2]===face)cnt+=up*(+u[1])}
+    else if(n>1)n+=up;
+    notes.push(t(`mejorado ${up} nivel${up>1?'es':''}`,`upcast ${up} level${up>1?'s':''}`));
+  }
+  if(extra==='m'||kind==='h')flat+=mod;
+  if(id==='sobrenat'&&st.inv.includes('agonizante'))flat+=k.m.car;
+  const roll=crit=>{const c=cnt*(crit?2:1),ds=Array.from({length:c},()=>rnd(face));return{v:Math.max(0,ds.reduce((x,y)=>x+y,0)+flat),det:`${c}d${face} [${ds.join(', ')}]${flat?' '+sg(flat):''}`}};
+  const parts=[],dets=[];let total=0,anyHit=false;
+  for(let i=0;i<n;i++){
+    if(kind==='a'){
+      const Rr=d20Roll(k,'sp',a),hit=Rr.nat+atk,crit=Rr.nat===20,miss=Rr.nat===1;const D=miss?null:roll(crit);
+      if(D){total+=D.v;anyHit=true}
+      parts.push(`${n>1?'#'+(i+1)+' ':''}${t('ataque','attack')} ${hit}${crit?' '+t('¡crítico!','crit!'):miss?' '+t('falla seguro','automatic miss'):''}${D?' → '+D.v:''}`);
+      dets.push(`d20 (${Rr.r.join(', ')}) ${sg(atk)}${Rr.notes.length?' · '+Rr.notes.join(' · '):''}${D?' · '+D.det:''}`);
+    }else{const D=roll(false);total+=D.v;dets.push(D.det);if(n>1)parts.push(String(D.v))}
+  }
+  const ty=tyL(M[2]);let v=String(total),x='';
+  if(kind==='a')x=parts.join(' · ')+(anyHit&&ty?' · '+ty:'')+t(' · acierta si iguala o supera su CA',' · hits if it meets or beats its AC');
+  else if(kind==='s')x=t(`salvación de ${ABS[M[3]]} CD ${dc}`,`DC ${dc} ${ABS[M[3]]} save`)+' · '+ty+' · '+(lvS===0?t('nada si la supera','nothing on a success'):t('mitad si la supera','half on a success'));
+  else if(kind==='x')x=(n>1?parts.join(' + ')+' · ':'')+ty+' · '+t('impacta sin tirar ataque','hits without an attack roll');
+  else if(kind==='h'){v='+'+total;x=t('PG que recupera el objetivo','HP the target regains')}
+  else if(kind==='t'){pl.tmp=Math.max(pl.tmp,total);x=t('PG temporales para ti','temporary HP for you')}
+  else if(kind==='p')x=t('PG de criaturas afectadas, de la más débil a la más fuerte','HP of creatures affected, weakest first');
+  pLog({l:nm,v,x,det:[...notes,...dets].join(' · ')});
+}
+const POT=/poci[oó]n de curaci[oó]n|potion of healing/i;
+const QUICK=[['Poción de curación','Potion of healing',1],['Flechas','Arrows',20],['Virotes','Crossbow bolts',20],['Raciones','Rations',10],['Antorchas','Torches',10]];
 function concSpells(k){
   return [...new Set([...st.spT,...st.spE,...st.spB,...st.sp1,...st.spS,...k.sp.fx])].filter(s=>SP[s]&&SP[s][3]);
 }
@@ -1618,7 +1682,9 @@ function pNorm(k,d){
   const sig=st.cls+'|'+st.nm.trim();
   if(pl.sig!==sig){pl=pBlank();pl.sig=sig}
   const b=pBlank();
-  for(const f of ['sl','ds','cond','log'])if(!Array.isArray(pl[f]))pl[f]=b[f];
+  for(const f of ['sl','ds','cond','log','items'])if(!Array.isArray(pl[f]))pl[f]=b[f];
+  if(!Number.isInteger(pl.gp))pl.gp=Math.max(0,Math.floor(Number(d.gold)||0));pl.gp=cInt(pl.gp,0,9999999);
+  pl.items=pl.items.filter(i=>i&&typeof i.n==='string'&&i.n.trim()).slice(0,40).map(i=>({n:i.n.trim().slice(0,40),q:cInt(i.q,0,999)}));
   if(!pl.u||typeof pl.u!=='object'||Array.isArray(pl.u))pl.u={};
   const max=d.hp||0;
   if(!Number.isInteger(pl.hp))pl.hp=max;
@@ -1766,8 +1832,23 @@ function renderPlay(k){
   <div class="res"><span>${t('Agotamiento','Exhaustion')}<small>${pl.exh?t('Nivel ','Level ')+pl.exh+': '+t(EXH[pl.exh][0],EXH[pl.exh][1]):t('Sin agotamiento','No exhaustion')}</small></span><span class="row"><button class="btn sm" data-pa="exh" data-v="-1" aria-label="${t('Bajar','Lower')}"${pl.exh?'':' disabled'}>−</button><b>${pl.exh}</b><button class="btn sm" data-pa="exh" data-v="1" aria-label="${t('Subir','Raise')}"${pl.exh>=6?' disabled':''}>+</button></span></div>
   ${pl.cond.length?`<ul class="cdesc">${pl.cond.map(cc=>`<li><b>${cN(cc)}.</b> ${cD(cc)}</li>`).join('')}</ul>`:''}<p class="note newbie">${t('Las que cambian tus tiradas (envenenado, asustado, derribado, apresado, cegado, invisible, aturdido, paralizado, agotamiento) ya se aplican solas al tirar.','The ones that change your rolls (poisoned, frightened, prone, restrained, blinded, invisible, stunned, paralyzed, exhaustion) are applied automatically when you roll.')}</p></section>`;
   // Conjuros y rasgos
-  const S=d.spells;
-  if(S.tr.length||S.lv.length)h+=`<section class="pcard"><h3>${t('Conjuros','Spells')}</h3><div class="small">${S.tr.length?`<p><b>${t('Trucos','Cantrips')}:</b> ${S.tr.join(', ')}</p>`:''}${S.lv.map(([n,a])=>`<p><b>${lvT(n)}:</b> ${a.join(', ')}</p>`).join('')}</div><p class="note">${t('La descripción de cada conjuro está en el paso 5 de la ficha.','Each spell is described in step 5 of the sheet.')}</p></section>`;
+  const KS=knownSpells(k),srows=slotRows(k.ci);
+  if(KS.tr.length||KS.lv.length){
+    const left=lv=>{const r=srows.find(x=>x[0]===lv);return r?r[1]-pl.sl[lv-1]:0};
+    const maxSl=srows.length?Math.max(...srows.map(r=>r[0])):0;
+    const row=([s,ab])=>{const M=SPM[s],lvS=SLV[s]||0;
+      const info=[SP[s][1],SP[s][2],SP[s][3]?t('concentración','concentration'):'',M?M[1]+(M[2]?' '+tyL(M[2]):''):''].filter(Boolean).join(' · ');
+      const btn=lvS===0?`<button class="btn sm" data-pa="cast" data-s="${s}" data-ab="${ab}">${t('Lanzar','Cast')}</button>`:
+        Array.from({length:Math.max(0,maxSl-lvS+1)},(_,i)=>lvS+i).filter(l=>srows.some(r=>r[0]===l)).map(l=>`<button class="btn sm" data-pa="cast" data-s="${s}" data-sl="${l}"${left(l)>0?'':' disabled'} aria-label="${esc(SP[s][0])}: ${lvT(l)}">${t('Nv ','Lv ')+l}</button>`).join('')||`<small>${t('sin espacios','no slots')}</small>`;
+      return `<div class="res"><span><b>${esc(SP[s][0])}</b><small>${esc(info)}</small><small class="newbie">${esc(SP[s][4])}</small></span><span class="row">${btn}</span></div>`};
+    h+=`<section class="pcard"><h3>${t('Conjuros','Spells')}</h3>${d.cast?`<p class="small" style="margin:0 0 6px">${t('Ataque de conjuro','Spell attack')} <b>${sg(d.cast.at)}</b> · ${t('CD','DC')} <b>${d.cast.dc}</b></p>`:''}<p class="note newbie">${t('«Nv 1», «Nv 2»… lanza el conjuro con un espacio de ese nivel: lo gasta, tira el daño o la curación y, si es de concentración, la marca. Con un espacio más alto, el conjuro suele ganar dados.','“Lv 1”, “Lv 2”… casts the spell with a slot of that level: it spends the slot, rolls the damage or healing and, if it needs concentration, marks it. A higher slot usually adds dice.')}</p>${KS.tr.length?`<h4>${t('Trucos','Cantrips')}</h4>${KS.tr.map(row).join('')}`:''}${KS.lv.length?`<h4>${t('Con espacio','With a slot')}</h4>${KS.lv.map(row).join('')}`:''}</section>`;
+  }
+  // Bolsa e inventario
+  h+=`<section class="pcard"><h3>${t('Bolsa','Pouch')}</h3><div class="hpbig" style="font-size:40px">${pl.gp}<span> ${t('po','gp')}</span></div>
+  <div class="row"><label for="pGp" class="small">${t('Oro','Gold')}</label><input type="number" id="pGp" min="1" max="100000" inputmode="numeric"><button class="btn" data-pa="gp" data-v="1">${t('Recibir','Receive')}</button><button class="btn" data-pa="gp" data-v="-1">${t('Pagar','Pay')}</button></div>
+  <h4>${t('Consumibles','Consumables')}</h4>${pl.items.length?pl.items.map((it,i)=>`<div class="res"><span>${esc(it.n)}<small>${t('quedan','left')} ${it.q}</small></span><span class="row">${POT.test(it.n)?`<button class="btn sm pri" data-pa="drink" data-i="${i}"${it.q?'':' disabled'}>${t('Beber (2d4+2)','Drink (2d4+2)')}</button>`:''}<button class="btn sm" data-pa="itq" data-i="${i}" data-v="-1"${it.q?'':' disabled'} aria-label="${t('Usar uno de','Use one')} ${esc(it.n)}">−</button><button class="btn sm" data-pa="itq" data-i="${i}" data-v="1" aria-label="${t('Uno más de','One more')} ${esc(it.n)}">+</button><button class="btn sm" data-pa="itdel" data-i="${i}" aria-label="${t('Quitar','Remove')} ${esc(it.n)}">✕</button></span></div>`).join(''):`<p class="note">${t('Anota lo que se gasta: pociones, flechas, raciones.','Write down what gets used up: potions, arrows, rations.')}</p>`}
+  <div class="row" style="margin-top:8px"><input type="text" id="pIt" maxlength="40" placeholder="${t('Otro objeto','Another item')}" aria-label="${t('Nombre del objeto','Item name')}" style="flex:1;min-width:140px"><input type="number" id="pItQ" min="1" max="999" value="1" aria-label="${t('Cantidad','Quantity')}" style="width:80px"><button class="btn sm" data-pa="itadd">${t('Agregar','Add')}</button></div>
+  <div class="row" style="margin-top:8px">${QUICK.map((q,i)=>`<button class="btn sm" data-pa="quick" data-i="${i}">+ ${t(q[0],q[1])}${q[2]>1?' ×'+q[2]:''}</button>`).join('')}</div></section>`;
   h+=`<section class="pcard"><h3>${t('Rasgos','Traits')}</h3><details><summary>${t('Ver todos tus rasgos','See all your traits')} (${d.traits.length})</summary><ul class="traits small">${d.traits.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')}</ul></details></section>`;
   h+='</div>';
   el.innerHTML=h;
@@ -1796,6 +1877,15 @@ document.addEventListener('click',e=>{
   else if(a==='long')rest(k,true);
   else if(a==='exh')pl.exh=Math.min(6,Math.max(0,pl.exh+(+b.dataset.v)));
   else if(a==='clearlog'){pl.log=[];pl.last=null}
+  else if(a==='cast')castSpell(k,b.dataset.s,b.dataset.ab,parseInt(b.dataset.sl,10)||0);
+  else if(a==='gp'){const v=parseInt(($('pGp')||{}).value,10);if(!(v>0&&v<=100000)){toast(tx('Escribe una cantidad de oro.','Type an amount of gold.'));return}
+    if(b.dataset.v==='-1'&&v>pl.gp){toast(tx(`No alcanza: tienes ${pl.gp} po.`,`Not enough: you have ${pl.gp} gp.`));return}
+    pl.gp+=b.dataset.v==='-1'?-v:v;pLog({l:tx('Bolsa','Pouch'),v:(b.dataset.v==='-1'?'−':'+')+v,det:tx(`Quedan ${pl.gp} po.`,`${pl.gp} gp left.`)})}
+  else if(a==='itadd'||a==='quick'){let n,q;if(a==='quick'){const Q=QUICK[+b.dataset.i];if(!Q)return;n=tx(Q[0],Q[1]);q=Q[2]}else{n=(($('pIt')||{}).value||'').trim().slice(0,40);q=Math.min(999,Math.max(1,parseInt(($('pItQ')||{}).value,10)||1));if(!n){toast(tx('Escribe el nombre del objeto.','Type the item name.'));return}}
+    const it=pl.items.find(x=>x.n.toLowerCase()===n.toLowerCase());if(it)it.q=Math.min(999,it.q+q);else if(pl.items.length<40)pl.items.push({n,q});else{toast(tx('Máximo 40 objetos.','At most 40 items.'));return}}
+  else if(a==='itq'){const it=pl.items[+b.dataset.i];if(it)it.q=Math.min(999,Math.max(0,it.q+(+b.dataset.v)))}
+  else if(a==='itdel'){pl.items.splice(+b.dataset.i,1)}
+  else if(a==='drink'){const it=pl.items[+b.dataset.i];if(it&&it.q>0){it.q--;const r1=rnd(4),r2=rnd(4),g=r1+r2+2;heal(g);pl.last.l=tx('Poción de curación','Potion of healing');pl.last.det=`2d4 [${r1}, ${r2}] +2 · `+pl.last.det;pl.log[0]=pl.last}}
   pSave();renderPlay(k);
 });
 document.addEventListener('change',e=>{
@@ -1847,6 +1937,13 @@ applyLang();
 try{setExpert(localStorage.getItem(UIKEY)==='1')}catch(e){setExpert(false)}
 try{setPlay(localStorage.getItem(MKEY)==='1')}catch(e){setPlay(false)}
 fillDetails();render();
+// ---- Sin internet: service worker ----
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
+// ---- Instalar como app ----
+let instEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('instBtn').hidden=false});
+window.addEventListener('appinstalled',()=>{instEv=null;$('instBtn').hidden=true});
+$('instBtn').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('instBtn').hidden=true});
 }
 </script>
 </body>

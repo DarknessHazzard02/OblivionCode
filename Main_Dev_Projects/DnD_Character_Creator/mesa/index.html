@@ -4,6 +4,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1820">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
 <title>Herramientas del DM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +20,7 @@
    TYPE Cinzel para títulos, Source Sans 3 para texto
    LAYOUT una columna con pestañas; en escritorio, el encuentro en dos columnas */
 :root{color-scheme:light dark;--bg:light-dark(#eef3f7,#08111c);--ink:light-dark(#0f1c2a,#e8f1f8);--mut:light-dark(#53677a,#93a8bb);--card:light-dark(#fff,#0f1c2b);--line:light-dark(#cfdde8,#1f3347);--red:light-dark(#2a5876,#8fc0dc);--redbg:light-dark(#e2eff8,#11293d);--ok:light-dark(#1f6b3a,#6fd39a);--mid:light-dark(#8a6a00,#e2c15a);--hard:light-dark(#a8510f,#f0a060);--dead:light-dark(#b3142e,#ff7a8c)}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -171,6 +176,7 @@ textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);bor
     <button class="btn" role="tab" data-act="tab" data-t="encuentro" id="tab-encuentro" aria-controls="p-encuentro" data-en="2. Encounter">2. Encuentro</button>
     <button class="btn" role="tab" data-act="tab" data-t="combate" id="tab-combate" aria-controls="p-combate" data-en="3. Combat">3. Combate</button>
     <button class="btn" role="tab" data-act="tab" data-t="campana" id="tab-campana" aria-controls="p-campana" data-en="4. Campaign">4. Campaña</button>
+    <button class="btn" role="tab" data-act="tab" data-t="ideas" id="tab-ideas" aria-controls="p-ideas" data-en="5. Improvise">5. Improvisar</button>
   </nav>
 
   <!-- ===== Grupo ===== -->
@@ -250,6 +256,8 @@ textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);bor
     </div>
     <div class="step">
       <h2 data-en="Initiative">Iniciativa</h2>
+      <div class="acts" style="margin:0 0 10px"><button class="btn" data-act="screen" data-en="Open the player screen">Abrir pantalla para jugadores</button></div>
+      <p class="hint" data-en="A second window with the turn order and how the monsters look, without their HP. Put it on another screen or on the TV; it updates on its own.">Una segunda ventana con el orden de turnos y cómo se ven los monstruos, sin sus PG. Ponla en otra pantalla o en la tele: se actualiza sola.</p>
       <p class="hint" data-en="Players roll their own d20 + initiative and tell you the total: type it in their box. Monsters are rolled for you. Shortcut: N = next turn, P = previous.">Los jugadores tiran su d20 + iniciativa y te dicen el total: escríbelo en su casilla. A los monstruos los tira la página. Atajo: N = siguiente turno, P = anterior.</p>
       <div class="tool" id="tool"></div>
       <div id="turnInfo" aria-live="polite"></div>
@@ -279,6 +287,31 @@ textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);bor
     </div>
   </section>
 
+  <!-- ===== Improvisar ===== -->
+  <section id="p-ideas" role="tabpanel" aria-labelledby="tab-ideas" hidden>
+    <div class="step newbie">
+      <h2 data-en="When the players go off script">Cuando los jugadores se salen del guion</h2>
+      <p class="lead" data-en="Each button gives you an idea in a second. Use it as it is or change it: you are the DM.">Cada botón te da una idea en un segundo. Úsala tal cual o cámbiala: el DM eres tú.</p>
+    </div>
+    <div class="step">
+      <h2 data-en="Random encounter">Encuentro al azar</h2>
+      <p class="hint" data-en="Picks monsters from the list (yours included) until it reaches the difficulty you choose for your group. Then you can adjust it in “2. Encounter”.">Elige monstruos de la lista (los tuyos también) hasta llegar a la dificultad que elijas para tu grupo. Luego lo ajustas en «2. Encuentro».</p>
+      <div class="fgrid">
+        <label><span data-en="Difficulty">Dificultad</span><select id="gDiff"></select></label>
+        <label><span data-en="Type">Tipo</span><select id="gTy"></select></label>
+      </div>
+      <div class="acts"><button class="btn pri" data-act="genc" data-en="Make an encounter">Armar encuentro</button></div>
+      <div id="gEncMsg" aria-live="polite"></div>
+    </div>
+    <div class="step">
+      <h2 data-en="Quick ideas">Ideas rápidas</h2>
+      <div class="acts" style="margin-top:0"><button class="btn" data-act="gnpc" data-en="Character (NPC)">Personaje (PNJ)</button><button class="btn" data-act="gloot" data-en="Loot">Botín</button><button class="btn" data-act="gweather" data-en="Weather">Clima</button><button class="btn" data-act="gname" data-en="5 names">5 nombres</button></div>
+      <div class="fgrid" style="margin-top:10px"><label><span data-en="Loot: CR of the defeated">Botín: VD de los vencidos</span><select id="gCr"><option value="0" data-en="0 to 4">0 a 4</option><option value="5" data-en="5 to 10">5 a 10</option></select></label></div>
+      <div id="gOut" aria-live="polite"></div>
+      <p class="note newbie" data-en="Tables written for this page, not taken from any book.">Tablas escritas para esta página, no salen de ningún libro.</p>
+    </div>
+  </section>
+
   <!-- ===== Campaña ===== -->
   <section id="p-campana" role="tabpanel" aria-labelledby="tab-campana" hidden>
     <div class="step newbie">
@@ -298,6 +331,14 @@ textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);bor
       <div class="acts"><button class="btn pri" data-act="qadd" data-en="Add quest">Agregar misión</button></div>
       <div id="qMsg" aria-live="polite"></div>
       <div id="qList"></div>
+    </div>
+    <div class="step">
+      <h2 data-en="Session journal">Diario de sesiones</h2>
+      <p class="hint" data-en="What happened, who they met, what is pending. Read it before the next session.">Qué pasó, a quién conocieron, qué quedó pendiente. Léelo antes de la siguiente sesión.</p>
+      <label for="jTx" class="sr" data-en="Journal entry">Entrada del diario</label>
+      <textarea id="jTx" rows="4" maxlength="2000"></textarea>
+      <div class="acts"><button class="btn pri" data-act="jadd" data-en="Save entry">Guardar entrada</button></div>
+      <div id="jList"></div>
     </div>
     <div class="step">
       <h2 data-en="Group treasure">Tesoro del grupo</h2>
@@ -430,8 +471,8 @@ const cName=k=>COND[k]?t(COND[k][0],COND[k][1]):k;
 const cDesc=k=>COND[k]?t(COND[k][2],COND[k][3]):'';
 
 // ---- Estado ----
-const DEF=()=>({party:[],enc:[],saved:[],cm:[],quests:[],tre:{gp:0,items:[],log:[]},cb:{list:[],turn:-1,round:0,log:[]},opt:{hp:'avg',rep:true,pc:false,xp:true},tab:'grupo'});
-const TABS=['grupo','encuentro','combate','campana'];
+const DEF=()=>({party:[],enc:[],saved:[],cm:[],quests:[],notes:[],tre:{gp:0,items:[],log:[]},cb:{list:[],turn:-1,round:0,log:[]},opt:{hp:'avg',rep:true,pc:false,xp:true},tab:'grupo'});
+const TABS=['grupo','encuentro','combate','campana','ideas'];
 let S=DEF();
 const UI={q:'',cr:'all',ty:'all',arm:'',msg:'',cmEdit:'',pend:null};
 // ---- Monstruos propios: se guardan en S.cm y se registran en MON con id c_… ----
@@ -453,6 +494,7 @@ function clean(o){
   s.cm=cleanCM(o.cm);regCM(s.cm);
   s.party=(Array.isArray(o.party)?o.party:[]).slice(0,12).filter(p=>p&&typeof p==='object').map(p=>({id:Sx(p.id,24)||uid(),nm:Sx(p.nm,40),lv:N(p.lv,1,1,20),ini:N(p.ini,0,-5,15),ca:N(p.ca,10,1,30),pg:N(p.pg,8,1,999),xp:N(p.xp,0,0,999999),pp:p.pp==null||p.pp===''?null:N(p.pp,10,1,40)}));
   s.quests=(Array.isArray(o.quests)?o.quests:[]).filter(q=>q&&typeof q==='object'&&typeof q.nm==='string').slice(0,60).map(q=>({id:Sx(q.id,24)||uid(),nm:q.nm.slice(0,60),xp:N(q.xp,0,0,100000),gp:N(q.gp,0,0,100000),loot:Sx(q.loot,400),nt:Sx(q.nt,400),done:q.done?Sx(q.done,40)||'?':''}));
+  s.notes=(Array.isArray(o.notes)?o.notes:[]).filter(n=>n&&typeof n==='object'&&typeof n.tx==='string'&&n.tx.trim()).slice(0,200).map(n=>({id:Sx(n.id,24)||uid(),d:Sx(n.d,40),tx:n.tx.slice(0,2000)}));
   const tr=o.tre&&typeof o.tre==='object'?o.tre:{};
   s.tre={gp:N(tr.gp,0,0,9999999),items:(Array.isArray(tr.items)?tr.items:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,100).map(x=>x.slice(0,80)),log:(Array.isArray(tr.log)?tr.log:[]).filter(x=>typeof x==='string').slice(0,30).map(x=>x.slice(0,200))};
   s.enc=cleanItems(o.enc);
@@ -786,15 +828,75 @@ function backupRead(file){
   r.onload=()=>backupParse(String(r.result));
   r.readAsText(file);
 }
-function renderAll(){renderParty();renderMonList();renderCM();renderEncSide();renderCombat();renderCamp();showTab(S.tab)}
+// ---- Diario ----
+function renderJournal(){
+  $('jList').innerHTML=S.notes.length?`<ul class="quests" style="margin-top:12px">${S.notes.map(n=>`<li class="quest"><small>${esc(n.d)}</small><p>${esc(n.tx)}</p><div class="acts" style="margin-top:4px"><button class="btn sm" data-act="jdel" data-id="${esc(n.id)}">${UI.arm==='jdel'+n.id?t('¿Borrar? Toca otra vez','Delete? Tap again'):t('Borrar','Delete')}</button></div></li>`).join('')}</ul>`:`<p class="note">${t('Todavía no hay entradas.','No entries yet.')}</p>`;
+}
+// ---- Improvisar: tablas propias de esta página ----
+const pick=a=>a[d(a.length)-1];
+const SYL={a:['Al','Bra','Cor','Da','El','Fen','Gar','Hal','Ir','Jor','Ka','Lis','Mor','Nai','Or','Pel','Quin','Ros','Sel','Tam','Ul','Var','Wen','Yer','Zan'],b:['a','e','i','o','u','ae','ia','or','an','el','is','un'],c:['n','r','th','dor','wen','mir','las','ric','ra','na','ven','dil','sa','ron','lia','grim','da','nor']};
+const genName=()=>{const n=pick(SYL.a)+(d(3)===1?pick(SYL.b):'')+pick(SYL.c);return n};
+const RACE=[['humano','human'],['humana','human'],['enano','dwarf'],['enana','dwarf'],['elfo','elf'],['elfa','elf'],['mediano','halfling'],['mediana','halfling'],['gnomo','gnome'],['gnoma','gnome'],['semielfo','half-elf'],['semiorco','half-orc'],['tiflin','tiefling'],['dracónido','dragonborn']];
+const JOB=[['tabernero','innkeeper'],['herrera','blacksmith'],['guardia del camino','road guard'],['comerciante ambulante','traveling merchant'],['pescador','fisher'],['sacerdotisa de un templo pequeño','priestess of a small temple'],['cazador','hunter'],['minera','miner'],['granjero','farmer'],['juglar','minstrel'],['curandera','healer'],['mensajero','courier'],['ladrón de poca monta','petty thief'],['vieja soldado','old soldier'],['aprendiz de mago','wizard apprentice'],['contrabandista','smuggler']];
+const TRAIT=[['habla demasiado rápido','talks too fast'],['no mira a los ojos','avoids eye contact'],['se ríe de sus propios chistes','laughs at their own jokes'],['siempre está comiendo algo','is always eating something'],['desconfía de los magos','distrusts wizards'],['colecciona botones','collects buttons'],['cita refranes para todo','has a saying for everything'],['tiene una cicatriz de la que no habla','has a scar they never talk about'],['es exageradamente amable','is exaggeratedly kind'],['susurra cuando está nervioso','whispers when nervous'],['regatea por todo','haggles over everything'],['huele a humo y hierbas','smells of smoke and herbs']];
+const WANT=[['pagar una deuda antes de fin de mes','to pay off a debt before the month ends'],['encontrar a un familiar desaparecido','to find a missing relative'],['que alguien escolte su carreta','someone to escort their cart'],['vengarse de unos bandidos','revenge on some bandits'],['vender algo que no es suyo','to sell something that is not theirs'],['salir del pueblo sin que lo vean','to leave town unseen'],['recuperar una herramienta robada','to get back a stolen tool'],['impresionar a alguien importante','to impress someone important'],['que nadie descubra su secreto','that nobody finds out their secret'],['conseguir medicina para su hijo','medicine for their child']];
+const SECRET=[['debe dinero a gente peligrosa','owes money to dangerous people'],['vio algo raro en el bosque anoche','saw something strange in the woods last night'],['es más rico de lo que aparenta','is richer than they look'],['trabaja para alguien que no nombra','works for someone they won\'t name'],['tiene un mapa que no sabe leer','has a map they cannot read'],['no es quien dice ser','is not who they claim to be'],['escondió algo bajo su cama','hid something under their bed'],['sabe un atajo que nadie conoce','knows a shortcut nobody else does']];
+const TRINK=[['un anillo de cobre con una runa','a copper ring with a rune'],['una carta a medio escribir','a half-written letter'],['un frasco con un líquido brillante','a vial of glowing liquid'],['un dado de hueso tallado','a carved bone die'],['una llave sin cerradura conocida','a key to no known lock'],['un mapa rasgado','a torn map'],['un colmillo con agujero para colgar','a tooth with a hole for a string'],['una medalla de una guerra olvidada','a medal from a forgotten war'],['una flauta pequeña','a small flute'],['una piedra que siempre está tibia','a stone that is always warm']];
+const GEMS=[['una gema azul','a blue gem'],['una perla','a pearl'],['un ópalo pequeño','a small opal'],['una amatista','an amethyst']];
+const WX=[['Despejado y fresco','Clear and cool','Buen día para viajar.','A good day to travel.'],['Nublado','Overcast','Nada cambia.','Nothing changes.'],['Lluvia ligera','Light rain','Las huellas se borran; fuegos difíciles de encender.','Tracks wash away; fires are hard to light.'],['Aguacero','Downpour','Zona ligeramente oscurecida: desventaja en Percepción que depende de la vista o el oído.','Lightly obscured: disadvantage on Perception that relies on sight or hearing.'],['Niebla espesa','Thick fog','Zona muy oscurecida más allá de unos metros.','Heavily obscured beyond a few feet.'],['Viento fuerte','Strong wind','Desventaja en ataques a distancia con armas; apaga llamas abiertas.','Disadvantage on ranged weapon attacks; puts out open flames.'],['Calor sofocante','Sweltering heat','Sin agua, salvaciones de CON contra el agotamiento.','Without water, CON saves against exhaustion.'],['Frío intenso','Bitter cold','Sin abrigo, salvaciones de CON contra el agotamiento.','Without warm clothes, CON saves against exhaustion.'],['Tormenta eléctrica','Thunderstorm','Truenos que tapan los ruidos; rayos cerca de lo más alto.','Thunder covers noises; lightning near the tallest things.'],['Nevada','Snowfall','Terreno difícil fuera del camino.','Difficult terrain off the road.']];
+const tp=a=>t(a[0],a[1]);
+function gOut(html){$('gOut').innerHTML=`<div class="warn" style="margin-top:12px">${html}</div>`}
+function genNpc(){gOut(`<b>${esc(genName())}</b>, ${esc(tp(pick(RACE)))} · ${esc(tp(pick(JOB)))}<ul><li><b>${t('Rasgo','Trait')}:</b> ${esc(tp(pick(TRAIT)))}</li><li><b>${t('Quiere','Wants')}:</b> ${esc(tp(pick(WANT)))}</li><li><b>${t('Secreto','Secret')}:</b> ${esc(tp(pick(SECRET)))}</li></ul>`)}
+function genLoot(){
+  const hi=$('gCr').value==='5',r=[];
+  let gp=0;for(let i=0;i<(hi?4:2);i++)gp+=d(6);gp*=hi?10:1;r.push(`${gp} ${t('po','gp')}`);
+  if(d(4)===1||hi&&d(2)===1)r.push(tp(pick(TRINK)));
+  if(hi&&d(2)===1)r.push(t('Poción de curación','Potion of healing'));
+  if(hi&&d(3)===1)r.push(tp(pick(GEMS))+` (${d(4)*25} ${t('po','gp')})`);
+  gOut(`<b>${t('Botín','Loot')}:</b> ${r.map(esc).join(' · ')}<div class="acts"><button class="btn sm" data-act="gloot2" data-g="${gp}" data-i="${esc(JSON.stringify(r.slice(1)))}">${t('Mandar al tesoro del grupo','Send to the group treasure')}</button></div>`);
+}
+function genWeather(){const w=pick(WX);gOut(`<b>${esc(t(w[0],w[1]))}.</b> ${esc(t(w[2],w[3]))}`)}
+function genNames(){gOut(Array.from({length:5},genName).map(esc).join(' · '))}
+function genEnc(){
+  if(!S.party.length){$('gEncMsg').innerHTML=`<p class="warn">${t('Primero registra a tu grupo en «1. Grupo».','First add your group in “1. Group”.')}</p>`;return}
+  const goal=+$('gDiff').value,ty=$('gTy').value,base=encCalc([]),lo=base.th[goal],hi=goal<3?base.th[goal+1]-1:base.th[3]*1.5;
+  const maxLv=Math.max(...S.party.map(p=>p.lv));
+  const pool=Object.values(MON).filter(m=>(ty==='all'||m.ty===ty)&&XP[m.cr]<=hi&&m.cr<=Math.max(1,maxLv));
+  if(!pool.length){$('gEncMsg').innerHTML=`<p class="warn">${t('No hay monstruos de ese tipo que quepan en esa dificultad.','No monsters of that type fit that difficulty.')}</p>`;return}
+  let best=null;
+  for(let tries=0;tries<300;tries++){
+    const items=[];const main=pick(pool);items.push({m:main.id,q:1});
+    for(let g=0;g<12;g++){const r=encCalc(items);if(r.adj>=lo)break;const m=d(3)===1?pick(pool):MON[items[0].m];const it=items.find(i=>i.m===m.id);if(it)it.q++;else items.push({m:m.id,q:1});if(encCalc(items).adj>hi){if(it)it.q--;else items.pop();break}}
+    const r=encCalc(items);if(r.adj>=lo&&r.adj<=hi){best=items.filter(i=>i.q>0);break}
+  }
+  if(!best){$('gEncMsg').innerHTML=`<p class="warn">${t('No salió una combinación justa; prueba otro tipo u otra dificultad.','No fair mix came out; try another type or difficulty.')}</p>`;return}
+  S.enc=best;save();renderEncSide();renderMonList();
+  const r=encCalc(best);
+  $('gEncMsg').innerHTML=`<p class="flash">${best.map(i=>esc(mName(MON[i.m]))+' ×'+i.q).join(', ')} · ${t('XP ajustada','adjusted XP')} ${r.adj} · ${esc(r.lvl<0?t('Trivial','Trivial'):t(DIFF[r.lvl][0],DIFF[r.lvl][1]))}</p><div class="acts"><button class="btn sm" data-act="tab" data-t="encuentro">${t('Verlo en «2. Encuentro»','See it in “2. Encounter”')}</button></div>`;
+}
+function fillGen(){
+  const dv=$('gDiff').value||'1',ty=$('gTy').value||'all';
+  $('gDiff').innerHTML=DIFF.map((x,i)=>`<option value="${i}">${esc(t(x[0],x[1]))}</option>`).join('');$('gDiff').value=dv;
+  $('gTy').innerHTML=`<option value="all">${t('Todos','All')}</option>`+Object.keys(TY).map(k=>`<option value="${k}">${esc(t(TY[k][0],TY[k][1]))}</option>`).join('');$('gTy').value=ty;
+}
+function renderAll(){fillGen();renderParty();renderMonList();renderCM();renderEncSide();renderCombat();renderCamp();renderJournal();showTab(S.tab)}
 
 // ---- Eventos ----
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
-  const armed=UI.arm;if(!['eclear','edel','cend','cclear','cdel','cmdel','qdone','qdel','tdel'].includes(a))UI.arm='';
+  const armed=UI.arm;if(!['eclear','edel','cend','cclear','cdel','cmdel','qdone','qdel','tdel','jdel'].includes(a))UI.arm='';
   if(a==='lang'){setLang(b.dataset.l);return}
   if(a==='expert'){setExpert(!document.body.classList.contains('expert'));return}
-  if(a==='tab'){showTab(b.dataset.t);if(b.dataset.t==='encuentro')renderEncSide();if(b.dataset.t==='combate')renderCombat();if(b.dataset.t==='campana')renderCamp();return}
+  if(a==='tab'){showTab(b.dataset.t);if(b.dataset.t==='encuentro')renderEncSide();if(b.dataset.t==='combate')renderCombat();if(b.dataset.t==='campana'){renderCamp();renderJournal()}if(b.dataset.t==='encuentro'||b.dataset.t==='ideas')window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='screen'){const w=window.open('pantalla.html','pantalla-jugadores','popup,width=1100,height=750');if(!w)flash(t('El navegador bloqueó la ventana: permite las ventanas emergentes de esta página.','The browser blocked the window: allow pop-ups for this page.'));return}
+  if(a==='jadd'){const tx=$('jTx').value.trim().slice(0,2000);if(!tx){$('jTx').focus();return}S.notes.unshift({id:uid(),d:new Date().toLocaleDateString(LANG==='en'?'en-US':'es-MX'),tx});S.notes=S.notes.slice(0,200);$('jTx').value='';save();renderJournal();return}
+  if(a==='jdel'){const id=b.dataset.id;if(armed!=='jdel'+id){UI.arm='jdel'+id;renderJournal();return}UI.arm='';S.notes=S.notes.filter(n=>n.id!==id);save();renderJournal();return}
+  if(a==='genc'){genEnc();return}
+  if(a==='gnpc'){genNpc();return}
+  if(a==='gloot'){genLoot();return}
+  if(a==='gweather'){genWeather();return}
+  if(a==='gname'){genNames();return}
+  if(a==='gloot2'){let it=[];try{it=JSON.parse(b.dataset.i)}catch(e){it=[]}const g=N(b.dataset.g,0,0,100000);S.tre.gp=Math.min(9999999,S.tre.gp+g);it=(Array.isArray(it)?it:[]).filter(x=>typeof x==='string').map(x=>x.slice(0,80));S.tre.items=[...S.tre.items,...it].slice(0,100);tLog(t('Botín: ','Loot: ')+g+' '+t('po','gp')+(it.length?', '+it.join(', '):''));save();renderCamp();b.disabled=true;b.textContent=t('En el tesoro','In the treasure');return}
   if(a==='pcode'){importCodes($('pcode').value);return}
   if(a==='cmsave'){cmSave();return}
   if(a==='cmcancel'){UI.cmEdit='';cmForm(null);msgBox('cmMsg','');renderCM();return}
@@ -875,6 +977,8 @@ try{LANG=localStorage.getItem(LKEY)==='en'?'en':'es'}catch(e){}
 load();applyLang();
 try{setExpert(localStorage.getItem(UIKEY)==='1')}catch(e){setExpert(false)}
 fillFilters();cmForm(null);renderAll();
+// ---- Sin internet: service worker ----
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));
 }
 </script>
 </body>

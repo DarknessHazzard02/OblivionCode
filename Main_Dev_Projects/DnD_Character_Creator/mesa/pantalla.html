@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- Made by: Hazzard -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1820">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<title>Pantalla para jugadores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Pantalla que ven los jugadores: orden de iniciativa y turno, sin los PG de los monstruos. Lee lo que guarda la mesa del DM. */
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#08111c;color:#e8f1f8;font:20px/1.4 "Source Sans 3",system-ui,sans-serif;min-height:100vh}
+h1,h2{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.1}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px max(3vw,16px);background:linear-gradient(160deg,#0d1820,#1f3a4d 60%,#4b7189);border-bottom:4px solid #b3142e}
+header h1{font-size:clamp(26px,4vw,48px)}
+.btn{font:inherit;font-size:16px;font-weight:600;color:#fff;background:#2a5876;border:1.5px solid #8fc0dc;border-radius:999px;padding:6px 16px;min-height:40px;cursor:pointer}
+main{display:grid;gap:20px;padding:20px max(3vw,16px);grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.now{font:800 clamp(28px,5vw,64px)/1.1 Cinzel,Georgia,serif;margin:0 0 6px}
+.round{color:#93a8bb;font-size:clamp(18px,2vw,26px);margin:0 0 14px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li.c{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:#0f1c2b;border:2px solid #1f3347;border-left-width:8px;border-radius:12px;padding:10px 14px}
+li.c.pc{border-left-color:#6fd39a}li.c.mon{border-left-color:#ff7a8c}li.c.npc{border-left-color:#e2c15a}
+li.c.cur{border-color:#8fc0dc;box-shadow:0 0 0 4px #11293d;transform:scale(1.01)}
+li.c.down{opacity:.45}
+.ini{font:800 28px/1 Cinzel,Georgia,serif;text-align:center;color:#8fc0dc}
+.nm{font-size:clamp(20px,2.4vw,30px);font-weight:700}
+.st{font-size:16px;color:#93a8bb}
+.conds{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font-size:14px;font-weight:600;background:#11293d;border:1px solid #8fc0dc;border-radius:999px;padding:1px 10px}
+.bar{height:8px;border-radius:4px;background:#1f3347;overflow:hidden;margin-top:6px;width:min(260px,100%)}
+.bar i{display:block;height:100%;background:#6fd39a}.bar i.low{background:#ff7a8c}
+.side section{background:#0f1c2b;border:1px solid #1f3347;border-radius:12px;padding:16px;margin-bottom:16px}
+.side h2{font-size:22px;margin-bottom:8px}
+.side ul{margin:0;padding-left:20px;font-size:17px}
+.gold{font:800 34px/1.1 Cinzel,Georgia,serif}
+.empty{color:#93a8bb;font-size:22px}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">Pantalla para jugadores</h1><div><button class="btn" id="fs">Pantalla completa</button></div></header>
+<main>
+  <section><p class="now" id="now"></p><p class="round" id="round"></p><ol id="list"></ol></section>
+  <aside class="side" id="side"></aside>
+</main>
+<script>
+// Made by: Hazzard
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LANG='es';
+const t=(es,en)=>LANG==='en'?en:es;
+const CN={agarrado:['Agarrado','Grappled'],apresado:['Apresado','Restrained'],asustado:['Asustado','Frightened'],aturdido:['Aturdido','Stunned'],cegado:['Cegado','Blinded'],derribado:['Derribado','Prone'],ensordecido:['Ensordecido','Deafened'],envenenado:['Envenenado','Poisoned'],hechizado:['Hechizado','Charmed'],incapacitado:['Incapacitado','Incapacitated'],inconsciente:['Inconsciente','Unconscious'],invisible:['Invisible','Invisible'],paralizado:['Paralizado','Paralyzed'],petrificado:['Petrificado','Petrified'],agotamiento:['Agotamiento','Exhaustion']};
+const num=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
+// Los monstruos no muestran PG: solo cómo se ven.
+function look(c){
+  const max=Math.max(1,num(c.max,1)),hp=Math.max(0,num(c.hp,0)),p=hp/max;
+  if(hp===0)return t('Derrotado','Defeated');
+  if(p>=1)return t('Ileso','Unharmed');
+  if(p>0.5)return t('Herido','Wounded');
+  if(p>0.25)return t('Malherido','Badly wounded');
+  return t('A punto de caer','About to fall');
+}
+function draw(){
+  try{LANG=localStorage.getItem('creador-pj-lang')==='en'?'en':'es'}catch(e){}
+  document.documentElement.lang=LANG;document.title=t('Pantalla para jugadores','Player screen');
+  $('ttl').textContent=t('Pantalla para jugadores','Player screen');$('fs').textContent=t('Pantalla completa','Full screen');
+  let S=null;try{S=JSON.parse(localStorage.getItem('mesa-dm-v1')||'null')}catch(e){S=null}
+  const cb=S&&S.cb&&typeof S.cb==='object'?S.cb:{list:[],round:0,turn:-1};
+  const L=Array.isArray(cb.list)?cb.list.filter(c=>c&&typeof c==='object'):[];
+  const round=num(cb.round,0),turn=num(cb.turn,-1),cur=round>0?L[turn]:null;
+  $('now').textContent=cur?t('Turno de ','Turn: ')+String(cur.nm||'?'):L.length?t('Preparando el combate…','Getting ready for combat…'):t('Sin combate','No combat');
+  $('round').textContent=round>0?t('Ronda ','Round ')+round:t('Cuando el DM empiece el combate, aquí se ve el orden de turnos.','When the DM starts combat, the turn order shows up here.');
+  $('list').innerHTML=L.length?L.map((c,i)=>{
+    const kind=['pc','mon','npc'].includes(c.kind)?c.kind:'npc',hp=Math.max(0,num(c.hp,0)),max=Math.max(1,num(c.max,1));
+    const conds=(Array.isArray(c.cond)?c.cond:[]).filter(x=>x&&CN[x.k]).map(x=>`<span class="chip">${esc(t(CN[x.k][0],CN[x.k][1]))}</span>`).join('');
+    const st=kind==='pc'?`${t('PG','HP')} ${hp}/${max}<div class="bar"><i class="${hp/max<=.25?'low':''}" style="width:${Math.round(hp/max*100)}%"></i></div>`:esc(look(c));
+    return `<li class="c ${kind}${cur&&i===turn?' cur':''}${kind!=='pc'&&hp===0?' down':''}"><span class="ini">${c.ini==null||c.ini===''?'—':esc(num(c.ini,0))}</span><div><div class="nm">${esc(c.nm||'?')}</div>${conds?`<div class="conds">${conds}</div>`:''}</div><div class="st">${st}</div></li>`}).join(''):`<li class="empty">${t('Nadie en la lista todavía.','Nobody in the list yet.')}</li>`;
+  const Q=S&&Array.isArray(S.quests)?S.quests.filter(q=>q&&typeof q.nm==='string'&&!q.done):[];
+  const T=S&&S.tre&&typeof S.tre==='object'?S.tre:{gp:0,items:[]};
+  const items=Array.isArray(T.items)?T.items.filter(x=>typeof x==='string'):[];
+  $('side').innerHTML=`<section><h2>${t('Misiones activas','Active quests')}</h2>${Q.length?`<ul>${Q.map(q=>`<li>${esc(q.nm)}</li>`).join('')}</ul>`:`<p class="st">${t('Ninguna por ahora.','None for now.')}</p>`}</section><section><h2>${t('Tesoro del grupo','Group treasure')}</h2><p class="gold">${esc(num(T.gp,0))} ${t('po','gp')}</p>${items.length?`<ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</section>`;
+}
+window.addEventListener('storage',e=>{if(e.key==='mesa-dm-v1'||e.key==='creador-pj-lang'||e.key===null)draw()});
+$('fs').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})});
+draw();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+}
+</script>
+</body>
+</html>
