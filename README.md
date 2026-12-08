@@ -93,6 +93,7 @@ OblivionCode
     ├── Bike_Rental_Shop, FCC_React_D3_Projects, Number_Guessing_Game, Periodic_Table,
     │   Personal_Portfolio, Product_Landing_Page, Survey_Form,
     │   Technical_Documentation_Page, Tribute_Page                      ← freeCodeCamp projects
+    ├── DnD_Character_Creator, Password_Generator_Suite               ← personal web tools (on Netlify)
     └── Main_Proj_A, Main_Proj_B                                       ← placeholders for future projects
 ```
 

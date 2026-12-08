@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<!-- Made by: Hazzard -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hazzard // High-Entropy Password Generator</title>
+  <style>
+    :root {
+      --bg-primary: #09090b;
+      --bg-card: #121216;
+      --bg-input: #18181f;
+      --border: #272732;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --accent-glow: rgba(239, 68, 68, 0.22);
+      --text-main: #f4f4f6;
+      --text-muted: #9ca3af;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      background-image: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.08), transparent 55%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    header h1 span.dot {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    label strong {
+      color: var(--text-main);
+      font-family: var(--mono);
+    }
+
+    input[type="text"] {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      width: 100%;
+      margin-top: 0.45rem;
+    }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .toggle-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 0.75rem 0.9rem;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s;
+    }
+
+    .toggle-card:hover { border-color: #3f3f50; }
+    .toggle-card span { font-size: 0.84rem; }
+    .toggle-card small { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .toggle-card input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+
+    .btn-generate {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.85rem;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-generate:hover { background: var(--accent-hover); }
+    .btn-generate:active { transform: scale(0.99); }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.84rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .pwd-row {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .pwd-row:hover { border-color: #3f3f52; }
+
+    .pwd-info { flex: 1; min-width: 0; }
+
+    .pwd-value {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      color: var(--text-main);
+      word-break: break-all;
+      margin-bottom: 0.4rem;
+    }
+
+    .entropy-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .entropy-bar-bg {
+      flex: 1;
+      max-width: 140px;
+      height: 5px;
+      background: #272732;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .entropy-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .entropy-text {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .btn-copy {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.48rem 0.85rem;
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-copy.copied {
+      border-color: var(--success);
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><span class="dot"></span> CipherForge // Keygen</h1>
+      <span class="badge">WEB CRYPTO CSPRNG</span>
+    </header>
+
+    <div class="grid">
+      <div class="field">
+        <label for="refWord">Reference Word / Seed <strong>optional</strong></label>
+        <input type="text" id="refWord" placeholder="e.g. Dragon or Gizmo" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="lengthSlider">Target Length <strong id="lengthVal">12 chars</strong></label>
+        <input type="range" id="lengthSlider" min="6" max="32" value="12" />
+      </div>
+
+      <div class="field full">
+        <label for="customExclude">Custom Excluded Characters <strong>optional</strong></label>
+        <input type="text" id="customExclude" placeholder="e.g. @#$% (blocked from random & leet pools)" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="toggles">
+      <label class="toggle-card">
+        <div>
+          <span>Include Numbers</span>
+          <small>Digits 0–9</small>
+        </div>
+        <input type="checkbox" id="useNumbers" checked />
+      </label>
+
+      <label class="toggle-card">
+        <div>
+          <span>Special Characters</span>
+          <small>!@#$%^&amp;*_-+=?</small>
+        </div>
+        <input type="checkbox" id="useSpecials" checked />
+      </label>
+
+      <label class="toggle-card">
+        <div>
+          <span>Legacy-Safe Mode</span>
+          <small>Blocks 0/O, 1/l/I, quotes, slashes</small>
+        </div>
+        <input type="checkbox" id="legacySafe" checked />
+      </label>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+    <button class="btn-generate" id="generateBtn">Generate 5 High-Entropy Passwords</button>
+
+    <div class="results" id="results"></div>
+
+    <footer>
+      <span>100% Client-Side Entropy</span>
+      <span>Made by: Hazzard</span>
+    </footer>
+  </div>
+
+  <script>
+    const LEET_MAP = {
+      a: ["@", "4", "A"],
+      e: ["3", "E"],
+      i: ["!", "1", "I"],
+      o: ["0", "O"],
+      s: ["$", "5", "S"],
+      t: ["7", "T"],
+      b: ["8", "B"],
+      g: ["9", "G"]
+    };
+
+    const LOWER_ALL = "abcdefghijklmnopqrstuvwxyz";
+    const UPPER_ALL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const DIGITS_ALL = "0123456789";
+    const SPECIAL_ALL = "!@#$%^&*_-+=?";
+    const AMBIGUOUS = new Set("0O1lI|`'\"\\/;".split(""));
+
+    function secureRandInt(max) {
+      const array = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / max) * max;
+      let val;
+      do {
+        window.crypto.getRandomValues(array);
+        val = array[0];
+      } while (val >= limit);
+      return val % max;
+    }
+
+    function secureChoice(strOrArr) {
+      return strOrArr[secureRandInt(strOrArr.length)];
+    }
+
+    function secureShuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = secureRandInt(i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildPools() {
+      const useNumbers = document.getElementById("useNumbers").checked;
+      const useSpecials = document.getElementById("useSpecials").checked;
+      const legacySafe = document.getElementById("legacySafe").checked;
+      const customBlocked = document.getElementById("customExclude").value;
+
+      const blocked = new Set(customBlocked.split(""));
+      if (legacySafe) {
+        AMBIGUOUS.forEach(c => blocked.add(c));
+      }
+
+      const filter = str => str.split("").filter(c => !blocked.has(c)).join("");
+
+      const lowers = filter(LOWER_ALL);
+      const uppers = filter(UPPER_ALL);
+      const digits = useNumbers ? filter(DIGITS_ALL) : "";
+      const specials = useSpecials ? filter(SPECIAL_ALL) : "";
+
+      if (!lowers || !uppers) {
+        throw new Error("Too many letters excluded; at least one uppercase and lowercase letter must remain.");
+      }
+      if (useNumbers && !digits) {
+        throw new Error("All digits were excluded while Numbers are enabled.");
+      }
+      if (useSpecials && !specials) {
+        throw new Error("All special characters were excluded while Specials are enabled.");
+      }
+
+      return { lowers, uppers, digits, specials };
+    }
+
+    function mutateReference(word, allowedSet) {
+      const tokens = [];
+      for (const char of word.trim()) {
+        if (!/[a-zA-Z0-9]/.test(char)) continue;
+        const lower = char.toLowerCase();
+        const raw = [lower, char.toUpperCase(), ...(LEET_MAP[lower] || [])];
+        const uniqueValid = [...new Set(raw)].filter(c => allowedSet.has(c));
+        if (uniqueValid.length > 0) {
+          tokens.push(secureChoice(uniqueValid));
+        }
+      }
+      return tokens;
+    }
+
+    function calculateEntropy(length, poolSize, refLen) {
+      if (poolSize <= 1) return { bits: 0, label: "Weak", color: "var(--danger)", pct: 15 };
+      const randomLen = Math.max(0, length - refLen);
+      const bits = (randomLen * Math.log2(poolSize)) + (refLen * Math.log2(2.5));
+      const rounded = Math.round(bits * 10) / 10;
+
+      if (rounded < 50) return { bits: rounded, label: "Weak", color: "var(--danger)", pct: 25 };
+      if (rounded < 70) return { bits: rounded, label: "Moderate", color: "var(--warning)", pct: 55 };
+      if (rounded < 90) return { bits: rounded, label: "Strong", color: "#3b82f6", pct: 80 };
+      return { bits: rounded, label: "Very Strong", color: "var(--success)", pct: 100 };
+    }
+
+    function generateOne(pools, reference, length) {
+      const pool = pools.lowers + pools.uppers + pools.digits + pools.specials;
+      const allowedSet = new Set(pool.split(""));
+
+      const required = [
+        secureChoice(pools.lowers),
+        secureChoice(pools.uppers)
+      ];
+      if (pools.digits) required.push(secureChoice(pools.digits));
+      if (pools.specials) required.push(secureChoice(pools.specials));
+
+      let refTokens = reference ? mutateReference(reference, allowedSet) : [];
+      const maxRefLen = Math.max(0, length - required.length);
+      refTokens = refTokens.slice(0, maxRefLen);
+
+      const remaining = Math.max(0, length - refTokens.length - required.length);
+      const filler = [...required];
+      for (let i = 0; i < remaining; i++) {
+        filler.push(secureChoice(pool));
+      }
+
+      secureShuffle(filler);
+      const insertIdx = secureRandInt(filler.length + 1);
+      const finalChars = [
+        ...filler.slice(0, insertIdx),
+        ...refTokens,
+        ...filler.slice(insertIdx)
+      ];
+
+      return {
+        password: finalChars.join(""),
+        entropy: calculateEntropy(finalChars.length, pool.length, refTokens.length)
+      };
+    }
+
+    function renderPasswords() {
+      const errorBox = document.getElementById("errorMsg");
+      const resultsBox = document.getElementById("results");
+      errorBox.style.display = "none";
+      resultsBox.innerHTML = "";
+
+      try {
+        const pools = buildPools();
+        const reference = document.getElementById("refWord").value;
+        const length = parseInt(document.getElementById("lengthSlider").value, 10);
+
+        for (let i = 0; i < 5; i++) {
+          const { password, entropy } = generateOne(pools, reference, length);
+
+          const row = document.createElement("div");
+          row.className = "pwd-row";
+
+          const info = document.createElement("div");
+          info.className = "pwd-info";
+
+          const val = document.createElement("div");
+          val.className = "pwd-value";
+          val.textContent = password;
+
+          const entWrap = document.createElement("div");
+          entWrap.className = "entropy-wrap";
+          entWrap.innerHTML = `
+            <div class="entropy-bar-bg">
+              <div class="entropy-bar-fill" style="width:${entropy.pct}%; background:${entropy.color};"></div>
+            </div>
+            <span class="entropy-text">${entropy.bits} bits · ${entropy.label}</span>
+          `;
+
+          info.appendChild(val);
+          info.appendChild(entWrap);
+
+          const copyBtn = document.createElement("button");
+          copyBtn.className = "btn-copy";
+          copyBtn.textContent = "Copy";
+          copyBtn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(password);
+              copyBtn.textContent = "Copied!";
+              copyBtn.classList.add("copied");
+              setTimeout(() => {
+                copyBtn.textContent = "Copy";
+                copyBtn.classList.remove("copied");
+              }, 1600);
+            } catch {
+              copyBtn.textContent = "Failed";
+            }
+          });
+
+          row.appendChild(info);
+          row.appendChild(copyBtn);
+          resultsBox.appendChild(row);
+        }
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = "block";
+      }
+    }
+
+    const slider = document.getElementById("lengthSlider");
+    const lengthVal = document.getElementById("lengthVal");
+    slider.addEventListener("input", () => {
+      lengthVal.textContent = `${slider.value} chars`;
+      renderPasswords();
+    });
+
+    ["refWord", "customExclude", "useNumbers", "useSpecials", "legacySafe"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderPasswords);
+      document.getElementById(id).addEventListener("change", renderPasswords);
+    });
+
+    document.getElementById("generateBtn").addEventListener("click", renderPasswords);
+    renderPasswords();
+  </script>
+</body>
+</html>
