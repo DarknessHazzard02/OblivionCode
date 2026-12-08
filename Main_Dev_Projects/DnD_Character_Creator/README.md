@@ -30,7 +30,11 @@ The adventure runs from level 1 to 6. In step 8 the player picks the character's
 - **Dice:** tap any check, save, skill, initiative or attack to roll d20 + modifier. Advantage/disadvantage applies to the next roll; conditions and exhaustion apply it automatically. Crits double the damage dice; halfling Lucky rerolls 1s.
 - **Spells:** each known spell has a button per slot level. Casting spends the slot, marks concentration and rolls attack, damage or healing (cantrips scale at level 5; higher slots add dice where the SRD says so). Shows the save DC for save spells.
 - **Pouch:** gold to receive or pay (starts with the sheet's gold) and consumables with counters; a potion of healing has a "Drink" button that rolls 2d4+2 and heals you.
-- State lives in the browser under `creador-pj-juego` and resets when the character's class or name changes.
+- State lives in the browser under `creador-pj-juego` and resets when the character's class or name changes. The sheet code also carries it (`juego`: HP, slots, uses, hit dice, conditions, gold, items), so copying the code is a full backup; loading it restores the game too.
+
+## Several characters on one device
+
+The header has a **Character** list: up to 6 characters per browser (a shared laptop, or a player with two characters). "+ New character" starts a blank one and keeps the rest; "Remove this one" asks twice. Each keeps its own sheet and game state (`creador-pj-lista`, active one in `creador-pj-activo`). Loading a sheet code replaces the current character.
 
 Only SRD rules: no book or adventure text is included.
 
@@ -40,7 +44,7 @@ Linked from the creator's header. Four tabs, in order:
 
 1. **Group**: one row per player character (name, level, initiative bonus, AC, max HP, passive Perception, XP). Paste the sheet codes players copy in step 9 of the creator to add or update them in one go; the code carries a `mesa` summary with those numbers. When a player's XP reaches the next level, the page says so.
 2. **Encounter**: pick SRD monsters (CR 0 to 6, with their attacks), and see base XP, the group-size multiplier, adjusted XP, the difficulty (easy, medium, hard, deadly) against the group's XP thresholds, the XP each player earns and how much of the adventuring day it uses. Encounters can be saved and loaded. **Your own monsters**: a form (name, type, CR up to 10, AC, HP, hit dice, initiative, attacks as `Name | bonus | damage`, notes) for anything not on the list; they are saved in the browser and show up marked "custom".
-3. **Combat**: initiative tracker. Monsters roll their own initiative and get average or rolled HP; players type their roll. It tracks turns and rounds, damage, healing and temporary HP, conditions with a duration in rounds (they end at the end of that creature's turn), concentration saves, death saves, and a log. Ending a combat can add the XP to the players (option). Shortcut: N = next turn, P = previous.
+3. **Combat**: initiative tracker. Monsters roll their own initiative and get average or rolled HP; players type their roll. It tracks turns and rounds, damage, healing and temporary HP, conditions with a duration in rounds (they end at the end of that creature's turn), concentration saves, death saves, and a log. Ending a combat can add the XP to the players (option). Each monster attack has a **Roll** button: d20 + bonus (natural 20 doubles the damage dice, natural 1 misses), the damage with its type, and the monster's own conditions applied (poisoned, frightened, blinded, prone, restrained give disadvantage; invisible gives advantage). A one-shot advantage/disadvantage selector covers the rest. Shortcut: N = next turn, P = previous.
 4. **Campaign**: session journal; quests with XP, gold and loot; completing one splits the XP among the group and puts the gold and items in the group treasure (with a history). **Backup**: download everything as a JSON file and load it on another device (it asks before replacing).
 
 5. **Improvise**: random encounter for the group at the difficulty you pick (from the SRD list plus your monsters), quick NPC (name, ancestry, job, trait, want, secret), loot by CR band (can go straight to the treasure), weather with its effect, and names. Tables are written for this page.

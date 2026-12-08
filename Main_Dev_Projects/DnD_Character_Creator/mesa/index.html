@@ -140,6 +140,7 @@ footer{padding:0 max(4vw,16px) 110px;color:var(--mut);font-size:13px;max-width:1
 .mbar div{flex:1;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mbar .btn{background:#2a5876;border-color:#8fc0dc;color:#fff}
 .mbar[hidden]{display:none}
+.amode{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}.amode small{color:var(--mut);font-size:13px;font-weight:600}
 textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;resize:vertical}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end}
@@ -474,7 +475,7 @@ const cDesc=k=>COND[k]?t(COND[k][2],COND[k][3]):'';
 const DEF=()=>({party:[],enc:[],saved:[],cm:[],quests:[],notes:[],tre:{gp:0,items:[],log:[]},cb:{list:[],turn:-1,round:0,log:[]},opt:{hp:'avg',rep:true,pc:false,xp:true},tab:'grupo'});
 const TABS=['grupo','encuentro','combate','campana','ideas'];
 let S=DEF();
-const UI={q:'',cr:'all',ty:'all',arm:'',msg:'',cmEdit:'',pend:null};
+const UI={q:'',cr:'all',ty:'all',arm:'',msg:'',cmEdit:'',pend:null,amode:0};
 // ---- Monstruos propios: se guardan en S.cm y se registran en MON con id c_… ----
 const HDRE=/^\d{1,2}d\d{1,3}([+-]\d{1,3})?$/;
 function cleanCM(a){
@@ -733,9 +734,35 @@ function remindHtml(c){
   for(const x of c.cond)li.push(`<b>${esc(cName(x.k))}</b>${x.r!=null?` (${x.r} ${x.r===1?t('ronda','round'):t('rondas','rounds')})`:''}: ${esc(cDesc(x.k))}`);
   if(c.conc)li.push(t('<b>Concentrándose:</b> si recibe daño, salvación de CON (CD 10 o la mitad del daño, lo que sea mayor).','<b>Concentrating:</b> if it takes damage, CON save (DC 10 or half the damage, whichever is higher).'));
   let h=li.length?`<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
-  if(c.m&&MON[c.m])h+=atkHtml(MON[c.m]);
+  if(c.m&&MON[c.m])h+=atkHtml(MON[c.m])+atkBtns(c);
   return h;
 }
+// ---- Ataques de monstruos: d20 + bono y el daño, con críticos y lo que imponen sus condiciones ----
+function rollDmgText(src,crit){
+  let total=0;const parts=[];
+  const txt=dmgTxt(src).replace(/(\d+)d(\d+)(?:\s*([+-])\s*(\d+))?/g,(all,n,f,op,k)=>{
+    const c=Math.min(40,+n)*(crit?2:1),fc=Math.min(100,Math.max(1,+f)),ds=Array.from({length:c},()=>d(fc)),b=k?(op==='-'?-k:+k):0;
+    const v=Math.max(0,ds.reduce((x,y)=>x+y,0)+b);total+=v;parts.push(`${c}d${fc} [${ds.join(', ')}]${b?' '+sgn(b):''}`);return String(v)});
+  return{txt,total,det:parts.join(' · ')};
+}
+function rollMonAtk(c,i){
+  const m=MON[c.m],a=m&&m.atk[i];if(!a)return;
+  const nm=t(a[0],a[1]);
+  if(a[2]==null){const D=rollDmgText(a[3],false);const s=`${c.nm} → ${nm}: ${t('salvación','save')} · ${D.txt}`;logIt(s+(D.det?' ['+D.det+']':''));flash(s);return}
+  const has=k=>c.cond.some(x=>x.k===k),why=[];
+  const dc=['envenenado','asustado','cegado','derribado','apresado'].filter(has);
+  const dis=UI.amode<0||dc.length>0,adv=UI.amode>0||has('invisible');
+  const mode=adv&&!dis?1:dis&&!adv?-1:0;
+  if(dc.length)why.push(t('desventaja por ','disadvantage from ')+dc.map(cName).join(', '));
+  if(has('invisible'))why.push(t('ventaja por invisible','advantage from invisible'));
+  const r=[d(20)];if(mode)r.push(d(20));
+  const nat=mode>0?Math.max(...r):mode<0?Math.min(...r):r[0],tot=nat+a[2],crit=nat===20,miss=nat===1;
+  const D=miss?null:rollDmgText(a[3],crit);
+  const s=`${c.nm} → ${nm}: ${tot} ${t('para impactar','to hit')}${crit?' · '+t('¡crítico!','critical!'):miss?' · '+t('falla seguro','automatic miss'):''}${D?' · '+D.txt:''}`;
+  const det=`d20 (${r.join(', ')}) ${sgn(a[2])}${mode?' · '+(mode>0?t('ventaja','advantage'):t('desventaja','disadvantage')):''}${why.length?' ('+why.join('; ')+')':''}${adv&&dis?' · '+t('ventaja y desventaja se anulan','advantage and disadvantage cancel out'):''}${D?' · '+D.det:''}`;
+  UI.amode=0;logIt(s+' ['+det+']');flash(s+' · '+det);
+}
+const atkBtns=c=>{const m=MON[c.m];return m&&m.atk.length?`<div class="acts" style="margin-top:6px">${m.atk.map((a,i)=>`<button class="btn sm" data-act="matk" data-cid="${esc(c.id)}" data-i="${i}">${t('Tirar','Roll')}: ${esc(t(a[0],a[1]))}</button>`).join('')}</div>`:''};
 function renderTool(){
   const st=S.cb.round>0,L=S.cb.list;
   let h=`<button class="btn" data-act="cparty"${S.party.length?'':' disabled'}>${t('Traer al grupo','Bring in the group')}</button>`;
@@ -744,6 +771,7 @@ function renderTool(){
   if(!st)h+=`<button class="btn pri" data-act="cstart"${L.length?'':' disabled'}>${t('Empezar combate','Start combat')}</button><button class="btn" data-act="crest"${L.some(c=>c.kind==='pc')?'':' disabled'}>${t('Descanso largo: PG al máximo','Long rest: full HP')}</button>`;
   else h+=`<button class="btn" data-act="prev">◀ ${t('Anterior','Previous')}</button><button class="btn pri" data-act="next">${t('Siguiente turno','Next turn')} ▶</button><button class="btn warnb" data-act="cend">${UI.arm==='cend'?t('¿Terminar? Toca otra vez','End it? Tap again'):t('Terminar combate','End combat')}</button>`;
   if(!st&&L.length)h+=`<button class="btn warnb" data-act="cclear">${UI.arm==='cclear'?t('¿Vaciar? Toca otra vez','Clear? Tap again'):t('Vaciar la lista','Clear the list')}</button>`;
+  if(L.some(c=>c.m&&MON[c.m]))h+=`<span class="amode" role="group" aria-label="${t('Siguiente ataque de monstruo','Next monster attack')}"><small>${t('Siguiente ataque de monstruo:','Next monster attack:')}</small>${[[-1,t('Desventaja','Disadvantage')],[0,t('Normal','Normal')],[1,t('Ventaja','Advantage')]].map(([v,l])=>`<button class="btn sm" data-act="amode" data-v="${v}" aria-pressed="${UI.amode===v}">${l}</button>`).join('')}</span>`;
   $('tool').innerHTML=h;
 }
 function renderTurn(){
@@ -769,7 +797,7 @@ function cardHtml(c,i){
   h+=`<div class="flags"><label><input type="checkbox" data-cf="conc"${c.conc?' checked':''}>${t('Concentrándose en un conjuro','Concentrating on a spell')}</label>`;
   if(c.kind==='pc'&&c.hp===0)h+=`<span class="ds"><b>${t('Muerte','Death')}:</b> ${t('éxitos','successes')} ${[0,1,2].map(j=>`<input type="checkbox" data-cf="ds" data-k="s" aria-label="${t('Éxito','Success')} ${j+1}"${c.ds.s>j?' checked':''}>`).join('')} · ${t('fallos','failures')} ${[0,1,2].map(j=>`<input type="checkbox" data-cf="ds" data-k="f" aria-label="${t('Fallo','Failure')} ${j+1}"${c.ds.f>j?' checked':''}>`).join('')}${c.ds.s>=3?' · '+t('estable','stable'):c.ds.f>=3?' · '+t('muerto','dead'):''}</span>`;
   h+=`</div>`;
-  if(c.m&&MON[c.m]&&!cur)h+=`<details><summary>${t('Ataques','Attacks')}</summary>${atkHtml(MON[c.m])}</details>`;
+  if(c.m&&MON[c.m]&&!cur)h+=`<details><summary>${t('Ataques','Attacks')}</summary>${atkHtml(MON[c.m])}${atkBtns(c)}</details>`;
   return h+`</li>`;
 }
 function renderCombat(){
@@ -933,6 +961,8 @@ document.addEventListener('click',e=>{
   if(a==='cend'){if(armed!=='cend'){UI.arm='cend';renderTool();return}UI.arm='';endCombat();save();renderCombat();return}
   if(a==='cclear'){if(armed!=='cclear'){UI.arm='cclear';renderTool();return}UI.arm='';S.cb={list:[],turn:-1,round:0,log:S.cb.log};flash('');save();renderCombat();return}
   if(a==='crest'){for(const c of S.cb.list)if(c.kind==='pc'){c.hp=c.max;c.tmp=0;c.ds={s:0,f:0};c.cond=c.cond.filter(x=>x.k==='agotamiento')}logIt(t('Descanso largo: los jugadores recuperan todos sus PG.','Long rest: players regain all their HP.'));flash('');save();renderCombat();return}
+  if(a==='amode'){UI.amode=N(b.dataset.v,0,-1,1);renderTool();return}
+  if(a==='matk'){const c=cbt(b.dataset.cid);if(c){rollMonAtk(c,N(b.dataset.i,0,0,9));save();renderCombat()}return}
   const li=b.closest('[data-cid]');if(!li)return;const c=cbt(li.dataset.cid);if(!c)return;
   if(a==='cdel'){if(armed!=='cdel'+c.id){UI.arm='cdel'+c.id;renderCombat();return}UI.arm='';const i=S.cb.list.indexOf(c);S.cb.list.splice(i,1);if(i<S.cb.turn)S.cb.turn--;if(S.cb.turn>=S.cb.list.length)S.cb.turn=S.cb.list.length?0:-1;if(!S.cb.list.length)S.cb.round=0;logIt(`${c.nm}: ${t('sale del combate','leaves the combat')}.`);save();renderCombat();return}
   const amt=N(li.querySelector('[data-cf=amt]').value,0,0,999);
