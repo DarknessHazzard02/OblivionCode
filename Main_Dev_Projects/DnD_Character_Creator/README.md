@@ -20,13 +20,28 @@ The adventure runs from level 1 to 6. In step 8 the player picks the character's
 - Spell slots, cantrips known, and spells known or prepared per level, with level 2 and 3 spells to pick in step 5. Domain, oath and circle spells are always prepared. Bards get Magical Secrets at level 6; Pact of the Tome adds three cantrips.
 - Applied automatically: Jack of All Trades, Aura of Protection, Unarmored Movement, Fast Movement, Extra Attack.
 
+## Play mode (players)
+
+"Modo partida" in the header (or "Jugar con esta ficha" on the sheet) turns the sheet into a table-side tracker:
+
+- **Hit points:** damage (temporary HP absorb first), healing, temporary HP, death saves at 0 HP, massive-damage death.
+- **Concentration:** pick the spell; damage asks for a CON save at DC max(10, half the damage).
+- **Resources:** spell slots (pact slots back on a short rest), class and race features with uses, hit dice. Short and long rest buttons recover what each rest gives back.
+- **Dice:** tap any check, save, skill, initiative or attack to roll d20 + modifier. Advantage/disadvantage applies to the next roll; conditions and exhaustion apply it automatically. Crits double the damage dice; halfling Lucky rerolls 1s.
+- State lives in the browser under `creador-pj-juego` and resets when the character's class or name changes.
+
+Only SRD rules: no book or adventure text is included.
+
 ## DM tools (`mesa/`)
 
-Linked from the creator's header. Three tabs, in order:
+Linked from the creator's header. Four tabs, in order:
 
-1. **Group**: one row per player character (name, level, initiative bonus, AC, max HP).
-2. **Encounter**: pick SRD monsters (CR 0 to 6, with their attacks), and see base XP, the group-size multiplier, adjusted XP, the difficulty (easy, medium, hard, deadly) against the group's XP thresholds, the XP each player earns and how much of the adventuring day it uses. Encounters can be saved and loaded.
-3. **Combat**: initiative tracker. Monsters roll their own initiative and get average or rolled HP; players type their roll. It tracks turns and rounds, damage, healing and temporary HP, conditions with a duration in rounds (they end at the end of that creature's turn), concentration saves, death saves, and a log. Shortcut: N = next turn, P = previous.
+1. **Group**: one row per player character (name, level, initiative bonus, AC, max HP, passive Perception, XP). Paste the sheet codes players copy in step 9 of the creator to add or update them in one go; the code carries a `mesa` summary with those numbers. When a player's XP reaches the next level, the page says so.
+2. **Encounter**: pick SRD monsters (CR 0 to 6, with their attacks), and see base XP, the group-size multiplier, adjusted XP, the difficulty (easy, medium, hard, deadly) against the group's XP thresholds, the XP each player earns and how much of the adventuring day it uses. Encounters can be saved and loaded. **Your own monsters**: a form (name, type, CR up to 10, AC, HP, hit dice, initiative, attacks as `Name | bonus | damage`, notes) for anything not on the list; they are saved in the browser and show up marked "custom".
+3. **Combat**: initiative tracker. Monsters roll their own initiative and get average or rolled HP; players type their roll. It tracks turns and rounds, damage, healing and temporary HP, conditions with a duration in rounds (they end at the end of that creature's turn), concentration saves, death saves, and a log. Ending a combat can add the XP to the players (option). Shortcut: N = next turn, P = previous.
+4. **Campaign**: quests with XP, gold and loot; completing one splits the XP among the group and puts the gold and items in the group treasure (with a history). **Backup**: download everything as a JSON file and load it on another device (it asks before replacing).
+
+Every quest, monster and note is text the DM types; the page ships no adventure content.
 
 Beginners get explanations (glossary, how a turn works, what each condition does); the "I know how to run games" button hides them. Same language and expert-mode setting as the creator.
 

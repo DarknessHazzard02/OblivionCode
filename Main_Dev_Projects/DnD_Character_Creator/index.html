@@ -158,6 +158,36 @@ body.expert .newbie,body.expert .hint,body.expert .skills label em,body.expert .
 .btn.ghost{background:transparent;color:#eef5fb;border-color:#2f4e6b;margin-top:12px}
 .btn.ghost[aria-pressed=true]{background:#2a5876;border-color:#8fc0dc}
 .btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+/* ---- Modo partida ---- */
+#play{display:none}
+body.play #steps,body.play #ficha,body.play .mbar,body.play header>p,body.play #mesaLink{display:none!important}
+body.play #play{display:block}
+body.play .wrap{grid-template-columns:minmax(0,1fr);max-width:1180px}
+.ptop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.ptop h2{font-size:30px}
+.pgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.pcard h3{font-size:18px;margin:0 0 10px;color:var(--red)}
+.pcard h4{font-size:15px;margin:12px 0 6px}
+.hpbig{font:800 46px/1 Cinzel,Georgia,serif;font-variant-numeric:tabular-nums}.hpbig span{font-size:24px;color:var(--mut)}.hpbig em{font:700 18px/1 "Source Sans 3",sans-serif;font-style:normal;color:var(--ok);margin-left:8px}
+.bar{height:10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:10px 0 12px}.bar i{display:block;height:100%;background:var(--ok)}.bar.low i{background:#c0392b}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=number]{font:inherit;font-size:18px;width:96px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.pips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pip{width:30px;height:30px;border-radius:50%;border:2px solid var(--red);background:transparent;cursor:pointer;padding:0}
+.pip.on{background:var(--red)}.pip.f{border-color:#c0392b}.pip.f.on{background:#c0392b}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.rb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;font:inherit;color:inherit;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;cursor:pointer}
+.rb:hover{border-color:var(--red)}.rb b{font-variant-numeric:tabular-nums;white-space:nowrap}.rb.p{font-weight:700}.rb small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.res{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:8px 0;border-bottom:1px dotted var(--line);flex-wrap:wrap}
+.res>span{flex:1 1 140px}.res small{display:block;color:var(--mut);font-size:13px}
+.last{font:800 40px/1 Cinzel,Georgia,serif;margin:10px 0 2px;font-variant-numeric:tabular-nums}.last.c20{color:var(--ok)}.last.c1{color:#c0392b}
+.log{list-style:none;margin:10px 0 0;padding:0;font-size:14px;max-height:240px;overflow:auto}.log li{padding:5px 0;border-bottom:1px dotted var(--line)}.log li small{display:block;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0d1820;color:#eef5fb;border:1px solid #8fc0dc;border-radius:12px;padding:10px 16px;z-index:30;max-width:92vw;box-shadow:0 8px 24px rgb(0 0 0/.35);display:none;font-size:16px}.toast.on{display:block}.toast b{font-size:22px}
+.conds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 8px}
+.conds label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}.conds input{width:20px;height:20px;accent-color:var(--red)}
+.alert{background:var(--redbg);border-left:4px solid #b3142e;border-radius:8px;padding:10px 12px;margin:10px 0}
+.cdesc{list-style:none;padding:0;margin:8px 0 0;font-size:14px}.cdesc li{margin-bottom:4px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:600px){.step{padding:16px}.abil,.stats{gap:6px}.ab b{font-size:26px}
  table.stack thead{display:none}table.stack tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}table.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}table.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}table.stack td.n{text-align:right}.chead{align-items:flex-start}.badge svg{width:64px;height:64px}}
@@ -169,7 +199,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <h1 data-en="Character creator">Creador de personajes</h1>
   <p data-en="Choose race, class, ability scores, background, spells and equipment. The sheet fills itself in with everything your character can do, from level 1 to 6, and at the end you save it so the DM can see it.">Elige raza, clase, puntuaciones, trasfondo, conjuros y equipo. La ficha se llena sola con todo lo que tu personaje sabe hacer, de nivel 1 a 6, y al final la guardas para que el DM la vea.</p>
   <button class="btn ghost" data-act="expert" id="expertBtn" aria-pressed="false">Ya sé jugar: ocultar explicaciones</button>
-  <a class="btn ghost" href="mesa/" data-en="DM tools: encounters and initiative →">Herramientas del DM: encuentros e iniciativa →</a>
+  <button class="btn ghost" data-act="play" id="playBtn" aria-pressed="false">Modo partida: jugar con tu ficha</button>
+  <a class="btn ghost" id="mesaLink" href="mesa/" data-en="DM tools: encounters and initiative →">Herramientas del DM: encuentros e iniciativa →</a>
 </header>
 <main class="wrap">
   <div id="steps">
@@ -231,7 +262,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     </section>
   </div>
   <aside class="sheet" id="ficha" aria-live="polite"></aside>
+  <section id="play" aria-label="Modo partida"></section>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="mbar"><div id="mbarTxt"></div><a href="#ficha" data-en="View sheet">Ver ficha</a></div>
 <footer data-en="Rules content based on the System Reference Document 5.1 by Wizards of the Coast, under the CC-BY-4.0 license. Dungeons &amp; Dragons is a trademark of Wizards of the Coast; this tool is unofficial. Options outside the SRD (other domains, patrons and full backgrounds) are in the Player's Handbook.">Contenido de reglas basado en el System Reference Document 5.1 de Wizards of the Coast, bajo licencia CC-BY-4.0. Dungeons &amp; Dragons es marca de Wizards of the Coast; esta herramienta no es oficial. Las opciones de fuera del SRD (otros dominios, patrones y trasfondos completos) están en el Manual del jugador.</footer>
 <script>
@@ -1332,7 +1365,7 @@ function renderSheet(k){
   const S=d.spells,hasSp=S.tr.length||S.lv.length;
   const cast=d.cast||hasSp?`<h3>${t('Magia','Magic')}</h3><div class="small">${d.cast?`<p>${t('Característica','Ability')}: <b>${d.cast.ab}</b> · ${t('CD de salvación','Save DC')} <b>${d.cast.dc}</b> · ${t('Ataque de conjuro','Spell attack')} <b>${sg(d.cast.at)}</b> · ${t('Espacios','Slots')}: <b>${d.cast.esp}</b></p>`:''}${S.tr.length?`<p><b>${t('Trucos','Cantrips')}:</b> ${S.tr.join(', ')}</p>`:''}${S.lv.map(([n,a])=>`<p><b>${lvT(n)}:</b> ${a.join(', ')}</p>`).join('')}</div>`:'';
   const notes=st.notes.trim()?`<h3>${t('Personalidad e historia','Personality and backstory')}</h3><p class="small" style="white-space:pre-wrap">${esc(st.notes)}</p>`:'';
-  $('ficha').innerHTML=`<h2>${esc(name)}</h2><p class="sub">${line}${st.pl.trim()?' · '+t('Jugador','Player')+': '+esc(st.pl):''}</p>${st.ex?`<p class="note" style="margin-top:-6px">${t('Personaje de ejemplo: toca «Empezar de nuevo» para crear el tuyo.','Sample character: tap “Start over” to create yours.')}</p>`:''}${warn}<div class="abil">${abil}</div><div class="stats">${stats}</div>${d.ac?`<p class="note" style="margin-top:-8px">${t('CA con','AC with')} ${d.ac[1]}. ${t('Dados de golpe','Hit dice')}: ${d.hd}.</p>`:''}<div class="two"><div><h3>${t('Salvaciones','Saving throws')}</h3><ul class="list">${d.sv.map(li).join('')}</ul></div><div><h3>${t('Habilidades','Skills')}</h3><ul class="list">${d.sk.map(li).join('')}</ul>${st.exp.some(Boolean)?`<p class="note">${t('★ = pericia: competencia doble.','★ = expertise: double proficiency.')}</p>`:''}</div></div>${atk}${cast}<h3>${t('Rasgos','Traits')}</h3><ul class="traits small">${d.traits.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')||`<li>${t('Elige raza y clase.','Choose race and class.')}</li>`}</ul><h3>${t('Competencias e idiomas','Proficiencies and languages')}</h3><div class="small"><p><b>${t('Armadura','Armor')}:</b> ${c?c.ar:'—'}</p><p><b>${t('Armas','Weapons')}:</b> ${d.weap||'—'}</p><p><b>${t('Herramientas','Tools')}:</b> ${d.tools||'—'}</p><p><b>${t('Idiomas','Languages')}:</b> ${d.langs||'—'}</p></div>${eqh}${notes}<div class="acts"><button class="btn pri" data-act="copy">${t('Copiar ficha','Copy sheet')}</button><button class="btn" data-act="pdf">${t('Guardar PDF','Save PDF')}</button><button class="btn" data-act="png">${t('Descargar imagen','Download image')}</button><a class="btn" href="#regStep">${t('Guardar para el DM','Save for the DM')}</a><button class="btn" data-act="reset" id="resetBtn">${t('Empezar de nuevo','Start over')}</button></div><p class="note" id="copyMsg"></p><div id="copyBox"></div>`;
+  $('ficha').innerHTML=`<h2>${esc(name)}</h2><p class="sub">${line}${st.pl.trim()?' · '+t('Jugador','Player')+': '+esc(st.pl):''}</p>${st.ex?`<p class="note" style="margin-top:-6px">${t('Personaje de ejemplo: toca «Empezar de nuevo» para crear el tuyo.','Sample character: tap “Start over” to create yours.')}</p>`:''}${warn}<div class="abil">${abil}</div><div class="stats">${stats}</div>${d.ac?`<p class="note" style="margin-top:-8px">${t('CA con','AC with')} ${d.ac[1]}. ${t('Dados de golpe','Hit dice')}: ${d.hd}.</p>`:''}<div class="two"><div><h3>${t('Salvaciones','Saving throws')}</h3><ul class="list">${d.sv.map(li).join('')}</ul></div><div><h3>${t('Habilidades','Skills')}</h3><ul class="list">${d.sk.map(li).join('')}</ul>${st.exp.some(Boolean)?`<p class="note">${t('★ = pericia: competencia doble.','★ = expertise: double proficiency.')}</p>`:''}</div></div>${atk}${cast}<h3>${t('Rasgos','Traits')}</h3><ul class="traits small">${d.traits.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')||`<li>${t('Elige raza y clase.','Choose race and class.')}</li>`}</ul><h3>${t('Competencias e idiomas','Proficiencies and languages')}</h3><div class="small"><p><b>${t('Armadura','Armor')}:</b> ${c?c.ar:'—'}</p><p><b>${t('Armas','Weapons')}:</b> ${d.weap||'—'}</p><p><b>${t('Herramientas','Tools')}:</b> ${d.tools||'—'}</p><p><b>${t('Idiomas','Languages')}:</b> ${d.langs||'—'}</p></div>${eqh}${notes}<div class="acts"><button class="btn pri" data-act="play">${t('Jugar con esta ficha','Play with this sheet')}</button><button class="btn" data-act="copy">${t('Copiar ficha','Copy sheet')}</button><button class="btn" data-act="pdf">${t('Guardar PDF','Save PDF')}</button><button class="btn" data-act="png">${t('Descargar imagen','Download image')}</button><a class="btn" href="#regStep">${t('Guardar para el DM','Save for the DM')}</a><button class="btn" data-act="reset" id="resetBtn">${t('Empezar de nuevo','Start over')}</button></div><p class="note" id="copyMsg"></p><div id="copyBox"></div>`;
   $('mbarTxt').textContent=`${name} · ${[r&&r.n,c&&c.n].filter(Boolean).join(' ')||t('sin raza ni clase','no race or class')}${c?' '+st.lvl:''} · ${t('CA','AC')} ${d.ac?d.ac[0]:'—'} · ${t('PG','HP')} ${q(d.hp)}`;
 }
 function sheetText(k){
@@ -1462,7 +1495,7 @@ async function exportPdf(msg){
   const fname=fbase()+'.pdf';
   msg.textContent=saveMsg(await saveFile(blob,fname),fname);
 }
-function render(){prune();const k=calc();renderRace(k);renderCls(k);renderScores(k);renderSkills(k);renderSpells(k);renderEquip(k);renderLevel(k);renderSheet(k);save()}
+function render(){prune();const k=calc();renderRace(k);renderCls(k);renderScores(k);renderSkills(k);renderSpells(k);renderEquip(k);renderLevel(k);renderSheet(k);if(document.body.classList.contains('play'))renderPlay(k);save()}
 function fillDetails(){
   $('al').innerHTML=`<option value="">${t('Elige…','Choose…')}</option>`+ALIGN.map(a=>`<option value="${a}"${st.al===a?' selected':''}>${x(a)}</option>`).join('');
   $('nm').value=st.nm;$('pl').value=st.pl;$('notes').value=st.notes;
@@ -1489,12 +1522,13 @@ document.addEventListener('click',e=>{
   else if(a==='copy'){const txt=sheetText(calc());const ok=()=>{$('copyMsg').textContent=tx('Ficha copiada. Pégala en el chat del grupo o mándasela al DM.','Sheet copied. Paste it in the group chat or send it to the DM.')};
     const fail=()=>{$('copyMsg').textContent=tx('Tu navegador no dejó copiar. Selecciona el texto y cópialo a mano:','Your browser blocked copying. Select the text and copy it by hand:');const ta=document.createElement('textarea');ta.value=txt;ta.rows=12;ta.readOnly=true;$('copyBox').replaceChildren(ta);ta.select()};
     try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(err){fail()}return}
+  else if(a==='play'){setPlay(!document.body.classList.contains('play'));render();window.scrollTo(0,0);return}
   else if(a==='reset'){if(!resetArm){resetArm=1;t.textContent=tx('¿Seguro? Toca otra vez','Sure? Tap again');return}resetArm=0;st=blank();fillDetails()}
   else if(a==='pdf'){exportPdf($(t.closest('#regStep')?'expMsg':'copyMsg'));return}
   else if(a==='png'){const reg=!!t.closest('#regStep');exportPng($(reg?'expMsg':'copyMsg'),$(reg?'expBox':'copyBox'));return}
   else if(a==='lang'){setLang(t.dataset.l);return}
   else if(a==='expert'){setExpert(!document.body.classList.contains('expert'));return}
-  else if(a==='code'){const txt='PJ1:'+JSON.stringify({...st,docId:'',ex:0});
+  else if(a==='code'){const kk=calc(),dd=sheetData(kk),mesa=dd.ok&&dd.hp?{nm:st.nm.trim().slice(0,40),lv:st.lvl,ini:dd.init,ca:dd.ac?dd.ac[0]:10,pg:dd.hp,pp:10+dd.per}:null;const txt='PJ1:'+JSON.stringify({...st,docId:'',ex:0,...(mesa?{mesa}:{})});
     const fail=()=>{$('codeIn').value=txt;$('codeIn').select();$('codeMsg').textContent=tx('Tu navegador no dejó copiar: el código quedó en el cuadro, cópialo a mano.','Your browser blocked copying: the code is in the box, copy it by hand.')};
     try{navigator.clipboard.writeText(txt).then(()=>{$('codeMsg').textContent=tx('Código copiado. Pégalo en el chat del grupo o mándaselo al DM.','Code copied. Paste it in the group chat or send it to the DM.')},fail)}catch(err){fail()}return}
   else if(a==='import'){const raw=$('codeIn').value.trim();let o=null;
@@ -1532,6 +1566,243 @@ document.addEventListener('input',e=>{
   const t=e.target,f={nm:'nm',pl:'pl',notes:'notes'}[t.id];
   if(!f)return;st[f]=t.value;st.ex=0;save();renderSheet(calc());
 });
+// ---- Modo partida: PG, recursos, descansos, condiciones y tiradas. Se guarda aparte de la ficha ----
+const PKEY='creador-pj-juego',MKEY='creador-pj-modo';
+const COND={
+ agarrado:['Agarrado','Grappled','Velocidad 0. Termina si quien te agarra queda incapacitado o los separan.','Speed 0. Ends if the grappler is incapacitated or you are moved apart.'],
+ apresado:['Apresado','Restrained','Velocidad 0. Los ataques contra ti tienen ventaja y los tuyos desventaja. Desventaja en salvaciones de DES.','Speed 0. Attacks against you have advantage; yours have disadvantage. Disadvantage on DEX saves.'],
+ asustado:['Asustado','Frightened','Desventaja en pruebas y ataques mientras veas la fuente del miedo. No puedes acercarte a ella.','Disadvantage on checks and attacks while the source is in sight. You cannot move closer to it.'],
+ aturdido:['Aturdido','Stunned','Incapacitado, no te mueves y apenas hablas. Fallas salvaciones de FUE y DES. Los ataques contra ti tienen ventaja.','Incapacitated, cannot move, speak falteringly. You fail STR and DEX saves. Attacks against you have advantage.'],
+ cegado:['Cegado','Blinded','Fallas pruebas que requieren vista. Tus ataques con desventaja; los ataques contra ti con ventaja.','You fail checks that need sight. Your attacks have disadvantage; attacks against you have advantage.'],
+ derribado:['Derribado','Prone','Solo te arrastras; levantarte cuesta la mitad de tu velocidad. Tus ataques con desventaja. Cuerpo a cuerpo contra ti con ventaja; a distancia, con desventaja.','You can only crawl; standing costs half your speed. Your attacks have disadvantage. Melee attacks against you have advantage; ranged ones, disadvantage.'],
+ ensordecido:['Ensordecido','Deafened','Fallas pruebas que requieren oído.','You fail checks that need hearing.'],
+ envenenado:['Envenenado','Poisoned','Desventaja en tiradas de ataque y pruebas de característica.','Disadvantage on attack rolls and ability checks.'],
+ hechizado:['Hechizado','Charmed','No puedes atacar ni dañar a quien te hechizó, y tiene ventaja en pruebas sociales contigo.','You cannot attack or harm the charmer, who has advantage on social checks with you.'],
+ incapacitado:['Incapacitado','Incapacitated','No puedes hacer acciones ni reacciones.','You cannot take actions or reactions.'],
+ inconsciente:['Inconsciente','Unconscious','Incapacitado y derribado; sueltas lo que llevas. Fallas salvaciones de FUE y DES. Los ataques contra ti tienen ventaja; los cuerpo a cuerpo a 1,5 m son críticos.','Incapacitated and prone; you drop what you hold. You fail STR and DEX saves. Attacks against you have advantage; melee hits within 5 ft are critical.'],
+ invisible:['Invisible','Invisible','No te pueden ver sin magia. Tus ataques con ventaja; los ataques contra ti con desventaja.','You cannot be seen without magic. Your attacks have advantage; attacks against you have disadvantage.'],
+ paralizado:['Paralizado','Paralyzed','Incapacitado, no te mueves ni hablas. Fallas salvaciones de FUE y DES. Los ataques contra ti tienen ventaja; los cuerpo a cuerpo a 1,5 m son críticos.','Incapacitated, cannot move or speak. You fail STR and DEX saves. Attacks against you have advantage; melee hits within 5 ft are critical.'],
+ petrificado:['Petrificado','Petrified','Convertido en piedra: incapacitado y con resistencia a todo daño. Fallas salvaciones de FUE y DES.','Turned to stone: incapacitated and resistant to all damage. You fail STR and DEX saves.']
+};
+const cN=c=>t(COND[c][0],COND[c][1]),cD=c=>t(COND[c][2],COND[c][3]);
+const EXH=[['',''],['Desventaja en pruebas de característica.','Disadvantage on ability checks.'],['Velocidad a la mitad.','Speed halved.'],['Desventaja en ataques y salvaciones.','Disadvantage on attacks and saving throws.'],['PG máximos a la mitad.','Hit point maximum halved.'],['Velocidad 0.','Speed 0.'],['Muerte.','Death.']];
+const pBlank=()=>({sig:'',max:null,hp:null,tmp:0,sl:[0,0,0],u:{},hd:0,ds:[0,0],cond:[],exh:0,conc:'',pend:0,log:[],adv:0,last:null});
+let pl;try{pl=JSON.parse(localStorage.getItem(PKEY))}catch(e){pl=null}
+if(!pl||typeof pl!=='object'||Array.isArray(pl))pl=pBlank();
+const pSave=()=>{try{localStorage.setItem(PKEY,JSON.stringify(pl))}catch(e){}};
+const cInt=(v,lo,hi)=>Number.isInteger(v)?Math.min(hi,Math.max(lo,v)):lo;
+function resList(k){
+  const c=k.c,r=k.r,L=st.lvl,m=k.m,o=[];if(!c)return o;
+  const R=(id,es,en,max,rest)=>{if(max>0)o.push({id,n:t(es,en),max,rest})};
+  if(c.id==='barbaro')R('furia','Furia','Rage',L<3?2:L<6?3:4,'l');
+  if(c.id==='bardo')R('insp','Inspiración bárdica','Bardic Inspiration',Math.max(1,m.car),L>=5?'c':'l');
+  if(c.id==='clerigo'&&L>=2)R('canal','Canalizar divinidad','Channel Divinity',L>=6?2:1,'c');
+  if(c.id==='druida'&&L>=2){R('salvaje','Forma salvaje','Wild Shape',2,'c');R('recnat','Recuperación natural','Natural Recovery',1,'l')}
+  if(c.id==='guerrero'){R('tomar','Tomar aliento','Second Wind',1,'c');if(L>=2)R('oleada','Oleada de acción','Action Surge',1,'c')}
+  if(c.id==='monje'&&L>=2){R('ki','Ki','Ki',L,'c');if(L>=6)R('integ','Integridad corporal','Wholeness of Body',1,'l')}
+  if(c.id==='paladin'){R('sentido','Sentido divino','Divine Sense',Math.max(1,1+m.car),'l');R('manos','Imposición de manos (PG)','Lay on Hands (HP)',5*L,'l');if(L>=3)R('canal','Canalizar divinidad','Channel Divinity',1,'c')}
+  if(c.id==='hechicero'&&L>=2)R('hech','Puntos de hechicería','Sorcery Points',L,'l');
+  if(c.id==='brujo'){INV.filter(v=>['destinos','mente','presagio'].includes(v[0])&&st.inv.includes(v[0])).forEach(v=>R('inv-'+v[0],v[3],v[5],1,'l'));if(L>=6)R('suerte','Suerte del oscuro',"Dark One's Own Luck",1,'c')}
+  if(c.id==='mago')R('recarc','Recuperación arcana','Arcane Recovery',1,'l');
+  if(r&&r.id==='draconido')R('aliento','Arma de aliento','Breath Weapon',1,'c');
+  if(r&&r.id==='semiorco')R('aguante','Aguante incansable','Relentless Endurance',1,'l');
+  if(r&&r.id==='tiflin'&&L>=3)R('reprt','Reprensión infernal (tiflin)','Hellish Rebuke (tiefling)',1,'l');
+  if(r&&r.id==='tiflin'&&L>=5)R('oscur','Oscuridad (tiflin)','Darkness (tiefling)',1,'l');
+  return o;
+}
+const slotRows=ci=>!ci?[]:ci.pact?[[ci.pact,ci.pn,1]]:ci.slots.map((n,i)=>[i+1,n,0]);
+function concSpells(k){
+  return [...new Set([...st.spT,...st.spE,...st.spB,...st.sp1,...st.spS,...k.sp.fx])].filter(s=>SP[s]&&SP[s][3]);
+}
+function pNorm(k,d){
+  const sig=st.cls+'|'+st.nm.trim();
+  if(pl.sig!==sig){pl=pBlank();pl.sig=sig}
+  const b=pBlank();
+  for(const f of ['sl','ds','cond','log'])if(!Array.isArray(pl[f]))pl[f]=b[f];
+  if(!pl.u||typeof pl.u!=='object'||Array.isArray(pl.u))pl.u={};
+  const max=d.hp||0;
+  if(!Number.isInteger(pl.hp))pl.hp=max;
+  else if(Number.isInteger(pl.max)&&pl.max!==max&&pl.hp>0)pl.hp+=max-pl.max;
+  pl.max=max;pl.hp=cInt(pl.hp,0,max);
+  pl.tmp=cInt(pl.tmp,0,999);pl.hd=cInt(pl.hd,0,st.lvl);pl.exh=cInt(pl.exh,0,6);pl.adv=cInt(pl.adv,-1,1);pl.pend=cInt(pl.pend,0,99);
+  const rows=slotRows(k.ci);pl.sl=[0,1,2].map(i=>{const r=rows.find(x=>x[0]===i+1);return r?cInt(pl.sl[i],0,r[1]):0});
+  const R=resList(k),u={};R.forEach(r=>u[r.id]=cInt(pl.u[r.id],0,r.max));pl.u=u;
+  pl.ds=[0,1].map(i=>cInt(pl.ds[i],0,3));
+  pl.cond=[...new Set(pl.cond)].filter(c=>COND[c]);
+  if(typeof pl.conc!=='string'||!concSpells(k).includes(pl.conc))pl.conc='';
+  pl.log=pl.log.filter(e=>e&&typeof e==='object').slice(0,15);
+}
+function autoAdv(kind,ab){
+  const has=c=>pl.cond.includes(c),a=[],d=[],fail=[];
+  const ag=t('agotamiento','exhaustion');
+  if(kind==='chk'||kind==='init'){if(pl.exh>=1)d.push(ag);['envenenado','asustado'].forEach(c=>{if(has(c))d.push(cN(c))})}
+  if(kind==='atk'||kind==='sp'){if(pl.exh>=3)d.push(ag);['envenenado','asustado','cegado','derribado','apresado'].forEach(c=>{if(has(c))d.push(cN(c))});if(has('invisible'))a.push(cN('invisible'))}
+  if(kind==='sv'){if(pl.exh>=3)d.push(ag);if(ab==='des'&&has('apresado'))d.push(cN('apresado'));if(ab==='fue'||ab==='des')['aturdido','paralizado','inconsciente','petrificado'].forEach(c=>{if(has(c))fail.push(cN(c))})}
+  return {a,d,fail};
+}
+let toastT=0;
+function toast(html){const el=$('toast');el.innerHTML=html;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),4500)}
+function pLog(e){pl.log.unshift(e);pl.log=pl.log.slice(0,15);pl.last=e;toast(`${esc(e.l)}: <b>${esc(e.v)}</b>${e.x?' · '+esc(e.x):''}`)}
+function d20Roll(k,kind,ab){
+  const A=autoAdv(kind,ab),adv=pl.adv>0||A.a.length>0,dis=pl.adv<0||A.d.length>0,mode=adv&&!dis?1:dis&&!adv?-1:0;
+  const lucky=k.r&&k.r.id==='mediano',notes=[];
+  const one=()=>{let v=rnd(20);if(v===1&&lucky){const n=rnd(20);notes.push(t(`Afortunado: el 1 se repite (${n})`,`Lucky: the 1 is rerolled (${n})`));v=n}return v};
+  const r=[one()];if(mode)r.push(one());
+  const nat=mode===1?Math.max(...r):mode===-1?Math.min(...r):r[0];
+  if(mode===1)notes.push(t('ventaja','advantage')+(A.a.length?' ('+A.a.join(', ')+')':''));
+  if(mode===-1)notes.push(t('desventaja','disadvantage')+(A.d.length?' ('+A.d.join(', ')+')':''));
+  if(adv&&dis)notes.push(t('ventaja y desventaja se anulan','advantage and disadvantage cancel out'));
+  pl.adv=0;
+  return {nat,r,notes,fail:A.fail};
+}
+function rollDmg(spec,crit){
+  const mm=/^(\d+)d(\d+)([+-]\d+)?/.exec(spec||'');if(!mm)return null;
+  const n=(+mm[1])*(crit?2:1),f=+mm[2],b=+(mm[3]||0),ds=Array.from({length:n},()=>rnd(f));
+  return {v:Math.max(0,ds.reduce((x,y)=>x+y,0)+b),det:`${n}d${f} [${ds.join(', ')}]${b?' '+sg(b):''}`};
+}
+function doRoll(k,o){
+  const R=d20Roll(k,o.kind,o.ab);
+  if(R.fail.length){pLog({l:o.l,v:t('falla','fails'),det:t('Falla automática por ','Automatic failure from ')+R.fail.join(', ')});if(o.dc){pl.pend=0;if(pl.conc){pLog({l:t('Concentración','Concentration'),v:t('perdida','lost'),det:SP[pl.conc][0]});pl.conc=''}}return}
+  const tot=R.nat+o.m,crit=o.kind==='atk'&&R.nat>=(st.cls==='guerrero'&&st.lvl>=3?19:20);
+  const e={l:o.l,v:String(tot),nat:R.nat,det:`d20 (${R.r.join(', ')}) ${sg(o.m)}${R.notes.length?' · '+R.notes.join(' · '):''}`};
+  if(R.nat===1&&(o.kind==='atk'||o.kind==='sp'))e.x=t('falla seguro','automatic miss');
+  if(crit||(o.kind==='sp'&&R.nat===20))e.x=t('¡crítico!','critical hit!');
+  if(o.dmg&&!(R.nat===1)){const D=rollDmg(o.dmg,crit);if(D){e.x=(crit?t('¡crítico! ','critical! '):'')+t('daño ','damage ')+D.v+(o.ty?' '+o.ty:'');e.det+=' · '+t('daño ','damage ')+D.det}}
+  if(o.dc){const ok=tot>=o.dc;e.x=ok?t(`la mantienes (CD ${o.dc})`,`you keep it (DC ${o.dc})`):t(`la pierdes (CD ${o.dc})`,`you lose it (DC ${o.dc})`);pl.pend=0;if(!ok)pl.conc=''}
+  pLog(e);
+}
+function hurt(k,n){
+  const max=pl.max;let rem=n,why=[];
+  if(pl.tmp){const a=Math.min(pl.tmp,rem);pl.tmp-=a;rem-=a;if(a)why.push(t(`${a} a PG temporales`,`${a} to temporary HP`))}
+  if(rem>0){
+    if(pl.hp===0){if(rem>=max)why.push(t('muerte instantánea: el daño iguala tus PG máximos','instant death: the damage equals your hit point maximum'));else{pl.ds[1]=Math.min(3,pl.ds[1]+1);why.push(t('un fallo de salvación de muerte (dos si fue crítico)','one failed death save (two if it was a critical)'))}}
+    else{const before=pl.hp;pl.hp=Math.max(0,pl.hp-rem);if(pl.hp===0){const over=rem-before;if(over>=max)why.push(t('muerte instantánea: el daño que sobra iguala tus PG máximos','instant death: the leftover damage equals your hit point maximum'));else{why.push(t('caes inconsciente: empieza a tirar salvaciones de muerte','you fall unconscious: start rolling death saves'));if(!pl.cond.includes('inconsciente'))pl.cond.push('inconsciente')}}}
+  }
+  if(pl.conc&&n>0){if(pl.hp===0){why.push(t('pierdes la concentración en ','you lose concentration on ')+SP[pl.conc][0]);pl.conc='';pl.pend=0}else pl.pend=Math.max(10,Math.floor(n/2))}
+  pLog({l:t('Daño recibido','Damage taken'),v:String(n),det:[t(`PG ${pl.hp}/${max}`,`HP ${pl.hp}/${max}`),...why].join(' · ')});
+}
+function heal(n){
+  const was0=pl.hp===0;pl.hp=Math.min(pl.max,pl.hp+n);
+  if(was0&&pl.hp>0){pl.ds=[0,0];pl.cond=pl.cond.filter(c=>c!=='inconsciente')}
+  pLog({l:t('Curación','Healing'),v:'+'+n,det:t(`PG ${pl.hp}/${pl.max}`,`HP ${pl.hp}/${pl.max}`)+(was0&&pl.hp>0?' · '+t('recuperas el conocimiento','you regain consciousness'):'')});
+}
+function deathSave(k){
+  const R=d20Roll(k,'death',''),n=R.nat;let txt;
+  if(n===20){pl.hp=1;pl.ds=[0,0];pl.cond=pl.cond.filter(c=>c!=='inconsciente');txt=t('¡20! Recuperas 1 PG y despiertas','20! You regain 1 HP and wake up')}
+  else if(n===1){pl.ds[1]=Math.min(3,pl.ds[1]+2);txt=t('1: cuenta como dos fallos','1: counts as two failures')}
+  else if(n>=10){pl.ds[0]=Math.min(3,pl.ds[0]+1);txt=t('éxito','success')}
+  else{pl.ds[1]=Math.min(3,pl.ds[1]+1);txt=t('fallo','failure')}
+  if(pl.ds[0]>=3)txt+=' · '+t('quedas estable a 0 PG','you are stable at 0 HP');
+  if(pl.ds[1]>=3)txt+=' · '+t('tu personaje muere','your character dies');
+  pLog({l:t('Salvación de muerte','Death save'),v:String(n),det:`d20 (${R.r.join(', ')})${R.notes.length?' · '+R.notes.join(' · '):''}`,x:txt});
+}
+function rest(k,long){
+  const R=resList(k),pact=k.ci&&k.ci.pact;
+  R.forEach(r=>{if(long||r.rest==='c')pl.u[r.id]=0});
+  if(long||pact)pl.sl=[0,0,0];
+  let det=[];
+  if(long){
+    const back=Math.max(1,Math.floor(st.lvl/2)),had=pl.hd;pl.hd=Math.max(0,pl.hd-back);
+    pl.hp=pl.max;pl.tmp=0;pl.ds=[0,0];pl.cond=pl.cond.filter(c=>c!=='inconsciente');pl.conc='';pl.pend=0;
+    if(pl.exh>0){pl.exh--;det.push(t('un nivel menos de agotamiento','one less level of exhaustion'))}
+    det.unshift(t('PG al máximo, espacios y rasgos recuperados','HP full, slots and features recovered'),t(`recuperas ${had-pl.hd} dados de golpe`,`you regain ${had-pl.hd} hit dice`));
+  }else det.push(t('rasgos de descanso corto recuperados','short-rest features recovered')+(pact?t(' y tus espacios de pacto',' and your pact slots'):''),t('gasta dados de golpe para curarte','spend hit dice to heal'));
+  pLog({l:long?t('Descanso largo','Long rest'):t('Descanso corto','Short rest'),v:'✓',det:det.join(' · ')});
+}
+function spendHD(k){
+  const c=k.c;if(pl.hd>=st.lvl)return;
+  const v=rnd(c.hd),g=Math.max(0,v+k.m.con);pl.hd++;
+  const was0=pl.hp===0;pl.hp=Math.min(pl.max,pl.hp+g);if(was0&&pl.hp>0){pl.ds=[0,0];pl.cond=pl.cond.filter(x=>x!=='inconsciente')}
+  pLog({l:t('Dado de golpe','Hit die'),v:'+'+g,det:`d${c.hd} (${v}) ${sg(k.m.con)} · `+t(`PG ${pl.hp}/${pl.max}`,`HP ${pl.hp}/${pl.max}`)});
+}
+const pips=(n,on,attrs,cls)=>Array.from({length:n},(_,i)=>`<button class="pip${cls||''}${i<on?' on':''}" ${attrs} data-i="${i}" aria-pressed="${i<on}" aria-label="${i+1}"></button>`).join('');
+const rb=(label,mod,kind,ab,extra,cls,sub)=>`<button class="rb${cls||''}" data-pa="roll" data-l="${esc(label)}" data-m="${mod}" data-k="${kind}" data-ab="${ab||''}"${extra||''}><span>${label}${sub?`<small>${sub}</small>`:''}</span><b>${sg(mod)}</b></button>`;
+function renderPlay(k){
+  const d=sheetData(k),c=k.c,r=k.r,el=$('play');
+  if(!c||!d.ok){el.innerHTML=`<div class="pcard"><h3>${t('Modo partida','Play mode')}</h3><p>${t('Primero elige raza, clase y puntuaciones: sin eso no hay números con qué jugar.','First choose race, class and ability scores: without them there are no numbers to play with.')}</p><button class="btn pri" data-act="play">${t('Volver a la ficha','Back to the sheet')}</button></div>`;return}
+  pNorm(k,d);
+  const max=pl.max,pct=max?Math.round(100*pl.hp/max):0,jack=d.init-k.m.des;
+  const name=st.nm.trim()||t('Sin nombre','No name');
+  let h=`<div class="ptop"><div><h2>${esc(name)}</h2><p class="sub" style="margin:4px 0 0">${esc([r.n,c.n+t(' nivel ',' level ')+st.lvl].join(' · '))} · ${t('CA','AC')} <b>${d.ac?d.ac[0]:'—'}</b> · ${t('Velocidad','Speed')} ${d.spd} · ${t('Competencia','Proficiency')} ${sg(d.prof)} · ${t('Percepción pasiva','Passive Perception')} ${10+d.per}</p></div><div class="row"><button class="btn" data-act="play">${t('Editar la ficha','Edit the sheet')}</button></div></div>`;
+  if(k.miss.length)h+=`<div class="alert small">${t('A tu ficha le falta algo; puedes jugar igual, pero revísalo después: ','Your sheet is missing something; you can still play, but check it later: ')}${k.miss.slice(0,3).join(' ')}${k.miss.length>3?' …':''}</div>`;
+  h+=`<p class="hint newbie">${t('Toca cualquier botón con número para tirar el dado: la página suma el modificador, aplica ventaja o desventaja por tus condiciones y te dice el resultado. Los PG, espacios y usos se guardan solos en este navegador.','Tap any button with a number to roll: the page adds the modifier, applies advantage or disadvantage from your conditions and shows the result. HP, slots and uses are saved in this browser by themselves.')}</p>`;
+  h+='<div class="pgrid">';
+  // Puntos de golpe
+  const at0=pl.hp===0;
+  h+=`<section class="pcard"><h3>${t('Puntos de golpe','Hit points')}</h3><div class="hpbig">${pl.hp}<span> / ${max}</span>${pl.tmp?`<em>+${pl.tmp} ${t('temp.','temp')}</em>`:''}</div><div class="bar${pct<=25?' low':''}"><i style="width:${pct}%"></i></div>
+  <div class="row"><label for="pAmt" class="small">${t('Cantidad','Amount')}</label><input type="number" id="pAmt" min="1" max="999" inputmode="numeric"><button class="btn" data-pa="dmg">${t('Daño','Damage')}</button><button class="btn" data-pa="heal">${t('Curar','Heal')}</button><button class="btn" data-pa="tmp">${t('PG temporales','Temp HP')}</button></div>
+  <p class="note newbie">${t('El daño gasta primero los PG temporales. Los temporales no se suman: te quedas con el número más alto.','Damage uses temporary HP first. Temporary HP does not stack: you keep the higher number.')}</p>`;
+  if(at0)h+=`<div class="alert"><b>${t('Estás a 0 PG.','You are at 0 HP.')}</b> ${t('Al empezar tu turno tira una salvación de muerte: 10 o más es éxito. Tres éxitos te estabilizan, tres fallos te matan. Si alguien te cura, despiertas.','At the start of your turn roll a death save: 10 or higher is a success. Three successes stabilize you, three failures kill you. If someone heals you, you wake up.')}<div class="row" style="margin-top:8px"><span>${t('Éxitos','Successes')}</span><span class="pips">${pips(3,pl.ds[0],'data-pa="ds" data-j="0"','')}</span><span>${t('Fallos','Failures')}</span><span class="pips">${pips(3,pl.ds[1],'data-pa="ds" data-j="1"',' f')}</span></div><p style="margin:8px 0 0"><button class="btn pri" data-pa="death">${t('Tirar salvación de muerte','Roll death save')}</button></p></div>`;
+  const cs=concSpells(k);
+  if(cs.length){
+    h+=`<h4>${t('Concentración','Concentration')}</h4><div class="row"><select id="pConc" aria-label="${t('Conjuro en el que te concentras','Spell you are concentrating on')}"><option value="">${t('Ninguno','None')}</option>${cs.map(s=>`<option value="${s}"${pl.conc===s?' selected':''}>${esc(SP[s][0])}</option>`).join('')}</select></div>`;
+    if(pl.conc&&pl.pend){const cv=d.sv[2].v;h+=`<div class="alert">${t(`Te dañaron mientras te concentrabas en <b>${esc(SP[pl.conc][0])}</b>: salvación de CON CD ${pl.pend}.`,`You took damage while concentrating on <b>${esc(SP[pl.conc][0])}</b>: CON save DC ${pl.pend}.`)}<div class="row" style="margin-top:8px">${rb(t('Salvación de concentración','Concentration save'),cv,'sv','con',` data-dc="${pl.pend}"`)}</div></div>`}
+  }
+  h+=`</section>`;
+  // Dados
+  const L0=pl.last;
+  h+=`<section class="pcard"><h3>${t('Dados','Dice')}</h3><div class="seg" role="group" aria-label="${t('Ventaja','Advantage')}">${[[-1,t('Desventaja','Disadvantage')],[0,t('Normal','Normal')],[1,t('Ventaja','Advantage')]].map(([v,l])=>`<button class="btn sm" data-pa="adv" data-v="${v}" aria-pressed="${pl.adv===v}">${l}</button>`).join('')}</div><p class="note newbie" style="margin-top:-6px">${t('Ventaja y desventaja valen solo para la siguiente tirada de d20.','Advantage and disadvantage only apply to the next d20 roll.')}</p>
+  <div class="row">${[4,6,8,10,12,20,100].map(f=>`<button class="btn sm" data-pa="die" data-f="${f}">d${f}</button>`).join('')}</div>
+  ${L0?`<div class="last${L0.nat===20?' c20':L0.nat===1?' c1':''}">${esc(L0.v)}</div><p style="margin:0"><b>${esc(L0.l)}</b>${L0.x?' · '+esc(L0.x):''}</p><p class="note" style="margin-top:2px">${esc(L0.det||'')}</p>`:`<p class="note">${t('Todavía no tiras nada.','No rolls yet.')}</p>`}
+  ${pl.log.length>1?`<ul class="log">${pl.log.slice(1).map(e=>`<li><b>${esc(e.l)}: ${esc(e.v)}</b>${e.x?' · '+esc(e.x):''}<small>${esc(e.det||'')}</small></li>`).join('')}</ul>`:''}
+  ${pl.log.length?`<p style="margin:8px 0 0"><button class="btn sm" data-pa="clearlog">${t('Borrar historial','Clear history')}</button></p>`:''}</section>`;
+  // Ataques
+  const atk=d.atks.map(a=>{const m=parseInt(a.at,10)||0,sp=a.dm.indexOf(' ');return rb(a.n,m,'atk','',` data-d="${esc(a.dm.slice(0,sp<0?a.dm.length:sp))}" data-ty="${esc(sp<0?'':a.dm.slice(sp+1))}"`,'',t('ataque y daño: ','attack and damage: ')+esc(a.dm))}).join('');
+  const spAt=d.cast?rb(t('Ataque de conjuro','Spell attack'),d.cast.at,'sp','','','',t(`CD de tus conjuros: ${d.cast.dc}`,`Your spell save DC: ${d.cast.dc}`)):'';
+  h+=`<section class="pcard"><h3>${t('Ataques','Attacks')}</h3>${atk||spAt?`<div class="rgrid">${atk}${spAt}</div>`:`<p class="note">${t('Sin armas en tu equipo.','No weapons in your equipment.')}</p>`}<p class="note newbie">${t('Con 20 natural es crítico: la página tira el doble de dados de daño.','A natural 20 is a critical hit: the page rolls twice the damage dice.')}</p><h4>${t('Iniciativa','Initiative')}</h4><div class="rgrid">${rb(t('Iniciativa','Initiative'),d.init,'init','des')}</div></section>`;
+  // Pruebas y salvaciones
+  h+=`<section class="pcard"><h3>${t('Pruebas y salvaciones','Checks and saving throws')}</h3><div class="rgrid">${AB.map((a,i)=>rb(t('Prueba de ','Check: ')+ABN[a],k.m[a]+jack,'chk',a)+rb(t('Salvación de ','Save: ')+ABN[a],d.sv[i].v,'sv',a,'',d.sv[i].p?' p':'')).join('')}</div></section>`;
+  // Habilidades
+  h+=`<section class="pcard"><h3>${t('Habilidades','Skills')}</h3><div class="rgrid">${d.sk.map(s=>rb(s.n,s.v,'chk',SKA[s.id],'',s.p?' p':'',ABS[SKA[s.id]])).join('')}</div><p class="note">${t('En negrita, las que dominas.','Bold ones are the ones you are proficient in.')}</p></section>`;
+  // Recursos
+  const rows=slotRows(k.ci),R=resList(k);
+  let rs='';
+  if(rows.length)rs+=`<h4>${t('Espacios de conjuro','Spell slots')}${k.ci.pact?t(' (vuelven con descanso corto)',' (back on a short rest)'):''}</h4>`+rows.map(([lv,n])=>`<div class="res"><span>${lvT(lv)}<small>${t('quedan','left')} ${n-pl.sl[lv-1]}/${n}</small></span><span class="pips">${pips(n,n-pl.sl[lv-1],`data-pa="slot" data-lv="${lv}"`,'')}</span></div>`).join('');
+  if(R.length)rs+=`<h4>${t('Rasgos con usos','Features with uses')}</h4>`+R.map(x=>{const left=x.max-pl.u[x.id];return `<div class="res"><span>${esc(x.n)}<small>${t('quedan','left')} ${left}/${x.max} · ${x.rest==='c'?t('descanso corto','short rest'):t('descanso largo','long rest')}</small></span>${x.max>8?`<span class="row">${[-5,-1,1,5].map(v=>`<button class="btn sm" data-pa="step" data-id="${x.id}" data-v="${v}">${v>0?'+'+v:v}</button>`).join('')}</span>`:`<span class="pips">${pips(x.max,left,`data-pa="use" data-id="${x.id}"`,'')}</span>`}</div>`}).join('');
+  rs+=`<h4>${t('Dados de golpe','Hit dice')}</h4><div class="res"><span>d${c.hd}<small>${t('quedan','left')} ${st.lvl-pl.hd}/${st.lvl} · ${t('en un descanso corto, cada uno cura','on a short rest, each one heals')} d${c.hd} ${sg(k.m.con)}</small></span><button class="btn sm" data-pa="hd"${pl.hd>=st.lvl||pl.hp>=max?' disabled':''}>${t('Gastar uno','Spend one')}</button></div>`;
+  h+=`<section class="pcard"><h3>${t('Recursos y descansos','Resources and rests')}</h3><div class="row"><button class="btn" data-pa="short">${t('Descanso corto','Short rest')}</button><button class="btn pri" data-pa="long">${t('Descanso largo','Long rest')}</button></div><p class="note newbie">${t('Corto: 1 hora. Largo: 8 horas, una vez al día. Los botones recuperan lo que toca; los círculos llenos son lo que te queda: tócalos al gastar uno.','Short: 1 hour. Long: 8 hours, once a day. The buttons recover what each rest gives back; filled circles are what you have left: tap one when you spend it.')}</p>${rs}</section>`;
+  // Condiciones
+  h+=`<section class="pcard"><h3>${t('Condiciones','Conditions')}</h3><div class="conds">${Object.keys(COND).map(cc=>`<label><input type="checkbox" data-pc="${cc}"${pl.cond.includes(cc)?' checked':''}> ${cN(cc)}</label>`).join('')}</div>
+  <div class="res"><span>${t('Agotamiento','Exhaustion')}<small>${pl.exh?t('Nivel ','Level ')+pl.exh+': '+t(EXH[pl.exh][0],EXH[pl.exh][1]):t('Sin agotamiento','No exhaustion')}</small></span><span class="row"><button class="btn sm" data-pa="exh" data-v="-1" aria-label="${t('Bajar','Lower')}"${pl.exh?'':' disabled'}>−</button><b>${pl.exh}</b><button class="btn sm" data-pa="exh" data-v="1" aria-label="${t('Subir','Raise')}"${pl.exh>=6?' disabled':''}>+</button></span></div>
+  ${pl.cond.length?`<ul class="cdesc">${pl.cond.map(cc=>`<li><b>${cN(cc)}.</b> ${cD(cc)}</li>`).join('')}</ul>`:''}<p class="note newbie">${t('Las que cambian tus tiradas (envenenado, asustado, derribado, apresado, cegado, invisible, aturdido, paralizado, agotamiento) ya se aplican solas al tirar.','The ones that change your rolls (poisoned, frightened, prone, restrained, blinded, invisible, stunned, paralyzed, exhaustion) are applied automatically when you roll.')}</p></section>`;
+  // Conjuros y rasgos
+  const S=d.spells;
+  if(S.tr.length||S.lv.length)h+=`<section class="pcard"><h3>${t('Conjuros','Spells')}</h3><div class="small">${S.tr.length?`<p><b>${t('Trucos','Cantrips')}:</b> ${S.tr.join(', ')}</p>`:''}${S.lv.map(([n,a])=>`<p><b>${lvT(n)}:</b> ${a.join(', ')}</p>`).join('')}</div><p class="note">${t('La descripción de cada conjuro está en el paso 5 de la ficha.','Each spell is described in step 5 of the sheet.')}</p></section>`;
+  h+=`<section class="pcard"><h3>${t('Rasgos','Traits')}</h3><details><summary>${t('Ver todos tus rasgos','See all your traits')} (${d.traits.length})</summary><ul class="traits small">${d.traits.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('')}</ul></details></section>`;
+  h+='</div>';
+  el.innerHTML=h;
+  pSave();
+}
+function setPlay(on){
+  document.body.classList.toggle('play',on);
+  try{localStorage.setItem(MKEY,on?'1':'0')}catch(e){}
+  const b=$('playBtn');b.setAttribute('aria-pressed',on);b.textContent=on?t('Volver a editar la ficha','Back to editing the sheet'):t('Modo partida: jugar con tu ficha','Play mode: play with your sheet');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pa]');if(!b||b.disabled)return;
+  const a=b.dataset.pa,k=calc();
+  const amt=()=>{const v=parseInt(($('pAmt')||{}).value,10);return Number.isInteger(v)&&v>0&&v<1000?v:0};
+  if(a==='roll')doRoll(k,{l:b.dataset.l,m:parseInt(b.dataset.m,10)||0,kind:b.dataset.k,ab:b.dataset.ab,dmg:b.dataset.d,ty:b.dataset.ty,dc:parseInt(b.dataset.dc,10)||0});
+  else if(a==='die'){const f=+b.dataset.f,v=rnd(f);pLog({l:'d'+f,v:String(v),det:t('dado suelto','single die'),nat:f===20?v:0})}
+  else if(a==='adv')pl.adv=+b.dataset.v;
+  else if(a==='dmg'||a==='heal'||a==='tmp'){const n=amt();if(!n){toast(tx('Escribe una cantidad primero.','Type an amount first.'));return}if(a==='dmg')hurt(k,n);else if(a==='heal')heal(n);else{pl.tmp=Math.max(pl.tmp,n);pLog({l:tx('PG temporales','Temporary HP'),v:String(pl.tmp),det:tx('Te quedas con el número más alto.','You keep the higher number.')})}}
+  else if(a==='ds'){const j=+b.dataset.j,i=+b.dataset.i;pl.ds[j]=i<pl.ds[j]?i:i+1}
+  else if(a==='death')deathSave(k);
+  else if(a==='slot'){const lv=+b.dataset.lv,row=slotRows(k.ci).find(x=>x[0]===lv);if(row){const left=row[1]-pl.sl[lv-1],i=+b.dataset.i;pl.sl[lv-1]=Math.min(row[1],Math.max(0,pl.sl[lv-1]+(i<left?1:-1)))}}
+  else if(a==='use'){const R=resList(k).find(x=>x.id===b.dataset.id);if(R){const left=R.max-pl.u[R.id],i=+b.dataset.i;pl.u[R.id]=Math.min(R.max,Math.max(0,pl.u[R.id]+(i<left?1:-1)))}}
+  else if(a==='step'){const R=resList(k).find(x=>x.id===b.dataset.id);if(R)pl.u[R.id]=Math.min(R.max,Math.max(0,pl.u[R.id]-(+b.dataset.v)))}
+  else if(a==='hd')spendHD(k);
+  else if(a==='short')rest(k,false);
+  else if(a==='long')rest(k,true);
+  else if(a==='exh')pl.exh=Math.min(6,Math.max(0,pl.exh+(+b.dataset.v)));
+  else if(a==='clearlog'){pl.log=[];pl.last=null}
+  pSave();renderPlay(k);
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.pc){const c=el.dataset.pc;pl.cond=el.checked?[...new Set([...pl.cond,c])]:pl.cond.filter(x=>x!==c);pSave();renderPlay(calc())}
+  else if(el.id==='pConc'){pl.conc=el.value;pl.pend=0;pSave();renderPlay(calc())}
+});
 // ---- Código de ficha: valida todo lo que entra de fuera ----
 function sanitize(o){
   const s=blank(),str=(v,max)=>typeof v==='string'?v.slice(0,max):'',arr=(v,n)=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,n):[];
@@ -1568,12 +1839,13 @@ function setExpert(on){document.body.classList.toggle('expert',on);const b=$('ex
 function setLang(l){
   LANG=l==='en'?'en':'es';
   try{localStorage.setItem(LKEY,LANG)}catch(e){}
-  applyLang();setExpert(document.body.classList.contains('expert'));fillDetails();render();
+  applyLang();setExpert(document.body.classList.contains('expert'));setPlay(document.body.classList.contains('play'));fillDetails();render();
 }
 const LKEY='creador-pj-lang';
 try{LANG=localStorage.getItem(LKEY)==='en'?'en':'es'}catch(e){}
 applyLang();
 try{setExpert(localStorage.getItem(UIKEY)==='1')}catch(e){setExpert(false)}
+try{setPlay(localStorage.getItem(MKEY)==='1')}catch(e){setPlay(false)}
 fillDetails();render();
 }
 </script>

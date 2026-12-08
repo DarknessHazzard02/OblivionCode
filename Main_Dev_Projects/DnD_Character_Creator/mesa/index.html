@@ -135,6 +135,24 @@ footer{padding:0 max(4vw,16px) 110px;color:var(--mut);font-size:13px;max-width:1
 .mbar div{flex:1;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mbar .btn{background:#2a5876;border-color:#8fc0dc;color:#fff}
 .mbar[hidden]{display:none}
+textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;resize:vertical}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end}
+.fgrid label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.fgrid .wide{grid-column:1/-1}
+.tag{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--mid);color:var(--mid);border-radius:999px;padding:0 8px;margin-left:6px;font-family:"Source Sans 3",system-ui,sans-serif}
+.lvup{color:var(--ok);font-weight:700}
+.quests{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.quest{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.quest.done{opacity:.7;border-style:dashed}
+.quest h3{margin:0 0 4px;font-size:18px}
+.quest p{margin:4px 0;font-size:15px;white-space:pre-wrap}
+.quest small{color:var(--mut);font-size:13px}
+.gold{font:800 30px/1.1 Cinzel,Georgia,serif;margin:4px 0}
+.items{list-style:none;padding:0;margin:8px 0 0}
+.items li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+.file{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}
+.file input{font:inherit;font-size:14px;max-width:100%}
 @media(max-width:600px){.step{padding:16px}.ch{grid-template-columns:64px 1fr auto}
  table.stack thead{display:none}table.stack tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}table.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:3px 0}table.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}table.stack td input,table.stack td select{max-width:60%}}
 </style>
@@ -152,6 +170,7 @@ footer{padding:0 max(4vw,16px) 110px;color:var(--mut);font-size:13px;max-width:1
     <button class="btn" role="tab" data-act="tab" data-t="grupo" id="tab-grupo" aria-controls="p-grupo" data-en="1. Group">1. Grupo</button>
     <button class="btn" role="tab" data-act="tab" data-t="encuentro" id="tab-encuentro" aria-controls="p-encuentro" data-en="2. Encounter">2. Encuentro</button>
     <button class="btn" role="tab" data-act="tab" data-t="combate" id="tab-combate" aria-controls="p-combate" data-en="3. Combat">3. Combate</button>
+    <button class="btn" role="tab" data-act="tab" data-t="campana" id="tab-campana" aria-controls="p-campana" data-en="4. Campaign">4. Campaña</button>
   </nav>
 
   <!-- ===== Grupo ===== -->
@@ -166,6 +185,15 @@ footer{padding:0 max(4vw,16px) 110px;color:var(--mut);font-size:13px;max-width:1
       <p class="hint" data-en="One row per player character. Initiative, AC and HP are in the boxes at the top of each sheet in the character creator.">Un renglón por cada personaje jugador. La iniciativa, la CA y los PG están en los recuadros de arriba de cada ficha del creador de personajes.</p>
       <div id="party"></div>
       <div class="acts"><button class="btn pri" data-act="padd" data-en="Add player">Agregar jugador</button><span class="note" id="partySum" aria-live="polite"></span></div>
+      <div id="lvHint" aria-live="polite"></div>
+    </div>
+    <div class="step">
+      <h2 data-en="Load sheets from the creator">Cargar fichas del creador</h2>
+      <p class="hint" data-en="Each player taps “Copy code” in step 9 of the character creator and sends it to you. Paste one or several codes here: each character joins the group with level, initiative, AC, HP and passive Perception. If a character with the same name is already there, it is updated and keeps its XP.">Cada jugador toca «Copiar código» en el paso 9 del creador de personajes y te lo manda. Pega aquí uno o varios códigos: cada personaje entra al grupo con nivel, iniciativa, CA, PG y Percepción pasiva. Si ya hay uno con el mismo nombre, se actualiza y conserva su XP.</p>
+      <label for="pcode" class="sr" data-en="Sheet codes">Códigos de ficha</label>
+      <textarea id="pcode" rows="3" spellcheck="false" data-ph="PJ1:{…}" data-ph-en="PJ1:{…}"></textarea>
+      <div class="acts"><button class="btn pri" data-act="pcode" data-en="Add to the group">Agregar al grupo</button></div>
+      <div id="pcodeMsg" aria-live="polite"></div>
     </div>
   </section>
 
@@ -187,6 +215,24 @@ footer{padding:0 max(4vw,16px) 110px;color:var(--mut);font-size:13px;max-width:1
             <label><span data-en="Type">Tipo</span><select id="mty"></select></label>
           </div>
           <div class="mlist" id="mlist"></div>
+        </div>
+        <div class="step">
+          <h2 data-en="Your own monsters">Monstruos propios</h2>
+          <p class="hint" data-en="For a monster that is not on the list: copy its numbers from your book or make one up. It is saved only in this browser and shows up in the list marked “custom”.">Para un monstruo que no está en la lista: copia sus números de tu libro o invéntalo. Se guarda solo en este navegador y aparece en la lista marcado como «propio».</p>
+          <div class="fgrid">
+            <label class="wide"><span data-en="Name">Nombre</span><input type="text" id="cmNm" maxlength="40"></label>
+            <label><span data-en="Type">Tipo</span><select id="cmTy"></select></label>
+            <label><span data-en="CR">VD</span><select id="cmCr"></select></label>
+            <label><span data-en="AC">CA</span><input type="number" id="cmAc" min="1" max="30" value="12"></label>
+            <label><span data-en="HP">PG</span><input type="number" id="cmHp" min="1" max="999" value="10"></label>
+            <label><span data-en="Hit dice (optional)">Dados de golpe (opcional)</span><input type="text" id="cmHd" maxlength="12" data-ph="3d8+3" data-ph-en="3d8+3"></label>
+            <label><span data-en="Initiative bonus">Bono de iniciativa</span><input type="number" id="cmDex" min="-5" max="15" value="0"></label>
+            <label class="wide"><span data-en="Attacks: one per line, “Name | bonus | damage”. For a saving throw, leave the bonus empty.">Ataques: uno por renglón, «Nombre | bono | daño». Si es una salvación, deja el bono vacío.</span><textarea id="cmAtk" rows="3" spellcheck="false" data-ph="Garra | +4 | 1d6+2 cortante" data-ph-en="Claw | +4 | 1d6+2 slashing"></textarea></label>
+            <label class="wide"><span data-en="Notes (abilities, resistances, speed)">Notas (habilidades, resistencias, velocidad)</span><textarea id="cmNt" rows="2" maxlength="300"></textarea></label>
+          </div>
+          <div class="acts"><button class="btn pri" data-act="cmsave" id="cmSave">Guardar monstruo</button><button class="btn" data-act="cmcancel" id="cmCancel" hidden>Cancelar edición</button></div>
+          <div id="cmMsg" aria-live="polite"></div>
+          <div id="cmList"></div>
         </div>
       </div>
       <div class="side">
@@ -224,11 +270,44 @@ footer{padding:0 max(4vw,16px) 110px;color:var(--mut);font-size:13px;max-width:1
       <div class="opts">
         <label><span data-en="Monster HP">PG de los monstruos</span><select id="optHp"><option value="avg" data-en="Average (as in the book)">Promedio (como en el libro)</option><option value="roll" data-en="Roll the dice">Tirar los dados</option></select></label>
         <label class="ck"><input type="checkbox" id="optRep"><span data-en="When sending an encounter, remove the previous monsters">Al mandar un encuentro, quitar los monstruos anteriores</span></label>
+        <label class="ck"><input type="checkbox" id="optXp"><span data-en="When combat ends, add the XP to the players in the group">Al terminar el combate, sumar la XP a los jugadores del grupo</span></label>
         <label class="ck"><input type="checkbox" id="optPc"><span data-en="Also roll initiative for players">También tirar la iniciativa de los jugadores</span></label>
       </div>
       <h3 data-en="Log">Bitácora</h3>
       <ul class="log" id="log"></ul>
       <details class="newbie" style="margin-top:12px"><summary data-en="Conditions: what each one does">Condiciones: qué hace cada una</summary><dl class="glos" id="condGlos"></dl></details>
+    </div>
+  </section>
+
+  <!-- ===== Campaña ===== -->
+  <section id="p-campana" role="tabpanel" aria-labelledby="tab-campana" hidden>
+    <div class="step newbie">
+      <h2 data-en="Keeping the campaign">Llevar la campaña</h2>
+      <p class="lead" data-en="Write down the quests the group takes on and what they earn. When they complete one, the page splits the XP among the players and puts the gold and loot in the group's treasure.">Anota las misiones que acepta el grupo y lo que ganan. Al completar una, la página reparte la XP entre los jugadores y mete el oro y el botín en el tesoro del grupo.</p>
+      <p class="hint" data-en="Everything here is your own text: the page brings no adventure content.">Todo lo de aquí lo escribes tú: la página no trae contenido de ninguna aventura.</p>
+    </div>
+    <div class="step">
+      <h2 data-en="Quests">Misiones</h2>
+      <div class="fgrid">
+        <label class="wide"><span data-en="Quest">Misión</span><input type="text" id="qNm" maxlength="60" data-ph="Ej. Limpiar la mina abandonada" data-ph-en="E.g. Clear the abandoned mine"></label>
+        <label><span data-en="Reward XP (total)">XP de recompensa (total)</span><input type="number" id="qXp" min="0" max="100000" value="0"></label>
+        <label><span data-en="Gold (gp)">Oro (po)</span><input type="number" id="qGp" min="0" max="100000" value="0"></label>
+        <label class="wide"><span data-en="Loot: one item per line">Botín: un objeto por renglón</span><textarea id="qLoot" rows="2" maxlength="400"></textarea></label>
+        <label class="wide"><span data-en="Notes: who gave it, where, what they asked for">Notas: quién la dio, dónde, qué pidió</span><textarea id="qNt" rows="2" maxlength="400"></textarea></label>
+      </div>
+      <div class="acts"><button class="btn pri" data-act="qadd" data-en="Add quest">Agregar misión</button></div>
+      <div id="qMsg" aria-live="polite"></div>
+      <div id="qList"></div>
+    </div>
+    <div class="step">
+      <h2 data-en="Group treasure">Tesoro del grupo</h2>
+      <div id="tres"></div>
+    </div>
+    <div class="step">
+      <h2 data-en="Backup">Respaldo</h2>
+      <p class="hint" data-en="Everything lives in this browser. Download a backup before clearing the browser or to move your campaign to another device.">Todo vive en este navegador. Descarga un respaldo antes de borrar el navegador o para pasar tu campaña a otro equipo.</p>
+      <div class="acts"><button class="btn pri" data-act="bexp" data-en="Download backup">Descargar respaldo</button><label class="file"><span data-en="Load a backup:">Cargar un respaldo:</span><input type="file" id="bfile" accept=".json,application/json"></label></div>
+      <div id="bMsg" aria-live="polite"></div>
     </div>
   </section>
 </main>
@@ -251,7 +330,10 @@ const t=(es,en)=>LANG==='en'?en:es;
 const LKEY='creador-pj-lang',UIKEY='creador-pj-ui',SKEY='mesa-dm-v1';
 
 // ---- Reglas: XP por VD, umbrales por nivel, presupuesto diario ----
-const XP={0:10,0.125:25,0.25:50,0.5:100,1:200,2:450,3:700,4:1100,5:1800,6:2300};
+const XP={0:10,0.125:25,0.25:50,0.5:100,1:200,2:450,3:700,4:1100,5:1800,6:2300,7:2900,8:3900,9:5000,10:5900};
+const CRS=Object.keys(XP).map(Number).sort((a,b)=>a-b);
+// XP total que pide cada nivel: XPL[n] es lo que hace falta para llegar a nivel n
+const XPL=[0,0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
 const crStr=c=>c===0.125?'1/8':c===0.25?'1/4':c===0.5?'1/2':String(c);
 const TH=[null,[25,50,75,100],[50,100,150,200],[75,150,225,400],[125,250,375,500],[250,500,750,1100],[300,600,900,1400],[350,750,1100,1700],[450,900,1400,2100],[550,1100,1600,2400],[600,1200,1900,2800],[800,1600,2400,3600],[1000,2000,3000,4500],[1100,2200,3400,5100],[1250,2500,3800,5700],[1400,2800,4300,6400],[1600,3200,4800,7200],[2000,3900,5900,8800],[2100,4200,6300,9500],[2400,4900,7300,10900],[2800,5700,8500,12700]];
 const BUD=[0,300,600,1200,1700,3500,4000,5000,6000,7500,9000,10500,11500,13500,15000,18000,20000,25000,27000,30000,40000];
@@ -321,10 +403,10 @@ const M=[
 ];
 const MON={};for(const r of M)MON[r[0]]={id:r[0],es:r[1],en:r[2],ty:r[3],cr:r[4],ac:r[5],hp:r[6],hd:r[7],dex:r[8],atk:r[9],nes:r[10],nen:r[11]};
 const mName=m=>t(m.es,m.en);
-const TY={hum:['Humanoide','Humanoid'],und:['Muerto viviente','Undead'],bea:['Bestia','Beast'],pla:['Planta','Plant'],mon:['Monstruosidad','Monstrosity'],ele:['Elemental','Elemental'],ooz:['Cieno','Ooze'],gia:['Gigante','Giant'],dra:['Dragón','Dragon']};
+const TY={hum:['Humanoide','Humanoid'],und:['Muerto viviente','Undead'],bea:['Bestia','Beast'],pla:['Planta','Plant'],mon:['Monstruosidad','Monstrosity'],ele:['Elemental','Elemental'],ooz:['Cieno','Ooze'],gia:['Gigante','Giant'],dra:['Dragón','Dragon'],cus:['Propio','Custom']};
 const DT={c:['cortante','slashing'],p:['perforante','piercing'],b:['contundente','bludgeoning'],v:['veneno','poison'],n:['necrótico','necrotic'],a:['ácido','acid'],f:['frío','cold'],res:['apresado','restrained']};
 const dmgTxt=s=>s.replace(/\{(\w+)\}/g,(_,k)=>DT[k]?t(DT[k][0],DT[k][1]):k);
-const atkHtml=m=>`<ul class="atks">${m.atk.map(a=>`<li><b>${esc(t(a[0],a[1]))}</b> ${a[2]==null?t('salvación','save'):esc(sgn(a[2]))} · ${esc(dmgTxt(a[3]))}</li>`).join('')}</ul>${t(m.nes,m.nen)?`<p class="note">${esc(t(m.nes,m.nen))}</p>`:''}`;
+const atkHtml=m=>(m.atk.length?'':`<p class="note">${t('Sin ataques anotados.','No attacks written down.')}</p>`)+`<ul class="atks">${m.atk.map(a=>`<li><b>${esc(t(a[0],a[1]))}</b> ${a[2]==null?t('salvación','save'):esc(sgn(a[2]))} · ${esc(dmgTxt(a[3]))}</li>`).join('')}</ul>${t(m.nes,m.nen)?`<p class="note">${esc(t(m.nes,m.nen))}</p>`:''}`;
 
 // ---- Condiciones (SRD 5.1, resumidas) ----
 const COND={
@@ -348,21 +430,39 @@ const cName=k=>COND[k]?t(COND[k][0],COND[k][1]):k;
 const cDesc=k=>COND[k]?t(COND[k][2],COND[k][3]):'';
 
 // ---- Estado ----
-const DEF=()=>({party:[],enc:[],saved:[],cb:{list:[],turn:-1,round:0,log:[]},opt:{hp:'avg',rep:true,pc:false},tab:'grupo'});
+const DEF=()=>({party:[],enc:[],saved:[],cm:[],quests:[],tre:{gp:0,items:[],log:[]},cb:{list:[],turn:-1,round:0,log:[]},opt:{hp:'avg',rep:true,pc:false,xp:true},tab:'grupo'});
+const TABS=['grupo','encuentro','combate','campana'];
 let S=DEF();
-const UI={q:'',cr:'all',ty:'all',arm:'',msg:''};
+const UI={q:'',cr:'all',ty:'all',arm:'',msg:'',cmEdit:'',pend:null};
+// ---- Monstruos propios: se guardan en S.cm y se registran en MON con id c_… ----
+const HDRE=/^\d{1,2}d\d{1,3}([+-]\d{1,3})?$/;
+function cleanCM(a){
+  return(Array.isArray(a)?a:[]).filter(m=>m&&typeof m==='object'&&typeof m.nm==='string'&&m.nm.trim()).slice(0,40).map(m=>({
+    id:typeof m.id==='string'&&/^c_[a-z0-9]{1,24}$/.test(m.id)?m.id:'c_'+uid().slice(1),nm:m.nm.trim().slice(0,40),ty:TY[m.ty]?m.ty:'cus',cr:CRS.includes(Number(m.cr))?Number(m.cr):0,
+    ac:N(m.ac,10,1,30),hp:N(m.hp,1,1,999),hd:typeof m.hd==='string'&&HDRE.test(m.hd)?m.hd:'',dex:N(m.dex,0,-5,15),
+    atk:(Array.isArray(m.atk)?m.atk:[]).filter(a=>Array.isArray(a)&&typeof a[0]==='string').slice(0,6).map(a=>[a[0].slice(0,40),a[1]==null||a[1]===''?null:N(a[1],0,-5,20),Sx(a[2],60)]),
+    nt:Sx(m.nt,300)}));
+}
+function regCM(list){
+  for(const k of Object.keys(MON))if(MON[k].cus)delete MON[k];
+  for(const m of list)MON[m.id]={id:m.id,es:m.nm,en:m.nm,ty:m.ty,cr:m.cr,ac:m.ac,hp:m.hp,hd:m.hd,dex:m.dex,atk:m.atk.map(a=>[a[0],a[0],a[1],a[2]]),nes:m.nt,nen:m.nt,cus:true};
+}
 function cleanItems(a){return(Array.isArray(a)?a:[]).filter(i=>i&&MON[i.m]).slice(0,40).map(i=>({m:i.m,q:N(i.q,1,1,30)}))}
 function clean(o){
   const s=DEF();
-  s.party=(Array.isArray(o.party)?o.party:[]).slice(0,12).filter(p=>p&&typeof p==='object').map(p=>({id:Sx(p.id,24)||uid(),nm:Sx(p.nm,40),lv:N(p.lv,1,1,20),ini:N(p.ini,0,-5,15),ca:N(p.ca,10,1,30),pg:N(p.pg,8,1,999)}));
+  s.cm=cleanCM(o.cm);regCM(s.cm);
+  s.party=(Array.isArray(o.party)?o.party:[]).slice(0,12).filter(p=>p&&typeof p==='object').map(p=>({id:Sx(p.id,24)||uid(),nm:Sx(p.nm,40),lv:N(p.lv,1,1,20),ini:N(p.ini,0,-5,15),ca:N(p.ca,10,1,30),pg:N(p.pg,8,1,999),xp:N(p.xp,0,0,999999),pp:p.pp==null||p.pp===''?null:N(p.pp,10,1,40)}));
+  s.quests=(Array.isArray(o.quests)?o.quests:[]).filter(q=>q&&typeof q==='object'&&typeof q.nm==='string').slice(0,60).map(q=>({id:Sx(q.id,24)||uid(),nm:q.nm.slice(0,60),xp:N(q.xp,0,0,100000),gp:N(q.gp,0,0,100000),loot:Sx(q.loot,400),nt:Sx(q.nt,400),done:q.done?Sx(q.done,40)||'?':''}));
+  const tr=o.tre&&typeof o.tre==='object'?o.tre:{};
+  s.tre={gp:N(tr.gp,0,0,9999999),items:(Array.isArray(tr.items)?tr.items:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,100).map(x=>x.slice(0,80)),log:(Array.isArray(tr.log)?tr.log:[]).filter(x=>typeof x==='string').slice(0,30).map(x=>x.slice(0,200))};
   s.enc=cleanItems(o.enc);
   s.saved=(Array.isArray(o.saved)?o.saved:[]).slice(0,30).filter(x=>x&&typeof x==='object').map(x=>({id:Sx(x.id,24)||uid(),nm:Sx(x.nm,50),items:cleanItems(x.items),at:Sx(x.at,40)})).filter(x=>x.items.length);
   const cb=o.cb&&typeof o.cb==='object'?o.cb:{};
   s.cb.list=(Array.isArray(cb.list)?cb.list:[]).slice(0,60).filter(c=>c&&typeof c==='object').map(c=>{const max=N(c.max,1,1,9999);return{id:Sx(c.id,24)||uid(),nm:Sx(c.nm,48)||'?',kind:['pc','mon','npc'].includes(c.kind)?c.kind:'npc',m:MON[c.m]?c.m:'',pid:Sx(c.pid,24),ini:c.ini==null||c.ini===''?null:N(c.ini,0,-10,40),mod:N(c.mod,0,-5,15),ca:N(c.ca,10,1,30),max,hp:N(c.hp,max,0,max),tmp:N(c.tmp,0,0,999),cond:(Array.isArray(c.cond)?c.cond:[]).filter(x=>x&&COND[x.k]).slice(0,15).map(x=>({k:x.k,r:x.r==null?null:N(x.r,1,1,100)})),conc:!!c.conc,ds:{s:N(c.ds&&c.ds.s,0,0,3),f:N(c.ds&&c.ds.f,0,0,3)}}});
   s.cb.turn=N(cb.turn,-1,-1,s.cb.list.length-1);s.cb.round=N(cb.round,0,0,999);
   s.cb.log=(Array.isArray(cb.log)?cb.log:[]).filter(x=>typeof x==='string').slice(0,20).map(x=>x.slice(0,160));
-  const op=o.opt&&typeof o.opt==='object'?o.opt:{};s.opt={hp:op.hp==='roll'?'roll':'avg',rep:op.rep!==false,pc:!!op.pc};
-  s.tab=['grupo','encuentro','combate'].includes(o.tab)?o.tab:'grupo';
+  const op=o.opt&&typeof o.opt==='object'?o.opt:{};s.opt={hp:op.hp==='roll'?'roll':'avg',rep:op.rep!==false,pc:!!op.pc,xp:op.xp!==false};
+  s.tab=TABS.includes(o.tab)?o.tab:'grupo';
   return s;
 }
 function load(){try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o&&typeof o==='object')S=clean(o)}catch(e){S=DEF();UI.msg=t('No se pudo leer lo guardado; empezamos de cero.','Could not read the saved data; starting fresh.')}}
@@ -385,39 +485,103 @@ function setExpert(on){document.body.classList.toggle('expert',on);const b=$('ex
 function setLang(l){LANG=l==='en'?'en':'es';try{localStorage.setItem(LKEY,LANG)}catch(e){}applyLang();setExpert(document.body.classList.contains('expert'));fillFilters();renderAll()}
 
 // ---- Pestañas ----
-function showTab(tb){S.tab=tb;for(const k of ['grupo','encuentro','combate']){$('p-'+k).hidden=k!==tb;const b=$('tab-'+k);b.setAttribute('aria-selected',String(k===tb));b.setAttribute('aria-pressed',String(k===tb))}renderMbar();save()}
+function showTab(tb){S.tab=tb;for(const k of TABS){$('p-'+k).hidden=k!==tb;const b=$('tab-'+k);b.setAttribute('aria-selected',String(k===tb));b.setAttribute('aria-pressed',String(k===tb))}renderMbar();save()}
 
 // ---- Grupo ----
 function renderParty(){
   const P=S.party,el=$('party');
   if(!P.length){el.innerHTML=`<p class="warn">${t('Todavía no hay jugadores. Agrega uno por cada personaje de la mesa.','No players yet. Add one per character at the table.')}</p>`}
   else{
-    const L=[t('Personaje','Character'),t('Nivel','Level'),t('Iniciativa','Initiative'),t('CA','AC'),t('PG máx.','Max HP')];
+    const L=[t('Personaje','Character'),t('Nivel','Level'),t('Iniciativa','Initiative'),t('CA','AC'),t('PG máx.','Max HP'),t('Perc. pasiva','Passive Perc.'),'XP'];
     const lv=v=>Array.from({length:20},(_,i)=>`<option value="${i+1}"${i+1===v?' selected':''}>${i+1}</option>`).join('');
-    el.innerHTML=`<div class="scroll"><table class="stack party"><thead><tr>${L.map(x=>`<th>${x}</th>`).join('')}<th></th></tr></thead><tbody>${P.map((p,i)=>`<tr data-pid="${esc(p.id)}"><td data-l="${L[0]}"><input type="text" data-f="nm" maxlength="40" value="${esc(p.nm)}" placeholder="${t('Jugador','Player')} ${i+1}" aria-label="${L[0]} ${i+1}"></td><td data-l="${L[1]}"><select data-f="lv" aria-label="${L[1]}">${lv(p.lv)}</select></td><td data-l="${L[2]}"><input type="number" data-f="ini" min="-5" max="15" value="${p.ini}" aria-label="${L[2]}"></td><td data-l="${L[3]}"><input type="number" data-f="ca" min="1" max="30" value="${p.ca}" aria-label="${L[3]}"></td><td data-l="${L[4]}"><input type="number" data-f="pg" min="1" max="999" value="${p.pg}" aria-label="${L[4]}"></td><td data-l=""><button class="btn sm" data-act="pdel">${t('Quitar','Remove')}</button></td></tr>`).join('')}</tbody></table></div>`;
+    el.innerHTML=`<div class="scroll"><table class="stack party"><thead><tr>${L.map(x=>`<th>${x}</th>`).join('')}<th></th></tr></thead><tbody>${P.map((p,i)=>`<tr data-pid="${esc(p.id)}"><td data-l="${L[0]}"><input type="text" data-f="nm" maxlength="40" value="${esc(p.nm)}" placeholder="${t('Jugador','Player')} ${i+1}" aria-label="${L[0]} ${i+1}"></td><td data-l="${L[1]}"><select data-f="lv" aria-label="${L[1]}">${lv(p.lv)}</select></td><td data-l="${L[2]}"><input type="number" data-f="ini" min="-5" max="15" value="${p.ini}" aria-label="${L[2]}"></td><td data-l="${L[3]}"><input type="number" data-f="ca" min="1" max="30" value="${p.ca}" aria-label="${L[3]}"></td><td data-l="${L[4]}"><input type="number" data-f="pg" min="1" max="999" value="${p.pg}" aria-label="${L[4]}"></td><td data-l="${L[5]}"><input type="number" data-f="pp" min="1" max="40" value="${p.pp??''}" aria-label="${L[5]}"></td><td data-l="${L[6]}"><input type="number" data-f="xp" min="0" max="999999" value="${p.xp}" aria-label="${L[6]}"></td><td data-l=""><button class="btn sm" data-act="pdel">${t('Quitar','Remove')}</button></td></tr>`).join('')}</tbody></table></div>`;
   }
-  renderPartySum();
+  renderPartySum();renderLvHint();
 }
 function renderPartySum(){
   const P=S.party;
   $('partySum').textContent=P.length?`${P.length} ${P.length===1?t('jugador','player'):t('jugadores','players')} · ${t('niveles','levels')} ${[...new Set(P.map(p=>p.lv))].sort((a,b)=>a-b).join(', ')}`:'';
 }
+function renderLvHint(){
+  const up=S.party.map((p,i)=>[p,i]).filter(([p])=>p.lv<20&&p.xp>=XPL[p.lv+1]);
+  $('lvHint').innerHTML=up.length?`<p class="note lvup">${t('Pueden subir de nivel: ','Can level up: ')}${up.map(([p,i])=>esc(pName(p,i))+' → '+(p.lv+1)).join(', ')}. ${t('Cambia su nivel aquí y diles que lo suban en el creador (paso 8).','Change their level here and tell them to raise it in the creator (step 8).')}</p>`:'';
+}
+function msgBox(id,txt,bad){$(id).innerHTML=txt?`<p class="${bad?'warn':'flash'}">${txt}</p>`:''}
+function importCodes(raw){
+  const parts=raw.split(/(?=PJ1:)/).map(x=>x.trim()).filter(Boolean),ok=[],bad=[],partial=[];
+  parts.forEach((part,n)=>{
+    let o=null;try{o=JSON.parse(part.slice(4,part.lastIndexOf('}')+1))}catch(e){o=null}
+    if(!o||typeof o!=='object'||!part.startsWith('PJ1:')){bad.push(n+1);return}
+    const ms=o.mesa&&typeof o.mesa==='object'?o.mesa:null;
+    const nm=Sx(ms&&ms.nm||o.nm,40).trim();
+    let p=nm&&S.party.find(x=>x.nm.trim().toLowerCase()===nm.toLowerCase());
+    if(!p){if(S.party.length>=12){bad.push(n+1);return}p={id:uid(),nm,lv:1,ini:0,ca:12,pg:10,xp:0,pp:null};S.party.push(p)}
+    p.lv=N(ms?ms.lv:o.lvl,p.lv,1,20);
+    if(ms){p.ini=N(ms.ini,p.ini,-5,15);p.ca=N(ms.ca,p.ca,1,30);p.pg=N(ms.pg,p.pg,1,999);p.pp=N(ms.pp,10,1,40)}else partial.push(nm||t('Sin nombre','No name'));
+    const c=S.cb.list.find(x=>x.pid===p.id);if(c){c.nm=pName(p,S.party.indexOf(p));c.mod=p.ini;c.ca=p.ca;c.max=p.pg;c.hp=Math.min(c.hp,c.max)}
+    ok.push(nm||t('Sin nombre','No name'));
+  });
+  save();renderParty();renderEncSide();
+  let h='';
+  if(ok.length)h+=`<p class="flash">${t('Listo: ','Done: ')}${ok.map(esc).join(', ')}.</p>`;
+  if(partial.length)h+=`<p class="warn">${t('Estos códigos no traen CA, PG ni iniciativa (ficha incompleta o creador viejo): ','These codes have no AC, HP or initiative (unfinished sheet or old creator): ')}${partial.map(esc).join(', ')}. ${t('Escríbelos a mano en la tabla o pide el código otra vez.','Type them in the table or ask for the code again.')}</p>`;
+  if(bad.length)h+=`<p class="warn">${t('No se pudo leer el código ','Could not read code ')}${bad.join(', ')}${t('. Revisa que esté completo, desde «PJ1:». El grupo admite 12 jugadores.','. Check that it is complete, starting at “PJ1:”. The group holds 12 players.')}</p>`;
+  if(!parts.length)h=`<p class="warn">${t('Pega al menos un código.','Paste at least one code.')}</p>`;
+  $('pcodeMsg').innerHTML=h;
+  if(ok.length&&!bad.length)$('pcode').value='';
+}
 const pName=(p,i)=>p.nm||`${t('Jugador','Player')} ${i+1}`;
 
 // ---- Encuentro ----
 function fillFilters(){
-  const crs=[0,0.125,0.25,0.5,1,2,3,5,6];
+  const crs=[0,0.125,0.25,0.5,1,2,3,5,6,8,10];
   $('mcr').innerHTML=`<option value="all">${t('Todos','All')}</option>`+crs.map(c=>`<option value="${c}">≤ ${crStr(c)}</option>`).join('');
   $('mcr').value=UI.cr;
   $('mty').innerHTML=`<option value="all">${t('Todos','All')}</option>`+Object.keys(TY).map(k=>`<option value="${k}">${esc(t(TY[k][0],TY[k][1]))}</option>`).join('');
   $('mty').value=UI.ty;
+  const ty=$('cmTy').value||'cus',cr=$('cmCr').value||'1';
+  $('cmTy').innerHTML=Object.keys(TY).map(k=>`<option value="${k}">${esc(t(TY[k][0],TY[k][1]))}</option>`).join('');$('cmTy').value=ty;
+  $('cmCr').innerHTML=CRS.map(c=>`<option value="${c}">${crStr(c)} (${XP[c]} XP)</option>`).join('');$('cmCr').value=cr;
+}
+function renderCM(){
+  $('cmSave').textContent=UI.cmEdit?t('Guardar cambios','Save changes'):t('Guardar monstruo','Save monster');$('cmCancel').textContent=t('Cancelar edición','Cancel editing');$('cmCancel').hidden=!UI.cmEdit;
+  $('cmList').innerHTML=S.cm.length?`<h3>${t('Tus monstruos','Your monsters')} (${S.cm.length})</h3><ul class="saved">${S.cm.map(m=>`<li><span><b>${esc(m.nm)}</b><small>${t('VD','CR')} ${crStr(m.cr)} · ${t('CA','AC')} ${m.ac} · ${t('PG','HP')} ${m.hp}</small></span><button class="btn sm" data-act="cmedit" data-id="${m.id}">${t('Editar','Edit')}</button><button class="btn sm" data-act="cmdel" data-id="${m.id}">${UI.arm==='cmdel'+m.id?t('¿Borrar? Toca otra vez','Delete? Tap again'):t('Borrar','Delete')}</button></li>`).join('')}</ul>`:'';
+}
+function cmForm(m){
+  $('cmNm').value=m?m.nm:'';$('cmTy').value=m?m.ty:'cus';$('cmCr').value=String(m?m.cr:1);$('cmAc').value=m?m.ac:12;$('cmHp').value=m?m.hp:10;$('cmHd').value=m?m.hd:'';$('cmDex').value=m?m.dex:0;
+  $('cmAtk').value=m?m.atk.map(a=>`${a[0]} | ${a[1]==null?'':sgn(a[1])} | ${a[2]}`).join('\n'):'';$('cmNt').value=m?m.nt:'';
+}
+function cmSave(){
+  const err=[],nm=$('cmNm').value.trim().slice(0,40);if(!nm)err.push(t('Falta el nombre.','The name is missing.'));
+  const num=(id,lo,hi,lab)=>{const v=$(id).value.trim();if(v===''||!Number.isFinite(+v)||+v<lo||+v>hi){err.push(t(`${lab}: escribe un número de ${lo} a ${hi}.`,`${lab}: type a number from ${lo} to ${hi}.`));return null}return Math.round(+v)};
+  const ac=num('cmAc',1,30,t('CA','AC')),hp=num('cmHp',1,999,t('PG','HP')),dex=num('cmDex',-5,15,t('Bono de iniciativa','Initiative bonus'));
+  const hd=$('cmHd').value.replace(/\s/g,'');if(hd&&!HDRE.test(hd))err.push(t('Dados de golpe: usa la forma 3d8+3, o déjalo vacío.','Hit dice: use the form 3d8+3, or leave it empty.'));
+  const atk=[];$('cmAtk').value.split('\n').map(x=>x.trim()).filter(Boolean).forEach((ln,i)=>{const f=ln.split('|').map(x=>x.trim());
+    if(f.length!==3||!f[0]||!f[2]){err.push(t(`Ataque ${i+1}: usa «Nombre | bono | daño».`,`Attack ${i+1}: use “Name | bonus | damage”.`));return}
+    if(f[1]!==''&&!/^[+-]?\d{1,2}$/.test(f[1])){err.push(t(`Ataque ${i+1}: el bono debe ser un número como +4, o vacío si es salvación.`,`Attack ${i+1}: the bonus must be a number like +4, or empty for a save.`));return}
+    atk.push([f[0].slice(0,40),f[1]===''?null:+f[1],f[2].slice(0,60)])});
+  if(atk.length>6)err.push(t('Máximo 6 ataques.','At most 6 attacks.'));
+  if(!UI.cmEdit&&S.cm.length>=40)err.push(t('Ya tienes 40 monstruos propios: borra alguno.','You already have 40 custom monsters: delete one.'));
+  if(err.length){$('cmMsg').innerHTML=`<div class="warn"><ul>${err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;return}
+  const m={id:UI.cmEdit||'c_'+uid().slice(1),nm,ty:$('cmTy').value,cr:+$('cmCr').value,ac,hp,hd,dex,atk,nt:$('cmNt').value.trim().slice(0,300)};
+  const i=S.cm.findIndex(x=>x.id===m.id);if(i>=0)S.cm[i]=m;else S.cm.push(m);
+  S.cm=cleanCM(S.cm);regCM(S.cm);UI.cmEdit='';cmForm(null);
+  $('cmMsg').innerHTML=`<p class="flash">${esc(nm)} ${i>=0?t('actualizado.','updated.'):t('ya está en la lista de monstruos.','is now in the monster list.')}</p>`;
+  save();renderCM();renderMonList();renderEncSide();
+}
+function cmDel(id){
+  S.cm=S.cm.filter(m=>m.id!==id);regCM(S.cm);
+  S.enc=S.enc.filter(i=>MON[i.m]);S.saved=S.saved.map(x=>({...x,items:x.items.filter(i=>MON[i.m])})).filter(x=>x.items.length);
+  for(const c of S.cb.list)if(c.m&&!MON[c.m])c.m='';
+  if(UI.cmEdit===id){UI.cmEdit='';cmForm(null)}
+  save();renderCM();renderMonList();renderEncSide();renderCombat();
 }
 function renderMonList(){
   const q=UI.q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const inEnc={};for(const i of S.enc)inEnc[i.m]=i.q;
   const list=Object.values(MON).filter(m=>(UI.cr==='all'||m.cr<=+UI.cr)&&(UI.ty==='all'||m.ty===UI.ty)&&(!q||(m.es+' '+m.en).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)))
     .sort((a,b)=>a.cr-b.cr||mName(a).localeCompare(mName(b)));
-  $('mlist').innerHTML=list.length?list.map(m=>`<div class="mrow"><div><b>${esc(mName(m))}</b>${inEnc[m.id]?` <span class="in">×${inEnc[m.id]} ${t('en el encuentro','in encounter')}</span>`:''}<small>${esc(t(TY[m.ty][0],TY[m.ty][1]))} · ${t('VD','CR')} ${crStr(m.cr)} · ${XP[m.cr]} XP · ${t('CA','AC')} ${m.ac} · ${t('PG','HP')} ${m.hp} (${m.hd})</small></div><button class="btn sm" data-act="eadd" data-m="${m.id}" aria-label="${t('Agregar','Add')} ${esc(mName(m))}">+ ${t('Agregar','Add')}</button><details><summary>${t('Ataques','Attacks')}</summary>${atkHtml(m)}</details></div>`).join(''):`<p class="note">${t('Ningún monstruo coincide con la búsqueda.','No monster matches the search.')}</p>`;
+  $('mlist').innerHTML=list.length?list.map(m=>`<div class="mrow"><div><b>${esc(mName(m))}</b>${m.cus?`<span class="tag">${t('propio','custom')}</span>`:''}${inEnc[m.id]?` <span class="in">×${inEnc[m.id]} ${t('en el encuentro','in encounter')}</span>`:''}<small>${esc(t(TY[m.ty][0],TY[m.ty][1]))} · ${t('VD','CR')} ${crStr(m.cr)} · ${XP[m.cr]} XP · ${t('CA','AC')} ${m.ac} · ${t('PG','HP')} ${m.hp}${m.hd?` (${esc(m.hd)})`:''}</small></div><button class="btn sm" data-act="eadd" data-m="${m.id}" aria-label="${t('Agregar','Add')} ${esc(mName(m))}">+ ${t('Agregar','Add')}</button><details><summary>${t('Ataques','Attacks')}</summary>${atkHtml(m)}</details></div>`).join(''):`<p class="note">${t('Ningún monstruo coincide con la búsqueda.','No monster matches the search.')}</p>`;
 }
 function encCalc(items){
   const pcs=S.party.length;let base=0,count=0;
@@ -497,10 +661,11 @@ function step(dir){
 function endCombat(){
   const mons=S.cb.list.filter(c=>c.kind==='mon');const down=mons.filter(c=>c.hp===0);
   const xp=down.reduce((s,c)=>s+(MON[c.m]?XP[MON[c.m].cr]:0),0);const pcs=S.cb.list.filter(c=>c.kind==='pc').length;
+  const per=S.opt.xp?giveXp(S.cb.list.filter(c=>c.kind==='pc').map(c=>c.pid),xp):0;
   S.cb.list=S.cb.list.filter(c=>c.kind==='pc');for(const c of S.cb.list){c.ini=null;c.cond=[];c.conc=false}
   S.cb.round=0;S.cb.turn=-1;
   logIt(t(`Termina el combate. Derrotados: ${down.length} de ${mons.length}; ${xp} XP${pcs?`, ${Math.floor(xp/pcs)} por jugador`:''}.`,`Combat ends. Defeated: ${down.length} of ${mons.length}; ${xp} XP${pcs?`, ${Math.floor(xp/pcs)} per player`:''}.`));
-  flash(t('Combate terminado. Los jugadores conservan sus PG actuales.','Combat over. Players keep their current HP.'));
+  flash(t('Combate terminado. Los jugadores conservan sus PG actuales.','Combat over. Players keep their current HP.')+(per?' '+t(`${per} XP sumada a cada jugador del grupo.`,`${per} XP added to each player in the group.`):''));renderParty();
 }
 function hurt(c,n){
   if(!(n>0))return;
@@ -569,19 +734,84 @@ function renderCombat(){
   renderTool();renderTurn();
   $('cbList').innerHTML=S.cb.list.map(cardHtml).join('');
   $('log').innerHTML=S.cb.log.length?S.cb.log.map(x=>`<li>${esc(x)}</li>`).join(''):`<li class="note">${t('Aquí aparece lo que va pasando.','What happens shows up here.')}</li>`;
-  $('optHp').value=S.opt.hp;$('optRep').checked=S.opt.rep;$('optPc').checked=S.opt.pc;
+  $('optHp').value=S.opt.hp;$('optRep').checked=S.opt.rep;$('optPc').checked=S.opt.pc;$('optXp').checked=S.opt.xp;
   $('cbMsg').textContent=UI.msg;
   $('condGlos').innerHTML=Object.keys(COND).sort((a,b)=>cName(a).localeCompare(cName(b))).map(k=>`<dt>${esc(cName(k))}</dt><dd>${esc(cDesc(k))}</dd>`).join('');
 }
-function renderAll(){renderParty();renderMonList();renderEncSide();renderCombat();showTab(S.tab)}
+function giveXp(pids,total){
+  const P=S.party.filter(p=>pids.includes(p.id));if(!P.length||!total)return 0;
+  const per=Math.floor(total/P.length);for(const p of P)p.xp=Math.min(999999,p.xp+per);
+  return per;
+}
+function renderCamp(){
+  const Q=S.quests,pcs=S.party.length;
+  $('qList').innerHTML=Q.length?`<ul class="quests">${Q.map(q=>`<li class="quest${q.done?' done':''}"><h3>${esc(q.nm)}${q.done?` <span class="tag">${t('completada','completed')}</span>`:''}</h3><small>${q.xp} XP${pcs&&q.xp?` (${Math.floor(q.xp/pcs)} ${t('c/u','each')})`:''} · ${q.gp} ${t('po','gp')}${q.done?' · '+esc(q.done):''}</small>${q.loot?`<p><b>${t('Botín','Loot')}:</b> ${esc(q.loot.split('\n').filter(Boolean).join(', '))}</p>`:''}${q.nt?`<p>${esc(q.nt)}</p>`:''}<div class="acts" style="margin-top:6px">${q.done?'':`<button class="btn sm pri" data-act="qdone" data-id="${esc(q.id)}">${UI.arm==='qdone'+q.id?t('¿Completar? Toca otra vez','Complete? Tap again'):t('Completar y repartir','Complete and hand out')}</button>`}<button class="btn sm" data-act="qdel" data-id="${esc(q.id)}">${UI.arm==='qdel'+q.id?t('¿Borrar? Toca otra vez','Delete? Tap again'):t('Borrar','Delete')}</button></div></li>`).join('')}</ul>`:`<p class="note">${t('Todavía no hay misiones.','No quests yet.')}</p>`;
+  const T=S.tre;
+  $('tres').innerHTML=`<p class="gold">${T.gp} ${t('po','gp')}</p>${pcs?`<p class="note" style="margin-top:0">${t(`Entre ${pcs}: ${Math.floor(T.gp/pcs)} po cada uno${T.gp%pcs?` y sobran ${T.gp%pcs}`:''}.`,`Split among ${pcs}: ${Math.floor(T.gp/pcs)} gp each${T.gp%pcs?`, ${T.gp%pcs} left over`:''}.`)}</p>`:''}
+  <div class="row2" style="grid-template-columns:1fr auto auto"><input type="number" id="tGp" min="1" max="100000" aria-label="${t('Cantidad de oro','Gold amount')}" placeholder="${t('po','gp')}"><button class="btn" data-act="tadd">${t('Sumar','Add')}</button><button class="btn" data-act="tsub">${t('Gastar','Spend')}</button></div>
+  <div id="tMsg" aria-live="polite"></div>
+  <h3>${t('Objetos','Items')} (${T.items.length})</h3>
+  <div class="row2"><input type="text" id="tIt" maxlength="80" aria-label="${t('Objeto','Item')}" placeholder="${t('Ej. Poción de curación','E.g. Potion of healing')}"><button class="btn" data-act="tit">${t('Agregar','Add')}</button></div>
+  ${T.items.length?`<ul class="items">${T.items.map((x,i)=>`<li><span>${esc(x)}</span><button class="btn sm" data-act="tdel" data-i="${i}" aria-label="${t('Quitar','Remove')} ${esc(x)}">${UI.arm==='tdel'+i?t('¿Quitar?','Remove?'):'✕'}</button></li>`).join('')}</ul>`:''}
+  <h3>${t('Movimientos','History')}</h3><ul class="log">${T.log.length?T.log.map(x=>`<li>${esc(x)}</li>`).join(''):`<li class="note">${t('Aquí aparece lo que entra y sale.','What comes in and goes out shows up here.')}</li>`}</ul>`;
+}
+const today=()=>new Date().toLocaleDateString(LANG==='en'?'en-US':'es-MX');
+function tLog(s){S.tre.log.unshift(today()+': '+s);S.tre.log=S.tre.log.slice(0,30)}
+function questDone(q){
+  const per=giveXp(S.party.map(p=>p.id),q.xp);
+  S.tre.gp=Math.min(9999999,S.tre.gp+q.gp);
+  const loot=q.loot.split('\n').map(x=>x.trim().slice(0,80)).filter(Boolean);S.tre.items=[...S.tre.items,...loot].slice(0,100);
+  q.done=today();
+  tLog(`${q.nm}: ${q.gp} ${t('po','gp')}${loot.length?', '+loot.join(', '):''}${per?t(` · ${per} XP a cada jugador`,` · ${per} XP to each player`):''}`);
+  $('qMsg').innerHTML=`<p class="flash">${esc(q.nm)}: ${per?t(`${per} XP a cada jugador. `,`${per} XP to each player. `):''}${q.gp||loot.length?t('Oro y botín al tesoro.','Gold and loot added to the treasure.'):''}</p>`+(q.xp&&!S.party.length?`<p class="warn">${t('No hay jugadores en el grupo: la XP no se repartió.','There are no players in the group: the XP was not handed out.')}</p>`:'');
+}
+function backupExport(){
+  const blob=new Blob([JSON.stringify({app:'mesa-dm',v:1,at:new Date().toISOString(),data:S},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);const dn=new Date(),p2=v=>String(v).padStart(2,'0');a.download=`mesa-dm-respaldo-${dn.getFullYear()}-${p2(dn.getMonth()+1)}-${p2(dn.getDate())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  msgBox('bMsg',t('Respaldo descargado. Guárdalo donde lo encuentres: tiene todo lo de esta página.','Backup downloaded. Keep it somewhere you can find it: it has everything on this page.'));
+}
+function backupParse(text,at){
+  let o=null;try{o=JSON.parse(text)}catch(e){o=null}
+  const d=o&&o.app==='mesa-dm'&&o.data&&typeof o.data==='object'?o.data:null;
+  if(!d){msgBox('bMsg',t('Ese archivo no es un respaldo de las herramientas del DM.','That file is not a DM tools backup.'),1);return}
+  const c=clean(d);regCM(S.cm);UI.pend=c;
+  const when=esc(String(o.at||'').slice(0,10));
+  $('bMsg').innerHTML=`<div class="warn">${t(`Respaldo del ${when}: ${c.party.length} jugadores, ${c.quests.length} misiones, ${c.cm.length} monstruos propios, ${c.saved.length} encuentros guardados. Cargarlo <b>reemplaza todo</b> lo que hay ahora en esta página.`,`Backup from ${when}: ${c.party.length} players, ${c.quests.length} quests, ${c.cm.length} custom monsters, ${c.saved.length} saved encounters. Loading it <b>replaces everything</b> currently on this page.`)}<div class="acts"><button class="btn warnb" data-act="bimp">${t('Reemplazar todo','Replace everything')}</button><button class="btn" data-act="bno">${t('Cancelar','Cancel')}</button></div></div>`;
+}
+function backupRead(file){
+  UI.pend=null;if(!file)return;
+  if(file.size>2e6){msgBox('bMsg',t('Ese archivo es demasiado grande para ser un respaldo de esta página.','That file is too big to be a backup of this page.'),1);return}
+  const r=new FileReader();
+  r.onerror=()=>msgBox('bMsg',t('No se pudo leer el archivo.','Could not read the file.'),1);
+  r.onload=()=>backupParse(String(r.result));
+  r.readAsText(file);
+}
+function renderAll(){renderParty();renderMonList();renderCM();renderEncSide();renderCombat();renderCamp();showTab(S.tab)}
 
 // ---- Eventos ----
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
-  const armed=UI.arm;if(!['eclear','edel','cend','cclear','cdel'].includes(a))UI.arm='';
+  const armed=UI.arm;if(!['eclear','edel','cend','cclear','cdel','cmdel','qdone','qdel','tdel'].includes(a))UI.arm='';
   if(a==='lang'){setLang(b.dataset.l);return}
   if(a==='expert'){setExpert(!document.body.classList.contains('expert'));return}
-  if(a==='tab'){showTab(b.dataset.t);if(b.dataset.t==='encuentro')renderEncSide();if(b.dataset.t==='combate')renderCombat();return}
+  if(a==='tab'){showTab(b.dataset.t);if(b.dataset.t==='encuentro')renderEncSide();if(b.dataset.t==='combate')renderCombat();if(b.dataset.t==='campana')renderCamp();return}
+  if(a==='pcode'){importCodes($('pcode').value);return}
+  if(a==='cmsave'){cmSave();return}
+  if(a==='cmcancel'){UI.cmEdit='';cmForm(null);msgBox('cmMsg','');renderCM();return}
+  if(a==='cmedit'){const m=S.cm.find(x=>x.id===b.dataset.id);if(m){UI.cmEdit=m.id;cmForm(m);msgBox('cmMsg',t('Editando ','Editing ')+esc(m.nm)+'.');renderCM();$('cmNm').focus()}return}
+  if(a==='cmdel'){const id=b.dataset.id;if(armed!=='cmdel'+id){UI.arm='cmdel'+id;renderCM();return}UI.arm='';cmDel(id);return}
+  if(a==='qadd'){const nm=$('qNm').value.trim().slice(0,60);if(!nm){msgBox('qMsg',t('Escribe el nombre de la misión.','Type the quest name.'),1);return}if(S.quests.length>=60){msgBox('qMsg',t('Ya hay 60 misiones: borra alguna completada.','There are already 60 quests: delete a completed one.'),1);return}
+    S.quests.unshift({id:uid(),nm,xp:N($('qXp').value,0,0,100000),gp:N($('qGp').value,0,0,100000),loot:$('qLoot').value.trim().slice(0,400),nt:$('qNt').value.trim().slice(0,400),done:''});
+    for(const id of ['qNm','qLoot','qNt'])$(id).value='';$('qXp').value=0;$('qGp').value=0;msgBox('qMsg','');save();renderCamp();return}
+  if(a==='qdone'){const id=b.dataset.id;if(armed!=='qdone'+id){UI.arm='qdone'+id;renderCamp();return}UI.arm='';const q=S.quests.find(x=>x.id===id);if(q&&!q.done){questDone(q);save();renderCamp();renderParty()}return}
+  if(a==='qdel'){const id=b.dataset.id;if(armed!=='qdel'+id){UI.arm='qdel'+id;renderCamp();return}UI.arm='';S.quests=S.quests.filter(x=>x.id!==id);save();renderCamp();return}
+  if(a==='tadd'||a==='tsub'){const v=N($('tGp').value,0,0,100000);if(!v){msgBox('tMsg',t('Escribe una cantidad de oro.','Type an amount of gold.'),1);$('tGp').focus();return}if(a==='tsub'&&v>S.tre.gp){msgBox('tMsg',t(`No alcanza: quieres gastar ${v} po y hay ${S.tre.gp}.`,`Not enough: you want to spend ${v} gp and there are ${S.tre.gp}.`),1);return}
+    S.tre.gp+=a==='tadd'?v:-v;tLog((a==='tadd'?'+':'−')+v+' '+t('po','gp'));save();renderCamp();return}
+  if(a==='tit'){const v=$('tIt').value.trim().slice(0,80);if(!v){$('tIt').focus();return}if(S.tre.items.length>=100){msgBox('tMsg',t('El tesoro admite 100 objetos.','The treasure holds 100 items.'),1);return}S.tre.items.push(v);tLog('+ '+v);save();renderCamp();$('tIt').focus();return}
+  if(a==='tdel'){const i=+b.dataset.i;if(armed!=='tdel'+i){UI.arm='tdel'+i;renderCamp();return}UI.arm='';const x=S.tre.items[i];if(x!=null){S.tre.items.splice(i,1);tLog('− '+x)}save();renderCamp();return}
+  if(a==='bexp'){backupExport();return}
+  if(a==='bimp'){if(!UI.pend)return;S=UI.pend;UI.pend=null;regCM(S.cm);UI.cmEdit='';cmForm(null);save();fillFilters();renderAll();msgBox('bMsg',t('Respaldo cargado.','Backup loaded.'));return}
+  if(a==='bno'){UI.pend=null;msgBox('bMsg','');return}
   if(a==='padd'){if(S.party.length>=12)return;const l=S.party.length?S.party[S.party.length-1].lv:1;S.party.push({id:uid(),nm:'',lv:l,ini:0,ca:12,pg:10});save();renderParty();renderEncSide();const ins=$('party').querySelectorAll('input[data-f=nm]');if(ins.length)ins[ins.length-1].focus();return}
   if(a==='pdel'){const id=b.closest('[data-pid]').dataset.pid;S.party=S.party.filter(p=>p.id!==id);save();renderParty();renderEncSide();return}
   if(a==='eadd'){encAdd(b.dataset.m,1);return}
@@ -614,10 +844,10 @@ document.addEventListener('change',e=>{
   const el=e.target;
   const tr=el.closest('[data-pid]');
   if(tr&&el.dataset.f){const p=S.party.find(x=>x.id===tr.dataset.pid);if(!p)return;const f=el.dataset.f;
-    if(f==='nm')p.nm=el.value.trim().slice(0,40);else if(f==='lv')p.lv=N(el.value,1,1,20);else if(f==='ini')p.ini=N(el.value,0,-5,15);else if(f==='ca')p.ca=N(el.value,10,1,30);else if(f==='pg')p.pg=N(el.value,8,1,999);
-    if(f!=='nm'&&String(p[f])!==el.value)el.value=p[f];
+    if(f==='nm')p.nm=el.value.trim().slice(0,40);else if(f==='lv')p.lv=N(el.value,1,1,20);else if(f==='ini')p.ini=N(el.value,0,-5,15);else if(f==='ca')p.ca=N(el.value,10,1,30);else if(f==='pg')p.pg=N(el.value,8,1,999);else if(f==='xp')p.xp=N(el.value,0,0,999999);else if(f==='pp')p.pp=el.value===''?null:N(el.value,10,1,40);
+    if(f!=='nm'&&String(p[f]??'')!==el.value)el.value=p[f]??'';
     const c=S.cb.list.find(x=>x.pid===p.id);if(c){if(f==='nm')c.nm=pName(p,S.party.indexOf(p));if(f==='ini')c.mod=p.ini;if(f==='ca')c.ca=p.ca;if(f==='pg'){c.max=p.pg;c.hp=Math.min(c.hp,c.max)}}
-    save();renderPartySum();renderEncSide();return}
+    save();renderPartySum();renderLvHint();renderEncSide();return}
   const li=el.closest('[data-cid]');
   if(li){const c=cbt(li.dataset.cid);if(!c)return;
     if(el.dataset.cf==='ini'){c.ini=el.value===''?null:N(el.value,0,-10,40);if(String(c.ini??'')!==el.value)el.value=c.ini??'';save();return}
@@ -627,6 +857,8 @@ document.addEventListener('change',e=>{
   if(el.id==='optHp'){S.opt.hp=el.value==='roll'?'roll':'avg';save();return}
   if(el.id==='optRep'){S.opt.rep=el.checked;save();return}
   if(el.id==='optPc'){S.opt.pc=el.checked;save();return}
+  if(el.id==='optXp'){S.opt.xp=el.checked;save();return}
+  if(el.id==='bfile'){backupRead(el.files&&el.files[0]);el.value='';return}
   if(el.id==='mcr'){UI.cr=el.value;renderMonList();return}
   if(el.id==='mty'){UI.ty=el.value;renderMonList();return}
 });
@@ -642,7 +874,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[d
 try{LANG=localStorage.getItem(LKEY)==='en'?'en':'es'}catch(e){}
 load();applyLang();
 try{setExpert(localStorage.getItem(UIKEY)==='1')}catch(e){setExpert(false)}
-fillFilters();renderAll();
+fillFilters();cmForm(null);renderAll();
 }
 </script>
 </body>
