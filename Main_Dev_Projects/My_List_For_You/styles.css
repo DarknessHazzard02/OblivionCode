@@ -875,3 +875,185 @@ tbody td.col-tier {
   width: 100%;
   margin: 0 auto;
 }
+
+/* ============================================================================
+   Mobile Responsive Layout (<= 768px)
+   ============================================================================ */
+@media (max-width: 768px) {
+  .topbar-inner {
+    padding: 0.65rem 0.9rem;
+    gap: 0.5rem;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .brand-title {
+    font-size: 0.92rem;
+  }
+
+  .topbar-actions {
+    gap: 0.4rem;
+  }
+
+  .btn-ghost,
+  .btn-crimson {
+    padding: 0.38rem 0.65rem;
+    font-size: 0.78rem;
+  }
+
+  .tab-strip {
+    padding: 0 0.9rem 0.55rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .container {
+    padding: 1.25rem 0.9rem 2.5rem;
+  }
+
+  .hero {
+    margin: 0.25rem auto 1.6rem;
+  }
+
+  .hero-desc {
+    font-size: 0.9rem;
+  }
+
+  .stat-pill {
+    min-width: 98px;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .stat-num {
+    font-size: 1.05rem;
+  }
+
+  .index-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .section-header {
+    align-items: flex-start;
+  }
+
+  .section-header h2 {
+    font-size: 1.45rem;
+  }
+
+  .section-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-pills {
+    justify-content: flex-start;
+  }
+
+  /* Transform table rows into sleek mobile cards */
+  .table-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+  }
+
+  .table-scroll {
+    overflow-x: visible;
+  }
+
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+    width: 100%;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  tbody tr {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 0.85rem 0.95rem;
+  }
+
+  tbody td {
+    padding: 0.3rem 0;
+    min-width: 0 !important;
+    max-width: none !important;
+    text-align: left !important;
+    border: none;
+    font-size: 0.86rem;
+  }
+
+  tbody td.col-primary {
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.98rem;
+  }
+
+  tbody td:not(.col-primary)::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 0.12rem;
+  }
+
+  tbody td.col-tier {
+    padding: 0.35rem 0;
+  }
+
+  tbody td.col-notes {
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  /* Para Yexi mobile scaling */
+  .pixel-art-showcase {
+    gap: 1.5rem;
+    margin: 1rem 0 1.4rem;
+  }
+
+  .heart-float {
+    width: 120px;
+    height: 104px;
+  }
+
+  .keyblade-float {
+    width: 96px;
+    height: 144px;
+  }
+
+  .love-card {
+    padding: 1.5rem 1.15rem;
+  }
+
+  .love-footer {
+    justify-content: center;
+  }
+
+  .site-footer {
+    justify-content: center;
+    text-align: center;
+  }
+}

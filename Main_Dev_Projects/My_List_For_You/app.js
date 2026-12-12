@@ -170,20 +170,9 @@ const HEADER_TRANSLATIONS_EN = {
   "Canciones / Álbumes y Detalles": "Key Songs / Albums & Notes",
 };
 
-const VISUAL_TABS = new Set([
-  "Personajes Videojuegos",
-  "Anime",
-  "Series",
-  "Películas",
-  "Caricaturas",
-  "Libros y Lectura",
-  "Música y Bandas",
-]);
-
 const state = {
   lang: localStorage.getItem("haz_list_lang") || "es",
   cache: new Map(), // sheetName -> { headers: [], rows: [] }
-  thumbs: {}, // "Tab::ItemName" -> imageUrl
   activeCategory: null,
   tierFilter: "ALL",
   searchQuery: "",
@@ -242,7 +231,7 @@ function fetchTable(sheetName) {
 
     // Explicitly start at Row 2 (skipping Row 1 merged banner) with headers=0
     // so GViz never misguesses or concatenates Row 1 into column labels!
-    const url = `https://docs.google.com/spreadsheets/d/${DB_ID}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&range=A2:G&headers=0&tqx=responseHandler:${cbName}`;
+    const url = `https://docs.google.com/spreadsheets/d/${DB_ID}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&range=A2:H&headers=0&tqx=responseHandler:${cbName}`;
     script.src = url;
     document.head.appendChild(script);
   });
@@ -513,31 +502,26 @@ function renderTable() {
     return;
   }
 
-  const isVisualTab = VISUAL_TABS.has(state.activeCategory);
-  const catObj = CATEGORIES.find((c) => c.key === state.activeCategory);
-  const fallbackEmoji = catObj ? catObj.emoji : "✨";
+  const translatedHeaders = headers.map(translateHeader);
 
   tableBody.innerHTML = filtered
     .map(
       (row) =>
         `<tr>${row
           .map((cell, i) => {
-            if (i === 0 && isVisualTab) {
-              const thumbUrl = state.thumbs[`${state.activeCategory}::${cell}`];
-              const thumbHtml = thumbUrl
-                ? `<img class="item-thumb" src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(cell)}" loading="lazy" data-preview-title="${escapeHtml(cell)}" onerror="this.outerHTML='<span class=\\'item-thumb-fallback\\'>${fallbackEmoji}</span>'" />`
-                : `<span class="item-thumb-fallback">${fallbackEmoji}</span>`;
-              return `<td><div class="item-cell">${thumbHtml}<span>${escapeHtml(cell)}</span></div></td>`;
+            const lbl = escapeHtml(translatedHeaders[i] || "");
+            if (i === 0) {
+              return `<td class="col-primary" data-label="${lbl}">${escapeHtml(cell)}</td>`;
             }
             if (i === tierCol) {
               const cls =
                 cell === "S-Tier" ? "badge-s" : cell === "Top Pick" ? "badge-top" : "badge-gen";
-              return `<td class="col-tier"><span class="badge ${cls}">${escapeHtml(cell)}</span></td>`;
+              return `<td class="col-tier" data-label="${lbl}"><span class="badge ${cls}">${escapeHtml(cell)}</span></td>`;
             }
             if (i === notesCol) {
-              return `<td class="col-notes">${escapeHtml(cell)}</td>`;
+              return `<td class="col-notes" data-label="${lbl}">${escapeHtml(cell)}</td>`;
             }
-            return `<td>${escapeHtml(cell)}</td>`;
+            return `<td data-label="${lbl}">${escapeHtml(cell)}</td>`;
           })
           .join("")}</tr>`
     )
@@ -614,40 +598,6 @@ function initEvents() {
 
   document.getElementById("spawnHeartsBtn").addEventListener("click", spawnHearts);
   document.getElementById("exportCsvBtn").addEventListener("click", exportCurrentTableCsv);
-
-  // Lightbox preview on thumbnail click
-  const imgModal = document.getElementById("imgModal");
-  const imgModalSrc = document.getElementById("imgModalSrc");
-  const imgModalCaption = document.getElementById("imgModalCaption");
-  const closeModal = () => imgModal.classList.add("hidden");
-
-  tableBody.addEventListener("click", (e) => {
-    const img = e.target.closest(".item-thumb");
-    if (!img) return;
-    imgModalSrc.src = img.src;
-    imgModalSrc.alt = img.dataset.previewTitle || "";
-    imgModalCaption.textContent = img.dataset.previewTitle || "";
-    imgModal.classList.remove("hidden");
-  });
-  document.getElementById("imgModalClose").addEventListener("click", closeModal);
-  document.getElementById("imgModalBackdrop").addEventListener("click", closeModal);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
-  });
-}
-
-async function loadThumbnails() {
-  try {
-    const res = await fetch("thumbnails.json");
-    if (res.ok) {
-      state.thumbs = await res.json();
-      if (state.activeCategory && tableView.classList.contains("active")) {
-        renderTable();
-      }
-    }
-  } catch {
-    // Graceful fallback to emoji badges
-  }
 }
 
 function exportCurrentTableCsv() {
@@ -712,5 +662,4 @@ function spawnHearts() {
 
 initEvents();
 applyLanguage();
-loadThumbnails();
 preloadAllCounts();
