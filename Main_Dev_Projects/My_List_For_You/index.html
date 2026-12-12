@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My List for You — Haz para Yexi</title>
+  <title>My List for You — Haz → Yexi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -12,23 +12,27 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="brand" id="brandHomeBtn" title="Volver al Inicio">
+      <button class="brand" id="brandHomeBtn" title="Home">
         <span class="brand-dot"></span>
         <span class="brand-title">MY LIST FOR YOU</span>
         <span class="brand-sub">// HAZ → YEXI</span>
       </button>
 
       <div class="topbar-actions">
-        <button class="btn-ghost" id="syncBtn" title="Sincronizar con Google Sheets">
-          <span class="sync-icon">↻</span> Sync Sheet
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" id="langEsBtn" data-lang="es">ES</button>
+          <button class="lang-btn" id="langEnBtn" data-lang="en">EN</button>
+        </div>
+        <button class="btn-ghost" id="syncBtn" title="Sync Haz Database">
+          <span class="sync-icon">↻</span> <span id="syncBtnLabel">Sync DB</span>
         </button>
         <button class="btn-crimson" id="yexiNavBtn">
-          ❤️ Para Yexi
+          ❤️ <span id="yexiNavLabel">Para Yexi</span>
         </button>
       </div>
     </div>
 
-    <nav class="tab-strip" id="tabStrip" aria-label="Categorías">
+    <nav class="tab-strip" id="tabStrip" aria-label="Categories">
       <!-- Populated by app.js -->
     </nav>
   </header>
@@ -37,15 +41,15 @@
     <!-- HOME / INDEX VIEW -->
     <section id="homeView" class="view active">
       <div class="hero">
-        <div class="hero-badge">LIVE GOOGLE SHEETS DATABASE</div>
-        <h1>Lista de Favoritos de <span class="accent">Haz</span></h1>
-        <p class="hero-desc">
+        <div class="hero-badge" id="heroBadge">HAZ DATABASE · LIVE</div>
+        <h1 id="heroTitle">Lista de Favoritos de <span class="accent">Haz</span></h1>
+        <p class="hero-desc" id="heroDesc">
           Un índice interactivo con videojuegos, anime, series, películas, caricaturas, libros,
-          comidas, dulces, bebidas y música — conectado en vivo a Google Sheets para <strong>Yexi</strong>.
+          comidas, dulces, bebidas y música — conectado en vivo a <strong>Haz Database</strong> para <strong>Yexi</strong>.
         </p>
         <div class="hero-stats" id="heroStats">
-          <div class="stat-pill"><span class="stat-num" id="statCategories">10</span><span class="stat-label">Categorías</span></div>
-          <div class="stat-pill"><span class="stat-num" id="statLoaded">—</span><span class="stat-label">Registros cargados</span></div>
+          <div class="stat-pill"><span class="stat-num" id="statCategories">10</span><span class="stat-label" id="statCatLabel">Categorías</span></div>
+          <div class="stat-pill"><span class="stat-num" id="statLoaded">—</span><span class="stat-label" id="statLoadedLabel">Registros cargados</span></div>
           <div class="stat-pill"><span class="stat-num accent" id="statSTier">—</span><span class="stat-label">S-Tier</span></div>
         </div>
       </div>
@@ -68,16 +72,39 @@
         </div>
       </div>
 
+      <!-- Spotify Playlist Widget (shown only on Música y Bandas) -->
+      <div id="spotifyCard" class="spotify-card hidden">
+        <div class="spotify-card-header">
+          <div>
+            <div class="spotify-kicker" id="spotifyKicker">PLAYLIST OFICIAL EN SPOTIFY</div>
+            <h3 id="spotifyTitle">🎧 Hazzard — Playlist Personal</h3>
+            <p id="spotifyDesc">Escucha mi playlist completa directamente aquí o ábrela en Spotify.</p>
+          </div>
+          <a class="btn-spotify" href="https://open.spotify.com/playlist/6L63ZJ84hSkYGlQjFvLRQT?si=mXwYT_kxT7qGjOuJcOxVZQ" target="_blank" rel="noopener" id="spotifyOpenLink">
+            Abrir en Spotify ↗
+          </a>
+        </div>
+        <iframe
+          class="spotify-embed"
+          src="https://open.spotify.com/embed/playlist/6L63ZJ84hSkYGlQjFvLRQT?utm_source=generator&theme=0"
+          width="100%"
+          height="152"
+          frameborder="0"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          title="Hazzard Spotify Playlist">
+        </iframe>
+      </div>
+
       <div class="toolbar">
         <div class="search-wrap">
-          <input type="search" id="searchInput" placeholder="Buscar por nombre, franquicia, español, japonés o notas..." autocomplete="off" />
+          <input type="search" id="searchInput" placeholder="Buscar por nombre, franquicia, idioma o notas..." autocomplete="off" />
         </div>
         <div class="filter-pills" id="tierFilters">
-          <button class="pill active" data-tier="ALL">Todos</button>
+          <button class="pill active" data-tier="ALL" id="pillAll">Todos</button>
           <button class="pill pill-s" data-tier="S-Tier">S-Tier</button>
           <button class="pill pill-top" data-tier="Top Pick">Top Pick</button>
           <button class="pill pill-gen" data-tier="General">General</button>
-          <button class="pill pill-new hidden" id="newFilterPill" data-tier="NEW">✨ Solo New</button>
         </div>
       </div>
 
@@ -100,8 +127,7 @@
 
         <div class="pixel-art-showcase">
           <!-- 8-Bit Crimson Heart SVG -->
-          <svg class="pixel-svg heart-float" viewBox="0 0 15 13" width="180" height="156" shape-rendering="crispEdges" role="img" aria-label="Corazón 8-bit">
-            <!-- Outline -->
+          <svg class="pixel-svg heart-float" viewBox="0 0 15 13" width="180" height="156" shape-rendering="crispEdges" role="img" aria-label="8-bit Heart">
             <rect x="2" y="0" width="3" height="1" fill="#27272A"/>
             <rect x="10" y="0" width="3" height="1" fill="#27272A"/>
             <rect x="1" y="1" width="1" height="1" fill="#27272A"/>
@@ -124,7 +150,6 @@
             <rect x="6" y="11" width="1" height="1" fill="#27272A"/>
             <rect x="8" y="11" width="1" height="1" fill="#27272A"/>
             <rect x="7" y="12" width="1" height="1" fill="#27272A"/>
-            <!-- Crimson body -->
             <rect x="2" y="1" width="3" height="1" fill="#E11D48"/>
             <rect x="10" y="1" width="3" height="1" fill="#E11D48"/>
             <rect x="1" y="2" width="6" height="4" fill="#E11D48"/>
@@ -136,12 +161,10 @@
             <rect x="5" y="9" width="5" height="1" fill="#E11D48"/>
             <rect x="6" y="10" width="3" height="1" fill="#E11D48"/>
             <rect x="7" y="11" width="1" height="1" fill="#E11D48"/>
-            <!-- Highlights -->
             <rect x="2" y="2" width="2" height="1" fill="#FB7185"/>
             <rect x="2" y="3" width="1" height="1" fill="#FFFFFF"/>
             <rect x="3" y="3" width="1" height="1" fill="#FB7185"/>
             <rect x="9" y="2" width="1" height="1" fill="#FB7185"/>
-            <!-- Deep Crimson Shadow -->
             <rect x="13" y="3" width="1" height="3" fill="#9F1239"/>
             <rect x="12" y="6" width="1" height="1" fill="#9F1239"/>
             <rect x="11" y="7" width="1" height="1" fill="#9F1239"/>
@@ -151,25 +174,21 @@
           </svg>
 
           <!-- 8-Bit Kingdom Key Keyblade SVG -->
-          <svg class="pixel-svg keyblade-float" viewBox="0 0 12 18" width="144" height="216" shape-rendering="crispEdges" role="img" aria-label="Keyblade 8-bit">
-            <!-- Silver Blade & Crown Teeth -->
+          <svg class="pixel-svg keyblade-float" viewBox="0 0 12 18" width="144" height="216" shape-rendering="crispEdges" role="img" aria-label="8-bit Keyblade">
             <rect x="4" y="0" width="2" height="8" fill="#E4E4E7"/>
             <rect x="5" y="1" width="1" height="7" fill="#94A3B8"/>
             <rect x="6" y="2" width="4" height="1" fill="#E4E4E7"/>
             <rect x="8" y="1" width="2" height="1" fill="#E4E4E7"/>
             <rect x="6" y="3" width="4" height="1" fill="#94A3B8"/>
             <rect x="8" y="4" width="2" height="1" fill="#E4E4E7"/>
-            <!-- Gold Guard -->
             <rect x="1" y="8" width="8" height="1" fill="#FDE047"/>
             <rect x="1" y="9" width="2" height="4" fill="#F59E0B"/>
             <rect x="7" y="9" width="2" height="4" fill="#F59E0B"/>
             <rect x="1" y="13" width="8" height="1" fill="#FDE047"/>
             <rect x="2" y="9" width="1" height="4" fill="#FDE047"/>
             <rect x="8" y="9" width="1" height="4" fill="#B45309"/>
-            <!-- Blue Hilt -->
             <rect x="4" y="9" width="2" height="4" fill="#1D4ED8"/>
             <rect x="5" y="10" width="1" height="2" fill="#38BDF8"/>
-            <!-- Keychain & Heart Charm -->
             <rect x="4" y="14" width="2" height="1" fill="#94A3B8"/>
             <rect x="4" y="15" width="2" height="2" fill="#E11D48"/>
             <rect x="4" y="15" width="1" height="1" fill="#FB7185"/>
@@ -177,14 +196,14 @@
         </div>
 
         <div class="love-card">
-          <div class="love-tier-badge">★ S-TIER ABSOLUTO ★</div>
-          <h2 class="love-headline">
+          <div class="love-tier-badge" id="loveBadge">★ S-TIER ABSOLUTO ★</div>
+          <h2 class="love-headline" id="loveHeadline">
             Entre todos mis favoritos, el verdadero S-Tier siempre vas a ser tú, Yexi.
           </h2>
-          <p class="love-main">
+          <p class="love-main" id="loveMain">
             De toda esta lista… lo que más me gusta eres tú, mi amor.
           </p>
-          <p class="love-en">
+          <p class="love-en" id="loveSub">
             “Out of everything on this list… the thing I like the most is you, my love.”
           </p>
           <div class="love-footer">
@@ -199,8 +218,8 @@
   <div id="heartsLayer" class="hearts-layer" aria-hidden="true"></div>
 
   <footer class="site-footer">
-    <span>My List for You · Live from Google Sheets</span>
-    <a href="https://docs.google.com/spreadsheets/d/1TJKDmE4-wOOZg6iteGfNxm44IBIewPz1fG2WnefqGCY/edit" target="_blank" rel="noopener">Abrir Google Sheet ↗</a>
+    <span id="footerLeft">My List for You · Powered by Haz Database</span>
+    <span id="footerRight">Made with 🖤 by Haz</span>
   </footer>
 
   <script src="app.js"></script>
