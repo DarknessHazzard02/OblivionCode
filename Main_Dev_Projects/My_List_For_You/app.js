@@ -77,6 +77,7 @@ const UI_TEXT = {
     statCategories: "Categorías",
     statLoaded: "Registros cargados",
     backToHome: "← Volver al Índice",
+    exportCsv: "Exportar CSV",
     searchPlaceholder: "Buscar por nombre, franquicia, idioma o notas...",
     allPill: "Todos",
     openArrow: "Abrir →",
@@ -110,6 +111,7 @@ const UI_TEXT = {
     statCategories: "Categories",
     statLoaded: "Loaded entries",
     backToHome: "← Back to Index",
+    exportCsv: "Export CSV",
     searchPlaceholder: "Search by title, franchise, language, or notes...",
     allPill: "All",
     openArrow: "Open →",
@@ -312,6 +314,7 @@ function applyLanguage() {
   document.getElementById("statLoadedLabel").textContent = t.statLoaded;
   document.getElementById("backToHomeBtn").textContent = t.backToHome;
   document.getElementById("yexiBackBtn").textContent = t.backToHome;
+  document.getElementById("exportCsvLabel").textContent = t.exportCsv;
   searchInput.placeholder = t.searchPlaceholder;
   document.getElementById("pillAll").textContent = t.allPill;
 
@@ -449,14 +452,12 @@ function translateHeader(h) {
   return h;
 }
 
-function renderTable() {
+function getFilteredRows() {
   const data = state.cache.get(state.activeCategory);
-  if (!data) return;
+  if (!data) return { headers: [], rows: [], total: 0 };
 
-  const t = UI_TEXT[state.lang];
   const { headers, rows } = data;
   const tierCol = headers.findIndex((h) => h.toLowerCase().includes("nivel de favoritismo"));
-  const notesCol = headers.length - 1;
 
   const q = state.searchQuery.trim().toLowerCase();
   let filtered = rows.filter((row) => {
@@ -477,7 +478,17 @@ function renderTable() {
     );
   }
 
-  rowCountBadge.textContent = `${filtered.length} / ${rows.length} ${t.entriesWord}`;
+  return { headers, rows: filtered, total: rows.length, tierCol };
+}
+
+function renderTable() {
+  const { headers, rows: filtered, total, tierCol } = getFilteredRows();
+  if (!headers.length) return;
+
+  const t = UI_TEXT[state.lang];
+  const notesCol = headers.length - 1;
+
+  rowCountBadge.textContent = `${filtered.length} / ${total} ${t.entriesWord}`;
 
   tableHead.innerHTML = `<tr>${headers
     .map((h, i) => {
@@ -580,6 +591,37 @@ function initEvents() {
   });
 
   document.getElementById("spawnHeartsBtn").addEventListener("click", spawnHearts);
+  document.getElementById("exportCsvBtn").addEventListener("click", exportCurrentTableCsv);
+}
+
+function exportCurrentTableCsv() {
+  const { headers, rows } = getFilteredRows();
+  if (!headers.length) return;
+
+  const csvEscape = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
+  const translatedHeaders = headers.map(translateHeader);
+  const lines = [
+    translatedHeaders.map(csvEscape).join(","),
+    ...rows.map((r) => r.map(csvEscape).join(",")),
+  ];
+
+  // UTF-8 BOM so Excel displays accents cleanly
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const slug = (state.activeCategory || "export")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `haz-${slug}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function setLanguage(lang) {
