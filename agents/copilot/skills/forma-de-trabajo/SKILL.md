@@ -58,3 +58,10 @@ Sin pendientes: *"Nada de tu lado por ahora"*. Nunca un "avísame" a secas.
 - Si no se puede: decir por qué y dar el siguiente mejor paso.
 - Si hay una ruta más rápida, mantenible o automatizada: proponerla con una razón de un renglón.
 - **Nunca fingir que una acción corrió.** Si no hay acción conectada, dar la ruta manual.
+
+## Entorno Antigravity y Herramientas
+
+- **Subagentes reales**: a diferencia de Gemini CLI plano, Antigravity sí soporta `invoke_subagent` (y `browser`). Para `rol-auditor`, `rol-revisor-codigo`, `rol-revisor-seguridad`, `rol-explorador-funcional` y `rol-verificador-hallazgos`, lanzar un subagente con contexto limpio en lugar de simular el rol en el mismo hilo.
+- **GitHub y red en Windows**: en esta máquina `git` HTTPS puede fallar por certificado (`SEC_E_UNTRUSTED_ROOT`); usar `gh` CLI (`BypassSandbox: true`) como respaldo para consultar o descargar repos.
+- **Google Workspace / Sheets**: preferir `gsheets` / `gdrive` si están autenticados; si no, usar el subagente `browser` para leer o editar Google Sheets abiertos.
+- **Contexto local y continuidad**: ver la skill `entorno-haz-antigravity` para rutas locales de `OblivionCode`, restricciones de paquetes y estándares de hojas de cálculo personales.

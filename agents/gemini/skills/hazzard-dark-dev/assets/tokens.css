@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Hazzard Dark Dev Design System — CSS Custom Properties
+   Palette: Obsidian Black (#0A0A0C) & Editorial Crimson (#E11D48)
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-canvas: #0A0A0C;
+  --bg-surface: #141418;
+  --bg-surface-hover: #1C1C22;
+
+  /* Borders */
+  --border-subtle: #26262E;
+  --border-strong: #3F3F46;
+
+  /* Brand Accent (Default: Editorial Crimson) */
+  --accent-primary: #E11D48;
+  --accent-hover: #BE123C;
+  --accent-text: #FB7185;
+  --accent-soft: rgba(225, 29, 72, 0.14);
+  --accent-border: rgba(225, 29, 72, 0.35);
+  --accent-glow: 0 0 24px rgba(225, 29, 72, 0.28);
+
+  /* Optional Red Accent Presets */
+  --red-oxblood: #B91C1C;
+  --red-crimson: #E11D48;
+  --red-signal: #EF4444;
+  --red-neon: #FF2E4C;
+
+  /* Typography Colors */
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+
+  /* Data Visualization Accents (Dark Mode) */
+  --viz-1: #E11D48;
+  --viz-2: #38BDF8;
+  --viz-3: #F59E0B;
+  --viz-4: #10B981;
+  --viz-5: #FB7185;
+  --viz-6: #A78BFA;
+  --viz-7: #A1A1AA;
+  --viz-8: #9F1239;
+
+  /* Font Families */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid Type Scale */
+  --text-display: clamp(2.5rem, 5vw + 1rem, 4.25rem);
+  --text-h1: clamp(2rem, 3.2vw + 1rem, 3rem);
+  --text-h2: clamp(1.5rem, 2vw + 0.75rem, 2.125rem);
+  --text-h3: clamp(1.25rem, 1.2vw + 0.75rem, 1.5rem);
+  --text-h4: 1.125rem;
+  --text-body-lg: 1.125rem;
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+}
+
+/* Dark-Mode Optical Defaults */
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: rgba(225, 29, 72, 0.35);
+  color: var(--text-primary);
+}

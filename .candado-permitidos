@@ -1,0 +1,25 @@
+﻿# Excepciones autorizadas para skills open-source integradas (estándares ISO OOXML y ejemplos ficticios)
+agents/claude/skills/docx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/claude/skills/pptx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/claude/skills/xlsx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/codex/skills/docx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/codex/skills/pptx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/codex/skills/xlsx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/copilot/skills/docx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/copilot/skills/pptx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/copilot/skills/xlsx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/gemini/skills/docx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/gemini/skills/pptx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/gemini/skills/xlsx/scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd   # Esquema oficial ISO OOXML con nil-GUID 00000000-0000-0000-0000-000000000000
+agents/claude/skills/taste-skill/references/copy.md   # Correo ficticio de ejemplo (.example)
+agents/claude/skills/taste-skill/references/system.md   # Correo ficticio de ejemplo (.example)
+agents/claude/skills/taste-skill/scripts/consistency.mjs   # Correo ficticio de ejemplo (.example)
+agents/codex/skills/taste-skill/references/copy.md   # Correo ficticio de ejemplo (.example)
+agents/codex/skills/taste-skill/references/system.md   # Correo ficticio de ejemplo (.example)
+agents/codex/skills/taste-skill/scripts/consistency.mjs   # Correo ficticio de ejemplo (.example)
+agents/copilot/skills/taste-skill/references/copy.md   # Correo ficticio de ejemplo (.example)
+agents/copilot/skills/taste-skill/references/system.md   # Correo ficticio de ejemplo (.example)
+agents/copilot/skills/taste-skill/scripts/consistency.mjs   # Correo ficticio de ejemplo (.example)
+agents/gemini/skills/taste-skill/references/copy.md   # Correo ficticio de ejemplo (.example)
+agents/gemini/skills/taste-skill/references/system.md   # Correo ficticio de ejemplo (.example)
+agents/gemini/skills/taste-skill/scripts/consistency.mjs   # Correo ficticio de ejemplo (.example)

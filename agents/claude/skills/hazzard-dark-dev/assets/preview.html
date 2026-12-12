@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hazzard Dark Dev — Design System &amp; Power BI Theme Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #0A0A0C;
+      --bg-surface: #141418;
+      --bg-surface-hover: #1C1C22;
+      --border-subtle: #26262E;
+      --border-strong: #3F3F46;
+
+      --accent-primary: #E11D48;
+      --accent-hover: #BE123C;
+      --accent-text: #FB7185;
+      --accent-soft: rgba(225, 29, 72, 0.14);
+      --accent-border: rgba(225, 29, 72, 0.35);
+      --accent-glow: rgba(225, 29, 72, 0.26);
+
+      --text-primary: #F4F4F5;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+
+      --viz-2: #38BDF8;
+      --viz-3: #F59E0B;
+      --viz-4: #10B981;
+      --viz-6: #A78BFA;
+
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(640px circle at 18% -6%, var(--accent-soft), transparent 60%),
+        radial-gradient(520px circle at 92% 10%, rgba(56, 189, 248, 0.05), transparent 55%),
+        var(--bg-canvas);
+      line-height: 1.65;
+    }
+
+    ::selection {
+      background-color: var(--accent-border);
+      color: var(--text-primary);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Nav */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(10, 10, 12, 0.82);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--accent-primary);
+      box-shadow: 0 0 14px var(--accent-glow);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.18s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Accent Shade Switcher */
+    .switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 4px;
+      border-radius: 9999px;
+    }
+
+    .shade-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .shade-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .shade-btn.active {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .swatch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 5px 12px;
+      border-radius: 9999px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5vw + 0.8rem, 4.1rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      max-width: 18ch;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: var(--accent-primary);
+      transition: color 0.2s;
+    }
+
+    .hero p {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      max-width: 62ch;
+      margin-bottom: 28px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #F4F4F5;
+      border: 1px solid var(--accent-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      box-shadow: 0 0 24px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:focus-visible,
+    .btn-ghost:focus-visible,
+    .input:focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 2px;
+    }
+
+    .btn-ghost {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--accent-primary);
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .section-index {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2vw + 0.75rem, 2.125rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+      max-width: 56ch;
+    }
+
+    /* Palette Grid */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .swatch-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.18s, transform 0.18s;
+    }
+
+    .swatch-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .swatch-color {
+      height: 76px;
+      border-bottom: 1px solid var(--border-subtle);
+      position: relative;
+    }
+
+    .swatch-copy-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: rgba(10, 10, 12, 0.72);
+      color: #F4F4F5;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .swatch-meta {
+      padding: 12px 14px;
+    }
+
+    .swatch-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 2px;
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-text);
+    }
+
+    .swatch-role {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Typography Table */
+    .type-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .type-row {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 20px;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .type-row:last-child { border-bottom: none; }
+
+    .type-spec {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .type-spec strong {
+      display: block;
+      color: var(--accent-text);
+      margin-bottom: 2px;
+    }
+
+    .sample-display { font-family: var(--font-display); font-size: clamp(2.1rem, 4vw, 3.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
+    .sample-h1 { font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.75rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; }
+    .sample-h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+    .sample-h3 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.28; letter-spacing: -0.015em; }
+    .sample-body-lg { font-size: 1.125rem; color: var(--text-secondary); max-width: 65ch; }
+    .sample-body { font-size: 1rem; letter-spacing: 0.005em; max-width: 68ch; }
+    .sample-mono-tag { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
+    .sample-kpi { font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+
+    /* Components & Project Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .project-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+    }
+
+    .project-card:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--accent-border);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--viz-4);
+    }
+
+    .status-pill::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--viz-4);
+    }
+
+    .project-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .project-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+    }
+
+    .controls-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      min-width: 260px;
+      flex: 1;
+    }
+
+    .input::placeholder { color: var(--text-muted); }
+
+    /* Power BI Mockup */
+    .pbi-canvas {
+      background: #0A0A0C;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .pbi-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .pbi-kpi {
+      background: #141418;
+      border: 1px solid #26262E;
+      border-left: 3px solid var(--accent-primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .pbi-kpi-label {
+      font-size: 0.75rem;
+      color: #A1A1AA;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+    }
+
+    .pbi-kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+
+    .pbi-kpi-delta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    .pbi-chart-card {
+      background: #141418;
+      border: 1px solid #26262E;
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .pbi-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 10px 0 16px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #A1A1AA;
+    }
+
+    .pbi-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      align-items: end;
+      height: 170px;
+      padding-top: 12px;
+      border-bottom: 1px dashed #26262E;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 100%;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .bar {
+      width: 18px;
+      border-radius: 4px 4px 0 0;
+      transition: height 0.25s, background 0.2s;
+    }
+
+    .bar-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #A1A1AA;
+    }
+
+    /* Code Tabs */
+    .code-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #101014;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    pre.code-block {
+      display: none;
+      margin: 0;
+      padding: 18px 20px;
+      overflow-x: auto;
+      max-height: 420px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #E4E4E7;
+    }
+
+    pre.code-block.active { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--accent-border);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      padding: 36px 0 48px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .type-row { grid-template-columns: 1fr; gap: 8px; }
+      .switcher { overflow-x: auto; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        HAZZARD // DESIGN SYSTEM
+      </a>
+      <nav class="nav-links">
+        <a href="#palette">01 Palette</a>
+        <a href="#typography">02 Typography</a>
+        <a href="#components">03 Components</a>
+        <a href="#powerbi">04 Power BI</a>
+        <a href="#tokens">05 Tokens</a>
+      </nav>
+      <div class="switcher" role="group" aria-label="Accent red shade selector">
+        <button class="shade-btn" data-shade="oxblood"><span class="swatch-dot" style="background:#B91C1C"></span>Oxblood</button>
+        <button class="shade-btn active" data-shade="crimson"><span class="swatch-dot" style="background:#E11D48"></span>Crimson</button>
+        <button class="shade-btn" data-shade="signal"><span class="swatch-dot" style="background:#EF4444"></span>Signal</button>
+        <button class="shade-btn" data-shade="neon"><span class="swatch-dot" style="background:#FF2E4C"></span>Neon</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">System v1.0 &bull; Obsidian &amp; <span id="active-shade-label">Editorial Crimson</span></div>
+      <h1>Dark-Mode Systems Built for <span>Signal</span>, Not Noise.</h1>
+      <p>
+        Interactive reference for the Hazzard portfolio, developer tools, and Power BI analytics suite.
+        Switch the red accent profile in the top bar to test visual weight, hover glow, and contrast live.
+      </p>
+      <div class="btn-row">
+        <a href="#tokens" class="btn btn-primary">Inspect Export Tokens</a>
+        <a href="#powerbi" class="btn btn-ghost">Preview Power BI Theme</a>
+      </div>
+    </section>
+
+    <section id="palette">
+      <div class="section-head">
+        <div>
+          <div class="section-index">01 // COLOR TOKENS</div>
+          <h2>Obsidian &amp; Crimson Palette</h2>
+        </div>
+        <p class="section-desc">Click any swatch to copy its hex value. Surface hierarchy relies on subtle tonal steps and 1px structural borders.</p>
+      </div>
+
+      <div class="swatch-grid">
+        <div class="swatch-card" data-copy="#0A0A0C">
+          <div class="swatch-color" style="background:#0A0A0C"><span class="swatch-copy-hint">Copy</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Obsidian Canvas</div>
+            <div class="swatch-hex">#0A0A0C</div>
+            <div class="swatch-role">--bg-canvas &bull; Primary background</div>
+          </div>
+        </div>
+        <div class="swatch-card" data-copy="#141418">
+          <div class="swatch-color" style="background:#141418"><span class="swatch-copy-hint">Copy</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Charcoal Surface</div>
+            <div class="swatch-hex">#141418</div>
+            <div class="swatch-role">--bg-surface &bull; Cards &amp; panels</div>
+          </div>
+        </div>
+        <div class="swatch-card" data-copy="#1C1C22">
+          <div class="swatch-color" style="background:#1C1C22"><span class="swatch-copy-hint">Copy</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Interactive Surface</div>
+            <div class="swatch-hex">#1C1C22</div>
+            <div class="swatch-role">--bg-surface-hover &bull; Hover states</div>
+          </div>
+        </div>
+        <div class="swatch-card" data-copy="#26262E">
+          <div class="swatch-color" style="background:#26262E"><span class="swatch-copy-hint">Copy</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Subtle Border</div>
+            <div class="swatch-hex">#26262E</div>
+            <div class="swatch-role">--border-subtle &bull; 1px outlines</div>
+          </div>
+        </div>
+        <div class="swatch-card" id="dynamic-primary-swatch" data-copy="#E11D48">
+          <div class="swatch-color" id="dynamic-primary-box" style="background:#E11D48"><span class="swatch-copy-hint">Copy</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name" id="dynamic-primary-name">Editorial Crimson</div>
+            <div class="swatch-hex" id="dynamic-primary-hex">#E11D48</div>
+            <div class="swatch-role">--accent-primary &bull; Active CTAs</div>
+          </div>
+        </div>
+        <div class="swatch-card" id="dynamic-text-swatch" data-copy="#FB7185">
+          <div class="swatch-color" id="dynamic-text-box" style="background:#FB7185"><span class="swatch-copy-hint">Copy</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Readable Accent Text</div>
+            <div class="swatch-hex" id="dynamic-text-hex">#FB7185</div>
+            <div class="swatch-role">--accent-text &bull; Links &amp; badges</div>
+          </div>
+        </div>
+        <div class="swatch-card" data-copy="#F4F4F5">
+          <div class="swatch-color" style="background:#F4F4F5"><span class="swatch-copy-hint">Copy</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Off-White Ink</div>
+            <div class="swatch-hex">#F4F4F5</div>
+            <div class="swatch-role">--text-primary &bull; ~18:1 AAA</div>
+          </div>
+        </div>
+        <div class="swatch-card" data-copy="#A1A1AA">
+          <div class="swatch-color" style="background:#A1A1AA"><span class="swatch-copy-hint">Copy</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Muted Zinc Ink</div>
+            <div class="swatch-hex">#A1A1AA</div>
+            <div class="swatch-role">--text-secondary &bull; ~7.7:1 AAA</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="typography">
+      <div class="section-head">
+        <div>
+          <div class="section-index">02 // TYPOGRAPHY SCALE</div>
+          <h2>Space Grotesk + Inter + JetBrains Mono</h2>
+        </div>
+        <p class="section-desc">Calibrated for dark mode: off-white ink, slightly open body tracking, and tabular numerals for BI telemetry.</p>
+      </div>
+
+      <div class="type-list">
+        <div class="type-row">
+          <div class="type-spec"><strong>Display / Hero</strong>Space Grotesk 700<br />64px / 40px &bull; LH 1.05 &bull; -0.03em</div>
+          <div class="sample-display">CORE Architecture</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>H1 / Page Title</strong>Space Grotesk 700<br />48px / 32px &bull; LH 1.12 &bull; -0.025em</div>
+          <div class="sample-h1">Automated Planning Data Platform</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>H2 / Section</strong>Space Grotesk 600<br />34px / 24px &bull; LH 1.20 &bull; -0.02em</div>
+          <div class="sample-h2">Featured Engineering Systems</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>H3 / Card Title</strong>Space Grotesk 600<br />24px / 20px &bull; LH 1.28 &bull; -0.015em</div>
+          <div class="sample-h3">Inventory Health &amp; Shortages Cockpit</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>Body Large</strong>Inter 400<br />18px / 17px &bull; LH 1.65 &bull; 0em</div>
+          <div class="sample-body-lg">Bridging manufacturing floor operations with governed Parquet pipelines and star-schema Power BI models.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>Body Base</strong>Inter 400<br />16px / 15px &bull; LH 1.65 &bull; +0.005em</div>
+          <div class="sample-body">Keeping line measure between 65ch and 72ch with #F4F4F5 ink on #0A0A0C eliminates pure-white halation during long architectural case studies.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>Mono Tag &amp; KPI</strong>JetBrains Mono 500 / 400<br />12px +0.06em / 14px tabular-nums</div>
+          <div>
+            <div class="sample-mono-tag">01 // PYTHON ETL &bull; PARQUET &bull; POWER BI</div>
+            <div class="sample-kpi" style="margin-top:6px;">215,480 RECORDS &nbsp;|&nbsp; 99.4% SCHEDULE ADHERENCE &nbsp;|&nbsp; 1.42s REFRESH</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="components">
+      <div class="section-head">
+        <div>
+          <div class="section-index">03 // UI COMPONENTS</div>
+          <h2>Portfolio Cards, Badges &amp; Controls</h2>
+        </div>
+        <p class="section-desc">Interactive surfaces built with 1px hairline borders that highlight on hover instead of blurry drop shadows.</p>
+      </div>
+
+      <div class="cards-grid">
+        <article class="project-card">
+          <div class="card-top">
+            <span>SYS-01 // DATA ENGINEERING</span>
+            <span class="status-pill">PRODUCTION</span>
+          </div>
+          <h3>Automated Planning Data Platform</h3>
+          <p>Python ETL pipeline ingesting 215k+ serial production records into schema-validated Parquet storage for instant Power BI star-schema analytics.</p>
+          <div class="tag-row">
+            <span class="tag">Python</span>
+            <span class="tag">PyArrow</span>
+            <span class="tag">Parquet</span>
+            <span class="tag">Power BI</span>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="card-top">
+            <span>SYS-02 // S&amp;OP ANALYTICS</span>
+            <span class="status-pill">ACTIVE</span>
+          </div>
+          <h3>Inventory Health &amp; Shortages</h3>
+          <p>Decision product tracking material availability, days of coverage, and aging to prevent manufacturing line stops before they cascade.</p>
+          <div class="tag-row">
+            <span class="tag">Oracle SQL</span>
+            <span class="tag">Power Query M</span>
+            <span class="tag">DAX</span>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="card-top">
+            <span>SYS-03 // MANUFACTURING BI</span>
+            <span class="status-pill">ACTIVE</span>
+          </div>
+          <h3>Schedule Adherence &amp; OEE Monitor</h3>
+          <p>Plan vs. Actual execution monitor combining downtime Pareto breakdowns with first-pass yield KPIs for plant leadership.</p>
+          <div class="tag-row">
+            <span class="tag">Star Schema</span>
+            <span class="tag">VBA</span>
+            <span class="tag">Fabric</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="controls-panel">
+        <input type="text" class="input" placeholder="Search projects, SQL models, or tokens..." aria-label="Sample input" />
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="showToast('Primary CTA clicked')">Deploy Pipeline</button>
+          <button class="btn btn-ghost" onclick="showToast('Secondary action clicked')">View Source</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="powerbi">
+      <div class="section-head">
+        <div>
+          <div class="section-index">04 // POWER BI JSON THEME</div>
+          <h2>Dark-Mode Dashboard Visual Preview</h2>
+        </div>
+        <p class="section-desc">Live mockup of <code>hazzard-dark-dev-pbi-theme.json</code>: #0A0A0C page canvas, #141418 visual cards, #26262E borders, and dark-safe series colors.</p>
+      </div>
+
+      <div class="pbi-canvas">
+        <div class="pbi-kpis">
+          <div class="pbi-kpi">
+            <div class="pbi-kpi-label">Schedule Adherence</div>
+            <div class="pbi-kpi-val">96.8%</div>
+            <div class="pbi-kpi-delta" style="color:#10B981;">+2.4% vs Target</div>
+          </div>
+          <div class="pbi-kpi">
+            <div class="pbi-kpi-label">Active Shortages</div>
+            <div class="pbi-kpi-val">14</div>
+            <div class="pbi-kpi-delta" style="color:#FB7185;">-6 vs Last Week</div>
+          </div>
+          <div class="pbi-kpi">
+            <div class="pbi-kpi-label">Days of Coverage</div>
+            <div class="pbi-kpi-val">18.5 d</div>
+            <div class="pbi-kpi-delta" style="color:#38BDF8;">Target: 15–20 d</div>
+          </div>
+          <div class="pbi-kpi">
+            <div class="pbi-kpi-label">First-Pass Yield</div>
+            <div class="pbi-kpi-val">98.2%</div>
+            <div class="pbi-kpi-delta" style="color:#F59E0B;">Watch: Line 04</div>
+          </div>
+        </div>
+
+        <div class="pbi-chart-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:0.95rem;">Weekly Production Output — Actual vs. Plan (Units)</strong>
+            <span style="font-family:var(--font-mono);font-size:0.72rem;color:#71717A;">hazzard-dark-dev-pbi-theme.json</span>
+          </div>
+          <div class="pbi-legend">
+            <span><i class="swatch-dot" id="pbi-series-1" style="background:#E11D48"></i>Series 1: Actual (#E11D48)</span>
+            <span><i class="swatch-dot" style="background:#38BDF8"></i>Series 2: Plan (#38BDF8)</span>
+            <span><i class="swatch-dot" style="background:#F59E0B"></i>Series 3: Forecast (#F59E0B)</span>
+            <span><i class="swatch-dot" style="background:#10B981"></i>Good (#10B981)</span>
+          </div>
+          <div class="bar-chart">
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar pbi-bar-accent" style="height:78%;background:var(--accent-primary)"></div>
+                <div class="bar" style="height:72%;background:#38BDF8"></div>
+              </div>
+              <span class="bar-lbl">W44</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar pbi-bar-accent" style="height:86%;background:var(--accent-primary)"></div>
+                <div class="bar" style="height:80%;background:#38BDF8"></div>
+              </div>
+              <span class="bar-lbl">W45</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar pbi-bar-accent" style="height:68%;background:var(--accent-primary)"></div>
+                <div class="bar" style="height:75%;background:#38BDF8"></div>
+              </div>
+              <span class="bar-lbl">W46</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar pbi-bar-accent" style="height:92%;background:var(--accent-primary)"></div>
+                <div class="bar" style="height:88%;background:#38BDF8"></div>
+              </div>
+              <span class="bar-lbl">W47</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar pbi-bar-accent" style="height:84%;background:var(--accent-primary)"></div>
+                <div class="bar" style="height:82%;background:#38BDF8"></div>
+              </div>
+              <span class="bar-lbl">W48</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar pbi-bar-accent" style="height:95%;background:var(--accent-primary)"></div>
+                <div class="bar" style="height:90%;background:#38BDF8"></div>
+              </div>
+              <span class="bar-lbl">W49</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tokens">
+      <div class="section-head">
+        <div>
+          <div class="section-index">05 // EXPORT CODE</div>
+          <h2>Copy-Ready Configuration Files</h2>
+        </div>
+        <p class="section-desc">All four configuration files below are included as standalone files inside this ZIP export.</p>
+      </div>
+
+      <div class="code-shell">
+        <div class="code-header">
+          <div class="tab-row">
+            <button class="tab-btn active" data-tab="css">tokens.css</button>
+            <button class="tab-btn" data-tab="tw4">tailwind-v4-globals.css</button>
+            <button class="tab-btn" data-tab="tw3">tailwind-v3.config.js</button>
+            <button class="tab-btn" data-tab="pbi">hazzard-dark-dev-pbi-theme.json</button>
+          </div>
+          <button class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;" id="copy-code-btn">Copy Active File</button>
+        </div>
+
+        <pre class="code-block active" id="tab-css">/* ==========================================================================
+   Hazzard Dark Dev Design System — CSS Custom Properties
+   Palette: Obsidian Black (#0A0A0C) &amp; Editorial Crimson (#E11D48)
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-canvas: #0A0A0C;
+  --bg-surface: #141418;
+  --bg-surface-hover: #1C1C22;
+
+  /* Borders */
+  --border-subtle: #26262E;
+  --border-strong: #3F3F46;
+
+  /* Brand Accent (Default: Editorial Crimson) */
+  --accent-primary: #E11D48;
+  --accent-hover: #BE123C;
+  --accent-text: #FB7185;
+  --accent-soft: rgba(225, 29, 72, 0.14);
+  --accent-border: rgba(225, 29, 72, 0.35);
+  --accent-glow: 0 0 24px rgba(225, 29, 72, 0.28);
+
+  /* Optional Red Accent Presets */
+  --red-oxblood: #B91C1C;
+  --red-crimson: #E11D48;
+  --red-signal: #EF4444;
+  --red-neon: #FF2E4C;
+
+  /* Typography Colors */
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+
+  /* Data Visualization Accents (Dark Mode) */
+  --viz-1: #E11D48;
+  --viz-2: #38BDF8;
+  --viz-3: #F59E0B;
+  --viz-4: #10B981;
+  --viz-5: #FB7185;
+  --viz-6: #A78BFA;
+  --viz-7: #A1A1AA;
+  --viz-8: #9F1239;
+
+  /* Font Families */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid Type Scale */
+  --text-display: clamp(2.5rem, 5vw + 1rem, 4.25rem);
+  --text-h1: clamp(2rem, 3.2vw + 1rem, 3rem);
+  --text-h2: clamp(1.5rem, 2vw + 0.75rem, 2.125rem);
+  --text-h3: clamp(1.25rem, 1.2vw + 0.75rem, 1.5rem);
+  --text-h4: 1.125rem;
+  --text-body-lg: 1.125rem;
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+}
+
+/* Dark-Mode Optical Defaults */
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: rgba(225, 29, 72, 0.35);
+  color: var(--text-primary);
+}
+</pre>
+        <pre class="code-block" id="tab-tw4">@import "tailwindcss";
+
+@theme {
+  /* Core Surfaces &amp; Borders */
+  --color-obsidian: #0A0A0C;
+  --color-surface: #141418;
+  --color-surface-hover: #1C1C22;
+  --color-border-subtle: #26262E;
+  --color-border-strong: #3F3F46;
+
+  /* Accent Reds */
+  --color-crimson: #E11D48;
+  --color-crimson-hover: #BE123C;
+  --color-crimson-text: #FB7185;
+  --color-oxblood: #B91C1C;
+  --color-signal: #EF4444;
+  --color-neon-red: #FF2E4C;
+
+  /* Typography Ink */
+  --color-ink-primary: #F4F4F5;
+  --color-ink-secondary: #A1A1AA;
+  --color-ink-muted: #71717A;
+
+  /* Fonts */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Shadows */
+  --shadow-crimson-glow: 0 0 24px rgba(225, 29, 72, 0.28);
+}
+</pre>
+        <pre class="code-block" id="tab-tw3">/** @type {import('tailwindcss').Config} */
+module.exports = {
+  darkMode: 'class',
+  content: ['./src/**/*.{html,js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        obsidian: '#0A0A0C',
+        surface: {
+          DEFAULT: '#141418',
+          hover: '#1C1C22',
+        },
+        border: {
+          subtle: '#26262E',
+          strong: '#3F3F46',
+        },
+        accent: {
+          DEFAULT: '#E11D48',
+          hover: '#BE123C',
+          text: '#FB7185',
+          oxblood: '#B91C1C',
+          signal: '#EF4444',
+          neon: '#FF2E4C',
+        },
+        ink: {
+          primary: '#F4F4F5',
+          secondary: '#A1A1AA',
+          muted: '#71717A',
+        },
+      },
+      fontFamily: {
+        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+      },
+      boxShadow: {
+        'accent-glow': '0 0 24px rgba(225, 29, 72, 0.28)',
+      },
+    },
+  },
+  plugins: [],
+};
+</pre>
+        <pre class="code-block" id="tab-pbi">{
+  "name": "Hazzard Dark Dev \u2014 Obsidian &amp; Crimson",
+  "dataColors": [
+    "#E11D48",
+    "#38BDF8",
+    "#F59E0B",
+    "#10B981",
+    "#FB7185",
+    "#A78BFA",
+    "#A1A1AA",
+    "#9F1239"
+  ],
+  "background": "#0A0A0C",
+  "foreground": "#F4F4F5",
+  "tableAccent": "#E11D48",
+  "good": "#10B981",
+  "neutral": "#F59E0B",
+  "bad": "#EF4444",
+  "maximum": "#E11D48",
+  "center": "#3F3F46",
+  "minimum": "#38BDF8",
+  "null": "#52525B",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "DIN",
+      "color": "#F4F4F5"
+    },
+    "title": {
+      "fontSize": 13,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#F4F4F5"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#F4F4F5"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#A1A1AA"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#141418"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#26262E"
+              }
+            },
+            "radius": 10
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "background": {
+              "solid": {
+                "color": "#1C1C22"
+              }
+            },
+            "border": {
+              "solid": {
+                "color": "#26262E"
+              }
+            },
+            "foreground": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            }
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#141418"
+              }
+            },
+            "alignment": "left",
+            "fontSize": 13,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ],
+        "subTitle": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            },
+            "fontSize": 10,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "legend": [
+          {
+            "show": true,
+            "position": "Top",
+            "labelColor": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            },
+            "fontSize": 10,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "categoryAxis": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            },
+            "titleColor": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            },
+            "gridlineShow": false,
+            "fontSize": 10,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "valueAxis": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            },
+            "titleColor": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            },
+            "gridlineShow": true,
+            "gridlineColor": {
+              "solid": {
+                "color": "#26262E"
+              }
+            },
+            "gridlineStyle": "dashed",
+            "fontSize": 10,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "fontSize": 10,
+            "fontFamily": "DIN"
+          }
+        ],
+        "visualTooltip": [
+          {
+            "titleFontColor": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            },
+            "valueFontColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#1C1C22"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#0A0A0C"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#0A0A0C"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspacePane": [
+          {
+            "backgroundColor": {
+              "solid": {
+                "color": "#141418"
+              }
+            },
+            "foregroundColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "border": true,
+            "borderColor": {
+              "solid": {
+                "color": "#26262E"
+              }
+            }
+          }
+        ],
+        "filterCard": [
+          {
+            "$id": "Applied",
+            "backgroundColor": {
+              "solid": {
+                "color": "#1C1C22"
+              }
+            },
+            "foregroundColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "border": true,
+            "borderColor": {
+              "solid": {
+                "color": "#E11D48"
+              }
+            }
+          },
+          {
+            "$id": "Available",
+            "backgroundColor": {
+              "solid": {
+                "color": "#141418"
+              }
+            },
+            "foregroundColor": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            },
+            "border": true,
+            "borderColor": {
+              "solid": {
+                "color": "#26262E"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "fontSize": 28,
+            "fontFamily": "DIN"
+          }
+        ],
+        "categoryLabels": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            },
+            "fontSize": 10,
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "value": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "fontSize": 28,
+            "fontFamily": "DIN"
+          }
+        ],
+        "label": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#A1A1AA"
+              }
+            },
+            "fontSize": 10,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "accentBar": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E11D48"
+              }
+            },
+            "width": 3
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "header": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#141418"
+              }
+            },
+            "textSize": 11,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ],
+        "items": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#1C1C22"
+              }
+            },
+            "outlineColor": {
+              "solid": {
+                "color": "#26262E"
+              }
+            },
+            "textSize": 10,
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "grid": [
+          {
+            "gridVertical": false,
+            "gridHorizontal": true,
+            "gridHorizontalColor": {
+              "solid": {
+                "color": "#26262E"
+              }
+            },
+            "gridHorizontalWeight": 1,
+            "outlineColor": {
+              "solid": {
+                "color": "#E11D48"
+              }
+            },
+            "outlineWeight": 1,
+            "rowPadding": 5
+          }
+        ],
+        "columnHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#1C1C22"
+              }
+            },
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 10
+          }
+        ],
+        "values": [
+          {
+            "fontColorPrimary": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": "#141418"
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": "#101014"
+              }
+            },
+            "fontFamily": "Segoe UI",
+            "fontSize": 10
+          }
+        ],
+        "total": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#1C1C22"
+              }
+            },
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 10
+          }
+        ]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "grid": [
+          {
+            "gridVertical": false,
+            "gridHorizontal": true,
+            "gridHorizontalColor": {
+              "solid": {
+                "color": "#26262E"
+              }
+            },
+            "gridHorizontalWeight": 1,
+            "outlineColor": {
+              "solid": {
+                "color": "#E11D48"
+              }
+            },
+            "outlineWeight": 1,
+            "rowPadding": 5
+          }
+        ],
+        "columnHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#1C1C22"
+              }
+            },
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 10
+          }
+        ],
+        "rowHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#141418"
+              }
+            },
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 10
+          }
+        ],
+        "values": [
+          {
+            "fontColorPrimary": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": "#141418"
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": "#101014"
+              }
+            },
+            "fontFamily": "Segoe UI",
+            "fontSize": 10
+          }
+        ],
+        "subTotals": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#FB7185"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#1C1C22"
+              }
+            },
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ],
+        "total": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#F4F4F5"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#1C1C22"
+              }
+            },
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ]
+      }
+    }
+  }
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>HAZZARD DARK DEV // DESIGN SYSTEM PACKAGE</span>
+    <span>OBSIDIAN #0A0A0C &bull; CRIMSON #E11D48 &bull; SPACE GROTESK / INTER / JETBRAINS MONO</span>
+  </footer>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <script>
+    const shades = {
+      oxblood: {
+        label: 'Muted Oxblood',
+        primary: '#B91C1C',
+        hover: '#991B1B',
+        text: '#F87171',
+        soft: 'rgba(185, 28, 28, 0.16)',
+        border: 'rgba(185, 28, 28, 0.42)',
+        glow: 'rgba(185, 28, 28, 0.30)'
+      },
+      crimson: {
+        label: 'Editorial Crimson',
+        primary: '#E11D48',
+        hover: '#BE123C',
+        text: '#FB7185',
+        soft: 'rgba(225, 29, 72, 0.14)',
+        border: 'rgba(225, 29, 72, 0.35)',
+        glow: 'rgba(225, 29, 72, 0.28)'
+      },
+      signal: {
+        label: 'Signal Red',
+        primary: '#EF4444',
+        hover: '#DC2626',
+        text: '#FCA5A5',
+        soft: 'rgba(239, 68, 68, 0.14)',
+        border: 'rgba(239, 68, 68, 0.38)',
+        glow: 'rgba(239, 68, 68, 0.28)'
+      },
+      neon: {
+        label: 'Cyberpunk Neon Red',
+        primary: '#FF2E4C',
+        hover: '#E11D48',
+        text: '#FF7085',
+        soft: 'rgba(255, 46, 76, 0.16)',
+        border: 'rgba(255, 46, 76, 0.45)',
+        glow: 'rgba(255, 46, 76, 0.36)'
+      }
+    };
+
+    const root = document.documentElement;
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    document.querySelectorAll('.shade-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.shade;
+        const s = shades[key];
+        document.querySelectorAll('.shade-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        root.style.setProperty('--accent-primary', s.primary);
+        root.style.setProperty('--accent-hover', s.hover);
+        root.style.setProperty('--accent-text', s.text);
+        root.style.setProperty('--accent-soft', s.soft);
+        root.style.setProperty('--accent-border', s.border);
+        root.style.setProperty('--accent-glow', s.glow);
+
+        document.getElementById('active-shade-label').textContent = s.label;
+        document.getElementById('dynamic-primary-name').textContent = s.label;
+        document.getElementById('dynamic-primary-hex').textContent = s.primary;
+        document.getElementById('dynamic-primary-box').style.background = s.primary;
+        document.getElementById('dynamic-primary-swatch').dataset.copy = s.primary;
+
+        document.getElementById('dynamic-text-hex').textContent = s.text;
+        document.getElementById('dynamic-text-box').style.background = s.text;
+        document.getElementById('dynamic-text-swatch').dataset.copy = s.text;
+
+        document.getElementById('pbi-series-1').style.background = s.primary;
+        showToast('Switched accent to ' + s.label + ' (' + s.primary + ')');
+      });
+    });
+
+    document.querySelectorAll('.swatch-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const hex = card.dataset.copy;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(hex).catch(() => {});
+        }
+        showToast('Copied ' + hex);
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.code-block').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + id).classList.add('active');
+      });
+    });
+
+    document.getElementById('copy-code-btn').addEventListener('click', () => {
+      const activeBlock = document.querySelector('.code-block.active');
+      if (activeBlock && navigator.clipboard) {
+        navigator.clipboard.writeText(activeBlock.textContent).catch(() => {});
+      }
+      showToast('Copied active config snippet');
+    });
+  </script>
+</body>
+</html>

@@ -58,6 +58,7 @@ Cada carpeta de agente trae `instalar.ps1`, que copia su contenido a la ruta que
 | Proyecto | `nuevo-proyecto`, `proyecto-aprendizaje`, `validar-entregable`, `candado-personal` |
 | Flujo | `entrevista-prd`, `escribir-prd`, `revisar-antes-de-commit`, `auditar-entrega` |
 | Portafolio (de experiencia laboral, ofuscado) | `sap-fabric-ingesta`, `entregar-por-pr`, `preview-local`, `catalogo-fuentes` |
+| Externas integradas (calidad, UI, Office, continuidad) | `humanizer`, `karpathy-guidelines`, `tdd`, `diagnosing-bugs`, `improve-codebase-architecture`, `verification-loop`, `skill-stocktake`, `handoff`, `docx`, `xlsx`, `pptx`, `pdf`, `webapp-testing`, `ui-ux-pro-max`, `taste-skill`, `entorno-haz-antigravity` |
 
 Agentes: `revisor-seguridad`, `revisor-codigo`, `auditor`, `explorador-funcional`, `verificador-hallazgos`.
 Comandos: `macro-vba`, `pasos-power-query`, `consulta-oracle`, `definir-kpi`, `validar-datos`, `verde-pero-mal`, `aplicar-core`, `revisar-tablero`.

@@ -118,3 +118,8 @@ que es la que manda para eso.
    mirar el dibujo completo y además preguntar si hay texto extraíble.
 5. **Los formatos de Office son paquetes zip.** Buscar en el archivo tal cual no encuentra
    nada porque todo va comprimido. Hay que entrar parte por parte.
+
+## Skills complementarias (creación y prosa)
+
+- **Prosa y textos sin tono de IA:** pasa el texto por `humanizer` antes de entregar documentos, correos o READMEs.
+- **Generación/edición por formato:** usa `docx`, `xlsx`, `pptx` o `pdf` al crear o editar el archivo, y cierra siempre con esta skill (`validar-entregable`) para limpiar metadatos y comprobar renderizado.

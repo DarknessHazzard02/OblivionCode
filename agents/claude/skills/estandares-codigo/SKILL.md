@@ -136,3 +136,9 @@ RETURN
 
 - Ruby: RuboCop por default, `snake_case`, specs con RSpec junto al código.
 - C#: `PascalCase` para tipos y métodos, `async` hasta arriba, sin `catch {}` vacío.
+
+## 10. Disciplina de implementación y diagnóstico
+
+- **Antes de escribir código:** aplicar `karpathy-guidelines` (clarificar supuestos, simplicidad primero, edits quirúrgicos sin tocar código ajeno, criterios verificables).
+- **Para bugs:** usar `diagnosing-bugs` (reproducir y aislar causa raíz antes de parchar).
+- **Para features/refactor:** usar `tdd` (ciclos Red-Green-Refactor), `improve-codebase-architecture` (módulos profundos) y `verification-loop` antes de dar por terminado el cambio.
