@@ -170,9 +170,20 @@ const HEADER_TRANSLATIONS_EN = {
   "Canciones / Álbumes y Detalles": "Key Songs / Albums & Notes",
 };
 
+const VISUAL_TABS = new Set([
+  "Personajes Videojuegos",
+  "Anime",
+  "Series",
+  "Películas",
+  "Caricaturas",
+  "Libros y Lectura",
+  "Música y Bandas",
+]);
+
 const state = {
   lang: localStorage.getItem("haz_list_lang") || "es",
   cache: new Map(), // sheetName -> { headers: [], rows: [] }
+  thumbs: {}, // "Tab::ItemName" -> imageUrl
   activeCategory: null,
   tierFilter: "ALL",
   searchQuery: "",
@@ -502,11 +513,22 @@ function renderTable() {
     return;
   }
 
+  const isVisualTab = VISUAL_TABS.has(state.activeCategory);
+  const catObj = CATEGORIES.find((c) => c.key === state.activeCategory);
+  const fallbackEmoji = catObj ? catObj.emoji : "✨";
+
   tableBody.innerHTML = filtered
     .map(
       (row) =>
         `<tr>${row
           .map((cell, i) => {
+            if (i === 0 && isVisualTab) {
+              const thumbUrl = state.thumbs[`${state.activeCategory}::${cell}`];
+              const thumbHtml = thumbUrl
+                ? `<img class="item-thumb" src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(cell)}" loading="lazy" data-preview-title="${escapeHtml(cell)}" onerror="this.outerHTML='<span class=\\'item-thumb-fallback\\'>${fallbackEmoji}</span>'" />`
+                : `<span class="item-thumb-fallback">${fallbackEmoji}</span>`;
+              return `<td><div class="item-cell">${thumbHtml}<span>${escapeHtml(cell)}</span></div></td>`;
+            }
             if (i === tierCol) {
               const cls =
                 cell === "S-Tier" ? "badge-s" : cell === "Top Pick" ? "badge-top" : "badge-gen";
@@ -592,6 +614,40 @@ function initEvents() {
 
   document.getElementById("spawnHeartsBtn").addEventListener("click", spawnHearts);
   document.getElementById("exportCsvBtn").addEventListener("click", exportCurrentTableCsv);
+
+  // Lightbox preview on thumbnail click
+  const imgModal = document.getElementById("imgModal");
+  const imgModalSrc = document.getElementById("imgModalSrc");
+  const imgModalCaption = document.getElementById("imgModalCaption");
+  const closeModal = () => imgModal.classList.add("hidden");
+
+  tableBody.addEventListener("click", (e) => {
+    const img = e.target.closest(".item-thumb");
+    if (!img) return;
+    imgModalSrc.src = img.src;
+    imgModalSrc.alt = img.dataset.previewTitle || "";
+    imgModalCaption.textContent = img.dataset.previewTitle || "";
+    imgModal.classList.remove("hidden");
+  });
+  document.getElementById("imgModalClose").addEventListener("click", closeModal);
+  document.getElementById("imgModalBackdrop").addEventListener("click", closeModal);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+}
+
+async function loadThumbnails() {
+  try {
+    const res = await fetch("thumbnails.json");
+    if (res.ok) {
+      state.thumbs = await res.json();
+      if (state.activeCategory && tableView.classList.contains("active")) {
+        renderTable();
+      }
+    }
+  } catch {
+    // Graceful fallback to emoji badges
+  }
 }
 
 function exportCurrentTableCsv() {
@@ -656,4 +712,5 @@ function spawnHearts() {
 
 initEvents();
 applyLanguage();
+loadThumbnails();
 preloadAllCounts();

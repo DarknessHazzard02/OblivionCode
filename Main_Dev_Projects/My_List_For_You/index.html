@@ -218,6 +218,16 @@
 
   <div id="heartsLayer" class="hearts-layer" aria-hidden="true"></div>
 
+  <!-- Image Lightbox Modal -->
+  <div id="imgModal" class="img-modal hidden" role="dialog" aria-modal="true" aria-label="Image Preview">
+    <div class="img-modal-backdrop" id="imgModalBackdrop"></div>
+    <div class="img-modal-card">
+      <button class="img-modal-close" id="imgModalClose" aria-label="Close">✕</button>
+      <img id="imgModalSrc" src="" alt="" />
+      <div class="img-modal-caption" id="imgModalCaption"></div>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <span id="footerLeft">My List for You · Powered by Haz Database</span>
     <span id="footerRight">Made with 🖤 by Haz</span>
