@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My List for You — Haz para Yexi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="brandHomeBtn" title="Volver al Inicio">
+        <span class="brand-dot"></span>
+        <span class="brand-title">MY LIST FOR YOU</span>
+        <span class="brand-sub">// HAZ → YEXI</span>
+      </button>
+
+      <div class="topbar-actions">
+        <button class="btn-ghost" id="syncBtn" title="Sincronizar con Google Sheets">
+          <span class="sync-icon">↻</span> Sync Sheet
+        </button>
+        <button class="btn-crimson" id="yexiNavBtn">
+          ❤️ Para Yexi
+        </button>
+      </div>
+    </div>
+
+    <nav class="tab-strip" id="tabStrip" aria-label="Categorías">
+      <!-- Populated by app.js -->
+    </nav>
+  </header>
+
+  <main class="container" id="appMain">
+    <!-- HOME / INDEX VIEW -->
+    <section id="homeView" class="view active">
+      <div class="hero">
+        <div class="hero-badge">LIVE GOOGLE SHEETS DATABASE</div>
+        <h1>Lista de Favoritos de <span class="accent">Haz</span></h1>
+        <p class="hero-desc">
+          Un índice interactivo con videojuegos, anime, series, películas, caricaturas, libros,
+          comidas, dulces, bebidas y música — conectado en vivo a Google Sheets para <strong>Yexi</strong>.
+        </p>
+        <div class="hero-stats" id="heroStats">
+          <div class="stat-pill"><span class="stat-num" id="statCategories">10</span><span class="stat-label">Categorías</span></div>
+          <div class="stat-pill"><span class="stat-num" id="statLoaded">—</span><span class="stat-label">Registros cargados</span></div>
+          <div class="stat-pill"><span class="stat-num accent" id="statSTier">—</span><span class="stat-label">S-Tier</span></div>
+        </div>
+      </div>
+
+      <div class="index-grid" id="indexGrid">
+        <!-- Category cards rendered by app.js -->
+      </div>
+    </section>
+
+    <!-- TABLE / CATEGORY VIEW -->
+    <section id="tableView" class="view">
+      <div class="section-header">
+        <div>
+          <button class="back-link" id="backToHomeBtn">← Volver al Índice</button>
+          <h2 id="categoryTitle">Categoría</h2>
+          <p class="section-desc" id="categoryDesc"></p>
+        </div>
+        <div class="section-meta">
+          <span class="mono-badge" id="rowCountBadge">0 registros</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input type="search" id="searchInput" placeholder="Buscar por nombre, franquicia, español, japonés o notas..." autocomplete="off" />
+        </div>
+        <div class="filter-pills" id="tierFilters">
+          <button class="pill active" data-tier="ALL">Todos</button>
+          <button class="pill pill-s" data-tier="S-Tier">S-Tier</button>
+          <button class="pill pill-top" data-tier="Top Pick">Top Pick</button>
+          <button class="pill pill-gen" data-tier="General">General</button>
+          <button class="pill pill-new hidden" id="newFilterPill" data-tier="NEW">✨ Solo New</button>
+        </div>
+      </div>
+
+      <div id="statusBanner" class="status-banner hidden"></div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table id="dataTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARA YEXI SPECIAL VIEW -->
+    <section id="yexiView" class="view">
+      <div class="yexi-stage">
+        <button class="back-link" id="yexiBackBtn">← Volver al Índice</button>
+
+        <div class="pixel-art-showcase">
+          <!-- 8-Bit Crimson Heart SVG -->
+          <svg class="pixel-svg heart-float" viewBox="0 0 15 13" width="180" height="156" shape-rendering="crispEdges" role="img" aria-label="Corazón 8-bit">
+            <!-- Outline -->
+            <rect x="2" y="0" width="3" height="1" fill="#27272A"/>
+            <rect x="10" y="0" width="3" height="1" fill="#27272A"/>
+            <rect x="1" y="1" width="1" height="1" fill="#27272A"/>
+            <rect x="5" y="1" width="2" height="1" fill="#27272A"/>
+            <rect x="8" y="1" width="2" height="1" fill="#27272A"/>
+            <rect x="13" y="1" width="1" height="1" fill="#27272A"/>
+            <rect x="0" y="2" width="1" height="4" fill="#27272A"/>
+            <rect x="7" y="2" width="1" height="1" fill="#27272A"/>
+            <rect x="14" y="2" width="1" height="4" fill="#27272A"/>
+            <rect x="1" y="6" width="1" height="1" fill="#27272A"/>
+            <rect x="13" y="6" width="1" height="1" fill="#27272A"/>
+            <rect x="2" y="7" width="1" height="1" fill="#27272A"/>
+            <rect x="12" y="7" width="1" height="1" fill="#27272A"/>
+            <rect x="3" y="8" width="1" height="1" fill="#27272A"/>
+            <rect x="11" y="8" width="1" height="1" fill="#27272A"/>
+            <rect x="4" y="9" width="1" height="1" fill="#27272A"/>
+            <rect x="10" y="9" width="1" height="1" fill="#27272A"/>
+            <rect x="5" y="10" width="1" height="1" fill="#27272A"/>
+            <rect x="9" y="10" width="1" height="1" fill="#27272A"/>
+            <rect x="6" y="11" width="1" height="1" fill="#27272A"/>
+            <rect x="8" y="11" width="1" height="1" fill="#27272A"/>
+            <rect x="7" y="12" width="1" height="1" fill="#27272A"/>
+            <!-- Crimson body -->
+            <rect x="2" y="1" width="3" height="1" fill="#E11D48"/>
+            <rect x="10" y="1" width="3" height="1" fill="#E11D48"/>
+            <rect x="1" y="2" width="6" height="4" fill="#E11D48"/>
+            <rect x="8" y="2" width="6" height="4" fill="#E11D48"/>
+            <rect x="7" y="3" width="1" height="3" fill="#E11D48"/>
+            <rect x="2" y="6" width="11" height="1" fill="#E11D48"/>
+            <rect x="3" y="7" width="9" height="1" fill="#E11D48"/>
+            <rect x="4" y="8" width="7" height="1" fill="#E11D48"/>
+            <rect x="5" y="9" width="5" height="1" fill="#E11D48"/>
+            <rect x="6" y="10" width="3" height="1" fill="#E11D48"/>
+            <rect x="7" y="11" width="1" height="1" fill="#E11D48"/>
+            <!-- Highlights -->
+            <rect x="2" y="2" width="2" height="1" fill="#FB7185"/>
+            <rect x="2" y="3" width="1" height="1" fill="#FFFFFF"/>
+            <rect x="3" y="3" width="1" height="1" fill="#FB7185"/>
+            <rect x="9" y="2" width="1" height="1" fill="#FB7185"/>
+            <!-- Deep Crimson Shadow -->
+            <rect x="13" y="3" width="1" height="3" fill="#9F1239"/>
+            <rect x="12" y="6" width="1" height="1" fill="#9F1239"/>
+            <rect x="11" y="7" width="1" height="1" fill="#9F1239"/>
+            <rect x="10" y="8" width="1" height="1" fill="#9F1239"/>
+            <rect x="9" y="9" width="1" height="1" fill="#9F1239"/>
+            <rect x="8" y="10" width="1" height="1" fill="#9F1239"/>
+          </svg>
+
+          <!-- 8-Bit Kingdom Key Keyblade SVG -->
+          <svg class="pixel-svg keyblade-float" viewBox="0 0 12 18" width="144" height="216" shape-rendering="crispEdges" role="img" aria-label="Keyblade 8-bit">
+            <!-- Silver Blade & Crown Teeth -->
+            <rect x="4" y="0" width="2" height="8" fill="#E4E4E7"/>
+            <rect x="5" y="1" width="1" height="7" fill="#94A3B8"/>
+            <rect x="6" y="2" width="4" height="1" fill="#E4E4E7"/>
+            <rect x="8" y="1" width="2" height="1" fill="#E4E4E7"/>
+            <rect x="6" y="3" width="4" height="1" fill="#94A3B8"/>
+            <rect x="8" y="4" width="2" height="1" fill="#E4E4E7"/>
+            <!-- Gold Guard -->
+            <rect x="1" y="8" width="8" height="1" fill="#FDE047"/>
+            <rect x="1" y="9" width="2" height="4" fill="#F59E0B"/>
+            <rect x="7" y="9" width="2" height="4" fill="#F59E0B"/>
+            <rect x="1" y="13" width="8" height="1" fill="#FDE047"/>
+            <rect x="2" y="9" width="1" height="4" fill="#FDE047"/>
+            <rect x="8" y="9" width="1" height="4" fill="#B45309"/>
+            <!-- Blue Hilt -->
+            <rect x="4" y="9" width="2" height="4" fill="#1D4ED8"/>
+            <rect x="5" y="10" width="1" height="2" fill="#38BDF8"/>
+            <!-- Keychain & Heart Charm -->
+            <rect x="4" y="14" width="2" height="1" fill="#94A3B8"/>
+            <rect x="4" y="15" width="2" height="2" fill="#E11D48"/>
+            <rect x="4" y="15" width="1" height="1" fill="#FB7185"/>
+          </svg>
+        </div>
+
+        <div class="love-card">
+          <div class="love-tier-badge">★ S-TIER ABSOLUTO ★</div>
+          <h2 class="love-headline">
+            Entre todos mis favoritos, el verdadero S-Tier siempre vas a ser tú, Yexi.
+          </h2>
+          <p class="love-main">
+            De toda esta lista… lo que más me gusta eres tú, mi amor.
+          </p>
+          <p class="love-en">
+            “Out of everything on this list… the thing I like the most is you, my love.”
+          </p>
+          <div class="love-footer">
+            <span class="love-sig">— Haz 🖤</span>
+            <button class="btn-crimson" id="spawnHeartsBtn">✨ Soltar corazones</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="heartsLayer" class="hearts-layer" aria-hidden="true"></div>
+
+  <footer class="site-footer">
+    <span>My List for You · Live from Google Sheets</span>
+    <a href="https://docs.google.com/spreadsheets/d/1TJKDmE4-wOOZg6iteGfNxm44IBIewPz1fG2WnefqGCY/edit" target="_blank" rel="noopener">Abrir Google Sheet ↗</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
