@@ -122,6 +122,15 @@ table.hpt td,table.hpt th{padding:4px 10px}
 .mbar div{flex:1;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mbar a{color:#fff;font-weight:700;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
 .expbox img{display:block;max-width:100%;margin-top:10px;border:1px solid var(--line);border-radius:8px}
+.cloud-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+.cloud-row label{display:grid;gap:4px;font-weight:600;font-size:14px;flex:1 1 200px}
+.clist{display:grid;gap:8px;margin-top:10px}
+.crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.crow-info{min-width:160px;flex:1}
+.crow-info strong{display:block;font-size:15px}
+.crow-info small{display:block;font-size:12px;color:var(--mut)}
+.crow-acts{display:flex;flex-wrap:wrap;gap:6px}
+.cwarn{background:var(--redbg);border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
 @media print{
 :root{color-scheme:light}
 body{background:#fff!important}
@@ -259,14 +268,32 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     </section>
     <section class="step" id="lvlStep"><h2><span>8</span><span class="h2t" data-en="Level">Nivel</span></h2><p class="hint" data-en="Everyone starts at level 1. When the DM says the group levels up, come back here: choose the new level and whatever it asks of you. Dragon of Icespire Peak goes up to level 6.">Todos empiezan en nivel 1. Cuando el DM diga que el grupo sube de nivel, vuelve aquí: elige el nuevo nivel y lo que te pida. Dragon of Icespire Peak llega hasta nivel 6.</p><div id="level"></div></section>
     <section class="step" id="regStep"><h2><span>9</span><span class="h2t" data-en="Save for the DM">Guardar para el DM</span></h2>
-      <p class="hint" data-en="Send your sheet to the DM as a PDF, an image or a sheet code. Send it again whenever you change it.">Mándale tu ficha al DM en PDF, en imagen o como código de ficha. Vuelve a mandarla cuando la cambies.</p>
+      <p class="hint" data-en="Save your character to the group's cloud table so it stays available on any device and the DM can load it in one click, or export it as PDF, image, JSON file or sheet code.">Guarda tu personaje en la mesa en la nube del grupo para tenerlo en cualquier dispositivo y que el DM lo cargue en un clic, o expórtalo en PDF, imagen, archivo JSON o código de ficha.</p>
+      <h3 class="sph" data-en="Cloud table (shared database)">Mesa en la nube (base de datos)</h3>
+      <p class="hint" data-en="Use the same Table Code as your DM (4 to 32 letters, numbers, - or _). Characters saved here stay in the server database and can be loaded from any phone or computer.">Usa el mismo Código de mesa que tu DM (4 a 32 letras, números, - o _). Los personajes guardados aquí quedan en la base de datos del servidor y se pueden cargar desde cualquier teléfono o computadora.</p>
+      <div class="cloud-row">
+        <label for="tblCode"><span data-en="Table code">Código de mesa</span><input type="text" id="tblCode" maxlength="32" autocomplete="off" spellcheck="false" placeholder="icespire-1"></label>
+        <button class="btn pri" data-cloud="save" data-en="Save to table">Guardar en la mesa</button>
+        <button class="btn" data-cloud="list" data-en="Load table characters">Ver personajes de la mesa</button>
+      </div>
+      <p class="note" id="cloudMsg" aria-live="polite"></p>
+      <div id="cloudList" class="clist"></div>
+      <div class="acts" style="margin-top:10px">
+        <button class="btn ghost sm" data-cloud="bexp" data-en="Download table backup (.json)">Descargar respaldo de la mesa (.json)</button>
+        <label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer"><span data-en="Restore table backup">Restaurar respaldo de la mesa</span><input type="file" id="cloudBFile" accept=".json,application/json" hidden></label>
+      </div>
+      <div id="cloudBMsg" aria-live="polite"></div>
       <h3 class="sph" data-en="PDF or image">PDF o imagen</h3>
       <p class="hint" data-en="To print it for the table or send it by chat. The PDF comes in letter size, ready to print.">Para imprimirla para la mesa o mandarla por chat. El PDF sale en tamaño carta, listo para imprimir.</p>
       <div class="acts" style="margin-top:0"><button class="btn" data-act="pdf" data-en="Save PDF">Guardar PDF</button><button class="btn" data-act="png" data-en="Download image">Descargar imagen</button></div>
       <p class="note" id="expMsg" aria-live="polite"></p><div id="expBox" class="expbox"></div>
-      <h3 class="sph" data-en="Sheet code">Código de ficha</h3>
-      <p class="hint" data-en="A piece of text that holds your whole character and how your game is going (HP, slots, gold, items). Use it as a backup, to move it to another device or to send it to the DM. Loading a code replaces the current character: create a new one first (top of the page) if you want to keep it.">Un texto que contiene todo tu personaje y cómo va tu partida (PG, espacios, oro, objetos). Sirve de respaldo, para pasarlo a otro equipo o para mandárselo al DM. Cargar un código reemplaza al personaje actual: crea uno nuevo primero (arriba de la página) si quieres conservarlo.</p>
-      <div class="acts" style="margin-top:0"><button class="btn" data-act="code" data-en="Copy code">Copiar código</button></div>
+      <h3 class="sph" data-en="Sheet code or JSON file">Código de ficha o archivo JSON</h3>
+      <p class="hint" data-en="A piece of text or .json file that holds your whole character and how your game is going (HP, slots, gold, items). Use it as a local backup, to move it to another device or to send it to the DM. Loading replaces the current character: create a new one first (top of the page) if you want to keep it.">Un texto o archivo .json que contiene todo tu personaje y cómo va tu partida (PG, espacios, oro, objetos). Sirve de respaldo local, para pasarlo a otro equipo o para mandárselo al DM. Cargar reemplaza al personaje actual: crea uno nuevo primero (arriba de la página) si quieres conservarlo.</p>
+      <div class="acts" style="margin-top:0">
+        <button class="btn" data-act="code" data-en="Copy code">Copiar código</button>
+        <button class="btn" data-act="jexp" data-en="Download .json">Descargar .json</button>
+        <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer"><span data-en="Load .json">Cargar .json</span><input type="file" id="charJFile" accept=".json,application/json" hidden></label>
+      </div>
       <label for="codeIn" style="display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:12px"><span data-en="Paste a code">Pegar un código</span><textarea id="codeIn" rows="3" spellcheck="false"></textarea></label>
       <div class="acts" style="margin-top:8px"><button class="btn" data-act="import" data-en="Load code">Cargar código</button></div>
       <p class="note" id="codeMsg" aria-live="polite"></p>
@@ -1540,13 +1567,14 @@ document.addEventListener('click',e=>{
   else if(a==='png'){const reg=!!t.closest('#regStep');exportPng($(reg?'expMsg':'copyMsg'),$(reg?'expBox':'copyBox'));return}
   else if(a==='lang'){setLang(t.dataset.l);return}
   else if(a==='expert'){setExpert(!document.body.classList.contains('expert'));return}
-  else if(a==='code'){const kk=calc(),dd=sheetData(kk),mesa=dd.ok&&dd.hp?{nm:st.nm.trim().slice(0,40),lv:st.lvl,ini:dd.init,ca:dd.ac?dd.ac[0]:10,pg:dd.hp,pp:10+dd.per}:null;const juego=pl&&pl.sig===st.cls+'|'+st.nm.trim()?{max:pl.max,hp:pl.hp,tmp:pl.tmp,sl:pl.sl,u:pl.u,hd:pl.hd,ds:pl.ds,cond:pl.cond,exh:pl.exh,conc:pl.conc,gp:pl.gp,items:pl.items}:null;const txt='PJ1:'+JSON.stringify({...st,docId:'',ex:0,...(mesa?{mesa}:{}),...(juego?{juego}:{})});
+  else if(a==='code'){const p=buildCharExport();const txt='PJ1:'+JSON.stringify({...p.st,docId:p.docId,ex:0,...(p.mesa?{mesa:p.mesa}:{}),...(p.pl?{juego:p.pl}:{})});
     const fail=()=>{$('codeIn').value=txt;$('codeIn').select();$('codeMsg').textContent=tx('Tu navegador no dejó copiar: el código quedó en el cuadro, cópialo a mano.','Your browser blocked copying: the code is in the box, copy it by hand.')};
     try{navigator.clipboard.writeText(txt).then(()=>{$('codeMsg').textContent=tx('Código copiado. Pégalo en el chat del grupo o mándaselo al DM.','Code copied. Paste it in the group chat or send it to the DM.')},fail)}catch(err){fail()}return}
+  else if(a==='jexp'){const p=buildCharExport();const payload={app:'dnd-character',v:1,at:new Date().toISOString(),docId:p.docId,st:p.st,pl:p.pl,mesa:p.mesa};const slug=(st.nm||'personaje').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'personaje';downloadJson(`ficha-${slug}.json`,payload);$('codeMsg').textContent=tx('Archivo .json descargado. Guárdalo como respaldo o ábrelo en otro dispositivo.','JSON file downloaded. Keep it as a backup or open it on another device.');return}
   else if(a==='import'){const raw=$('codeIn').value.trim();let o=null;
     try{o=JSON.parse(raw.replace(/^PJ1:/,''))}catch(err){o=null}
     if(!o||typeof o!=='object'){$('codeMsg').textContent=tx('Ese código no es válido. Revisa que lo copiaste completo, desde «PJ1:».','That code is not valid. Check that you copied all of it, starting at “PJ1:”.');return}
-    st=sanitize(o);st.docId='';pl=plFrom(o.juego);pSave();fillDetails();$('codeIn').value='';$('codeMsg').textContent=tx('Personaje cargado: ','Character loaded: ')+(st.nm||tx('sin nombre','no name'))+'.'+(o.juego&&typeof o.juego==='object'?tx(' También su partida: PG, espacios, usos, oro y objetos.',' Its game too: HP, slots, uses, gold and items.'):'')}
+    loadImportedObj(o,$('codeMsg'));$('codeIn').value=''}
   render();
 });
 document.addEventListener('change',e=>{
@@ -1978,7 +2006,7 @@ function setExpert(on){document.body.classList.toggle('expert',on);const b=$('ex
 function setLang(l){
   LANG=l==='en'?'en':'es';
   try{localStorage.setItem(LKEY,LANG)}catch(e){}
-  applyLang();setExpert(document.body.classList.contains('expert'));setPlay(document.body.classList.contains('play'));fillDetails();renderRoster();render();
+  applyLang();setExpert(document.body.classList.contains('expert'));setPlay(document.body.classList.contains('play'));fillDetails();renderRoster();render();if(typeof renderCloudList==='function')renderCloudList();
 }
 const LKEY='creador-pj-lang';
 try{LANG=localStorage.getItem(LKEY)==='en'?'en':'es'}catch(e){}
@@ -1986,6 +2014,149 @@ applyLang();
 try{setExpert(localStorage.getItem(UIKEY)==='1')}catch(e){setExpert(false)}
 try{setPlay(localStorage.getItem(MKEY)==='1')}catch(e){setPlay(false)}
 fillDetails();renderRoster();render();
+// ---- Mesa en la nube (Netlify Blobs) + respaldos .json ----
+const TKEY='creador-pj-mesa',CLOUD_API='/.netlify/functions/characters',TBL_RE=/^[a-z0-9][a-z0-9_-]{3,31}$/,DOC_RE=/^[a-zA-Z0-9_-]{4,40}$/;
+let cloudRows=[],cloudDelArm='',cloudPendRestore=null;
+function ensureDocId(){if(!DOC_RE.test(st.docId||'')){st.docId='pj_'+newId();save()}return st.docId}
+function buildCharExport(){
+  const docId=ensureDocId(),kk=calc(),dd=sheetData(kk);
+  const mesa=dd.ok&&dd.hp?{nm:st.nm.trim().slice(0,40),lv:st.lvl,ini:dd.init,ca:dd.ac?dd.ac[0]:10,pg:dd.hp,pp:10+dd.per}:null;
+  const juego=pl&&pl.sig===st.cls+'|'+st.nm.trim()?{max:pl.max,hp:pl.hp,tmp:pl.tmp,sl:pl.sl,u:pl.u,hd:pl.hd,ds:pl.ds,cond:pl.cond,exh:pl.exh,conc:pl.conc,gp:pl.gp,items:pl.items}:null;
+  return{docId,st:{...st,docId,ex:0},pl:juego,mesa};
+}
+function loadImportedObj(o,msgEl){
+  const src=o&&o.st&&typeof o.st==='object'?o.st:o;
+  const game=o&&o.pl&&typeof o.pl==='object'?o.pl:(o&&o.juego&&typeof o.juego==='object'?o.juego:null);
+  const keepId=DOC_RE.test(o.docId||'')?o.docId:(DOC_RE.test(src.docId||'')?src.docId:'');
+  st=sanitize(src);st.docId=keepId||'pj_'+newId();pl=plFrom(game);save();pSave();fillDetails();renderRoster();render();
+  if(msgEl)msgEl.textContent=tx('Personaje cargado: ','Character loaded: ')+(st.nm||tx('sin nombre','no name'))+'.'+(game?tx(' También su partida: PG, espacios, usos, oro y objetos.',' Its game too: HP, slots, uses, gold and items.'):'');
+}
+function downloadJson(filename,obj){
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+function getTableCode(){
+  const raw=($('tblCode')?$('tblCode').value:'').trim().toLowerCase();
+  if($('tblCode')&&$('tblCode').value!==raw)$('tblCode').value=raw;
+  if(TBL_RE.test(raw)){try{localStorage.setItem(TKEY,raw)}catch(e){}}
+  return raw;
+}
+function requireTableCode(msgEl){
+  const code=getTableCode();
+  if(!TBL_RE.test(code)){if(msgEl)msgEl.textContent=tx('Escribe un código de mesa válido (4 a 32 caracteres: letras, números, - o _).','Enter a valid table code (4 to 32 characters: letters, numbers, - or _).');return ''}
+  return code;
+}
+function fmtDate(iso){try{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleString(LANG==='en'?'en':'es',{dateStyle:'short',timeStyle:'short'})}catch(e){return ''}}
+function renderCloudList(){
+  const box=$('cloudList');if(!box)return;
+  if(!cloudRows.length){box.innerHTML='';return}
+  box.innerHTML=cloudRows.map(r=>{
+    const nm=r.st&&r.st.nm&&r.st.nm.trim()?r.st.nm.trim():tx('Sin nombre','No name');
+    const c=r.st&&CLS.find(k=>k.id===r.st.cls);
+    const sub=(c?c.n+' '+(r.st.lvl||1):'')+(r.st&&r.st.pl?' · '+r.st.pl:'')+(r.updatedAt?' · '+fmtDate(r.updatedAt):'');
+    const armed=cloudDelArm===r.docId;
+    return `<div class="crow"><div class="crow-info"><strong>${esc(nm)}</strong><small>${esc(sub)}</small></div><div class="crow-acts"><button class="btn sm" data-cload="${esc(r.docId)}">${t('Cargar','Load')}</button><button class="btn ghost sm" data-cdel="${esc(r.docId)}">${armed?t('¿Seguro? Toca otra vez','Sure? Tap again'):t('Quitar','Delete')}</button></div></div>`;
+  }).join('');
+}
+async function cloudFetch(url,opts){
+  const res=await fetch(url,opts);
+  const ct=res.headers.get('content-type')||'';
+  if(!ct.includes('application/json'))throw new Error(tx('El servidor de la mesa no respondió (¿estás sin internet o en archivo local?).','Table server did not respond (offline or local file?).'));
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||('HTTP '+res.status));
+  return data;
+}
+async function cloudList(){
+  const msg=$('cloudMsg'),table=requireTableCode(msg);if(!table)return;
+  msg.textContent=tx('Cargando personajes de la mesa…','Loading table characters…');
+  try{
+    const data=await cloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}`);
+    cloudRows=Array.isArray(data.characters)?data.characters:[];cloudDelArm='';renderCloudList();
+    msg.textContent=cloudRows.length?tx(`Mesa «${table}»: ${cloudRows.length} personaje(s) guardado(s).`,`Table “${table}”: ${cloudRows.length} saved character(s).`):tx(`Mesa «${table}»: todavía no hay personajes guardados.`,`Table “${table}”: no saved characters yet.`);
+  }catch(err){msg.textContent=tx('No se pudo conectar con la mesa: ','Could not reach the table server: ')+err.message}
+}
+async function cloudSave(){
+  const msg=$('cloudMsg'),table=requireTableCode(msg);if(!table)return;
+  const p=buildCharExport();
+  msg.textContent=tx('Guardando personaje en la mesa…','Saving character to the table…');
+  try{
+    await cloudFetch(CLOUD_API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({table,character:p})});
+    msg.textContent=tx(`Guardado en la mesa «${table}»: ${st.nm||tx('Sin nombre','No name')}.`,`Saved to table “${table}”: ${st.nm||tx('No name','No name')}.`);
+    toast(esc(tx('Personaje guardado en la mesa.','Character saved to the table.')));
+    cloudList();
+  }catch(err){msg.textContent=tx('No se pudo guardar en la mesa (sigue guardado en este dispositivo): ','Could not save to the table (still saved on this device): ')+err.message}
+}
+async function cloudDelete(docId){
+  const msg=$('cloudMsg'),table=requireTableCode(msg);if(!table)return;
+  if(cloudDelArm!==docId){cloudDelArm=docId;renderCloudList();return}
+  cloudDelArm='';
+  msg.textContent=tx('Quitando personaje de la mesa…','Removing character from the table…');
+  try{
+    await cloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}&id=${encodeURIComponent(docId)}`,{method:'DELETE'});
+    cloudRows=cloudRows.filter(r=>r.docId!==docId);renderCloudList();
+    msg.textContent=tx('Personaje quitado de la mesa.','Character removed from the table.');
+  }catch(err){msg.textContent=tx('No se pudo quitar: ','Could not remove: ')+err.message}
+}
+async function cloudBackupExport(){
+  const msg=$('cloudMsg'),table=requireTableCode(msg);if(!table)return;
+  msg.textContent=tx('Generando respaldo de la mesa…','Generating table backup…');
+  try{
+    const data=await cloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}`);
+    const chars=Array.isArray(data.characters)?data.characters:[];
+    const dn=new Date(),p2=v=>String(v).padStart(2,'0'),dt=`${dn.getFullYear()}-${p2(dn.getMonth()+1)}-${p2(dn.getDate())}`;
+    downloadJson(`dnd-table-${table}-${dt}.json`,{app:'dnd-table-backup',v:1,table,at:dn.toISOString(),characters:chars});
+    msg.textContent=tx(`Respaldo descargado (${chars.length} personaje(s) de «${table}»).`,`Backup downloaded (${chars.length} character(s) from “${table}”).`);
+  }catch(err){msg.textContent=tx('No se pudo descargar el respaldo: ','Could not download backup: ')+err.message}
+}
+function cloudBackupParse(text){
+  const box=$('cloudBMsg');let o=null;
+  try{o=JSON.parse(text)}catch(e){o=null}
+  if(!o||o.app!=='dnd-table-backup'||!Array.isArray(o.characters)){box.innerHTML=`<p class="note">${esc(tx('Ese archivo no es un respaldo de mesa válido.','That file is not a valid table backup.'))}</p>`;cloudPendRestore=null;return}
+  cloudPendRestore=o;
+  const when=o.at?fmtDate(o.at):'';
+  box.innerHTML=`<div class="cwarn"><p style="margin:0 0 8px">${esc(tx(`Respaldo${when?' del '+when:''}: ${o.characters.length} personaje(s). ¿Cómo quieres restaurarlo en la mesa actual?`,`Backup${when?' from '+when:''}: ${o.characters.length} character(s). How do you want to restore it to the current table?`))}</p><div class="acts" style="margin-top:0"><button class="btn pri sm" data-cloud="rmerge">${t('Combinar (agregar/actualizar)','Merge (add/update)')}</button><button class="btn sm" data-cloud="rreplace">${t('Reemplazar toda la mesa','Replace entire table')}</button><button class="btn ghost sm" data-cloud="rcancel">${t('Cancelar','Cancel')}</button></div></div>`;
+}
+async function cloudBackupRestore(replace){
+  const msg=$('cloudMsg'),box=$('cloudBMsg'),table=requireTableCode(msg);
+  if(!table||!cloudPendRestore)return;
+  msg.textContent=tx('Restaurando respaldo en la mesa…','Restoring backup to the table…');
+  try{
+    const res=await cloudFetch(CLOUD_API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({table,characters:cloudPendRestore.characters,replace})});
+    cloudPendRestore=null;box.innerHTML='';
+    msg.textContent=tx(`Restaurados ${res.restored} personaje(s) en la mesa «${table}».`,`Restored ${res.restored} character(s) to table “${table}”.`);
+    cloudList();
+  }catch(err){msg.textContent=tx('No se pudo restaurar: ','Could not restore: ')+err.message}
+}
+try{const savedTbl=localStorage.getItem(TKEY)||'';if(savedTbl&&$('tblCode'))$('tblCode').value=savedTbl}catch(e){}
+if($('tblCode'))$('tblCode').addEventListener('change',()=>getTableCode());
+document.addEventListener('click',e=>{
+  const cb=e.target.closest('[data-cloud]');
+  if(cb){
+    const act=cb.dataset.cloud;
+    if(act==='save')cloudSave();
+    else if(act==='list')cloudList();
+    else if(act==='bexp')cloudBackupExport();
+    else if(act==='rmerge')cloudBackupRestore(false);
+    else if(act==='rreplace')cloudBackupRestore(true);
+    else if(act==='rcancel'){cloudPendRestore=null;$('cloudBMsg').innerHTML=''}
+    return;
+  }
+  const cl=e.target.closest('[data-cload]');
+  if(cl){const rec=cloudRows.find(r=>r.docId===cl.dataset.cload);if(rec){loadImportedObj(rec,$('cloudMsg'));toast(esc(tx('Personaje cargado desde la mesa.','Character loaded from the table.'))) }return}
+  const cd=e.target.closest('[data-cdel]');
+  if(cd){cloudDelete(cd.dataset.cdel);return}
+});
+if($('charJFile'))$('charJFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>5e5){$('codeMsg').textContent=tx('Ese archivo es demasiado grande.','That file is too large.');return}
+  const r=new FileReader();r.onload=()=>{let o=null;try{o=JSON.parse(String(r.result))}catch(err){o=null}if(!o||typeof o!=='object'){$('codeMsg').textContent=tx('Ese archivo .json no es válido.','That .json file is not valid.');return}loadImportedObj(o,$('codeMsg'))};r.readAsText(f);
+});
+if($('cloudBFile'))$('cloudBFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>2e6){$('cloudBMsg').innerHTML=`<p class="note">${esc(tx('Ese archivo es demasiado grande.','That file is too large.'))}</p>`;return}
+  const r=new FileReader();r.onload=()=>cloudBackupParse(String(r.result));r.readAsText(f);
+});
 // ---- Sin internet: service worker ----
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 // ---- Instalar como app ----
