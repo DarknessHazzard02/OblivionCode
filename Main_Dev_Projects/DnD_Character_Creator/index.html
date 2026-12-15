@@ -51,7 +51,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .traits{margin:0;padding-left:18px}.traits li{margin-bottom:6px}
 .choice{background:var(--redbg);border-radius:10px;padding:12px;margin:0 0 12px}
 .choice label{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0;min-height:32px}
-select,input[type=text],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+select,input[type=text],input[type=password],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
 textarea{width:100%;min-height:80px;resize:vertical}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .btn{font:inherit;font-weight:600;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
@@ -270,11 +270,14 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <section class="step" id="regStep"><h2><span>9</span><span class="h2t" data-en="Save for the DM">Guardar para el DM</span></h2>
       <p class="hint" data-en="Save your character to the group's cloud table so it stays available on any device and the DM can load it in one click, or export it as PDF, image, JSON file or sheet code.">Guarda tu personaje en la mesa en la nube del grupo para tenerlo en cualquier dispositivo y que el DM lo cargue en un clic, o expórtalo en PDF, imagen, archivo JSON o código de ficha.</p>
       <h3 class="sph" data-en="Cloud table (shared database)">Mesa en la nube (base de datos)</h3>
-      <p class="hint" data-en="Use the same Table Code as your DM (4 to 32 letters, numbers, - or _). Characters saved here stay in the server database and can be loaded from any phone or computer.">Usa el mismo Código de mesa que tu DM (4 a 32 letras, números, - o _). Los personajes guardados aquí quedan en la base de datos del servidor y se pueden cargar desde cualquier teléfono o computadora.</p>
+      <p class="hint" data-en="Anyone with the Table Code can view the list of characters. To load, save, delete or back up characters, you must also enter the table's numeric code (4 to 8 digits). The first save on a new table sets its numeric code.">Cualquiera con el Código de mesa puede ver la lista de personajes. Para cargar, guardar, quitar o respaldar personajes necesitas también el código numérico de la mesa (4 a 8 dígitos). Al guardar por primera vez en una mesa nueva, se define su código numérico.</p>
       <div class="cloud-row">
         <label for="tblCode"><span data-en="Table code">Código de mesa</span><input type="text" id="tblCode" maxlength="32" autocomplete="off" spellcheck="false" placeholder="icespire-1"></label>
+        <label for="tblPin" style="flex:0 1 170px"><span data-en="Numeric code (4-8 digits)">Código numérico (4-8 dígitos)</span><input type="password" id="tblPin" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="1234"></label>
+      </div>
+      <div class="acts" style="margin-top:8px">
+        <button class="btn" data-cloud="list" data-en="View table list">Ver lista de la mesa</button>
         <button class="btn pri" data-cloud="save" data-en="Save to table">Guardar en la mesa</button>
-        <button class="btn" data-cloud="list" data-en="Load table characters">Ver personajes de la mesa</button>
       </div>
       <p class="note" id="cloudMsg" aria-live="polite"></p>
       <div id="cloudList" class="clist"></div>
@@ -2014,9 +2017,9 @@ applyLang();
 try{setExpert(localStorage.getItem(UIKEY)==='1')}catch(e){setExpert(false)}
 try{setPlay(localStorage.getItem(MKEY)==='1')}catch(e){setPlay(false)}
 fillDetails();renderRoster();render();
-// ---- Mesa en la nube (Netlify Blobs) + respaldos .json ----
-const TKEY='creador-pj-mesa',CLOUD_API='/.netlify/functions/characters',TBL_RE=/^[a-z0-9][a-z0-9_-]{3,31}$/,DOC_RE=/^[a-zA-Z0-9_-]{4,40}$/;
-let cloudRows=[],cloudDelArm='',cloudPendRestore=null;
+// ---- Mesa en la nube (Netlify Blobs) + código numérico + respaldos .json ----
+const TKEY='creador-pj-mesa',CLOUD_API='/.netlify/functions/characters',TBL_RE=/^[a-z0-9][a-z0-9_-]{3,31}$/,DOC_RE=/^[a-zA-Z0-9_-]{4,40}$/,PIN_RE=/^\d{4,8}$/;
+let cloudRows=[],cloudHasPin=true,cloudDelArm='',cloudPendRestore=null;
 function ensureDocId(){if(!DOC_RE.test(st.docId||'')){st.docId='pj_'+newId();save()}return st.docId}
 function buildCharExport(){
   const docId=ensureDocId(),kk=calc(),dd=sheetData(kk);
@@ -2047,14 +2050,24 @@ function requireTableCode(msgEl){
   if(!TBL_RE.test(code)){if(msgEl)msgEl.textContent=tx('Escribe un código de mesa válido (4 a 32 caracteres: letras, números, - o _).','Enter a valid table code (4 to 32 characters: letters, numbers, - or _).');return ''}
   return code;
 }
+function requirePin(msgEl){
+  const pin=($('tblPin')?$('tblPin').value:'').trim();
+  if(!PIN_RE.test(pin)){if(msgEl)msgEl.textContent=tx('Escribe el código numérico de la mesa (4 a 8 dígitos) para continuar.','Enter the table numeric code (4 to 8 digits) to continue.');if($('tblPin'))$('tblPin').focus();return ''}
+  return pin;
+}
 function fmtDate(iso){try{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleString(LANG==='en'?'en':'es',{dateStyle:'short',timeStyle:'short'})}catch(e){return ''}}
 function renderCloudList(){
   const box=$('cloudList');if(!box)return;
-  if(!cloudRows.length){box.innerHTML='';return}
-  box.innerHTML=cloudRows.map(r=>{
-    const nm=r.st&&r.st.nm&&r.st.nm.trim()?r.st.nm.trim():tx('Sin nombre','No name');
-    const c=r.st&&CLS.find(k=>k.id===r.st.cls);
-    const sub=(c?c.n+' '+(r.st.lvl||1):'')+(r.st&&r.st.pl?' · '+r.st.pl:'')+(r.updatedAt?' · '+fmtDate(r.updatedAt):'');
+  let head='';
+  if(cloudRows.length&&!cloudHasPin){
+    head=`<div class="cwarn"><p style="margin:0 0 8px">${esc(tx('Esta mesa todavía no tiene código numérico. Escribe uno (4 a 8 dígitos) arriba y actívalo para poder cargar personajes.','This table does not have a numeric code yet. Enter one (4 to 8 digits) above and activate it before loading characters.'))}</p><button class="btn pri sm" data-cloud="setpin">${t('Activar código numérico','Activate numeric code')}</button></div>`;
+  }
+  if(!cloudRows.length){box.innerHTML=head;return}
+  box.innerHTML=head+cloudRows.map(r=>{
+    const s=r.summary||r.st||{};
+    const nm=s.nm&&s.nm.trim()?s.nm.trim():tx('Sin nombre','No name');
+    const c=CLS.find(k=>k.id===s.cls);
+    const sub=(c?c.n+' '+(s.lvl||1):'')+(s.pl?' · '+s.pl:'')+(r.updatedAt?' · '+fmtDate(r.updatedAt):'');
     const armed=cloudDelArm===r.docId;
     return `<div class="crow"><div class="crow-info"><strong>${esc(nm)}</strong><small>${esc(sub)}</small></div><div class="crow-acts"><button class="btn sm" data-cload="${esc(r.docId)}">${t('Cargar','Load')}</button><button class="btn ghost sm" data-cdel="${esc(r.docId)}">${armed?t('¿Seguro? Toca otra vez','Sure? Tap again'):t('Quitar','Delete')}</button></div></div>`;
   }).join('');
@@ -2069,19 +2082,42 @@ async function cloudFetch(url,opts){
 }
 async function cloudList(){
   const msg=$('cloudMsg'),table=requireTableCode(msg);if(!table)return;
-  msg.textContent=tx('Cargando personajes de la mesa…','Loading table characters…');
+  msg.textContent=tx('Cargando lista de la mesa…','Loading table list…');
   try{
     const data=await cloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}`);
-    cloudRows=Array.isArray(data.characters)?data.characters:[];cloudDelArm='';renderCloudList();
-    msg.textContent=cloudRows.length?tx(`Mesa «${table}»: ${cloudRows.length} personaje(s) guardado(s).`,`Table “${table}”: ${cloudRows.length} saved character(s).`):tx(`Mesa «${table}»: todavía no hay personajes guardados.`,`Table “${table}”: no saved characters yet.`);
+    cloudRows=Array.isArray(data.characters)?data.characters:[];cloudHasPin=data.hasPin!==false;cloudDelArm='';renderCloudList();
+    msg.textContent=cloudRows.length?tx(`Mesa «${table}»: ${cloudRows.length} personaje(s). Ingresa el código numérico para cargar uno.`,`Table “${table}”: ${cloudRows.length} character(s). Enter the numeric code to load one.`):tx(`Mesa «${table}»: todavía no hay personajes guardados.`,`Table “${table}”: no saved characters yet.`);
   }catch(err){msg.textContent=tx('No se pudo conectar con la mesa: ','Could not reach the table server: ')+err.message}
+}
+async function cloudLoadOne(docId){
+  const msg=$('cloudMsg'),table=requireTableCode(msg);if(!table)return;
+  const pin=requirePin(msg);if(!pin)return;
+  msg.textContent=tx('Cargando personaje…','Loading character…');
+  try{
+    const data=await cloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}&id=${encodeURIComponent(docId)}`,{headers:{'x-table-pin':pin}});
+    if(!data.character)throw new Error(tx('Personaje no encontrado.','Character not found.'));
+    loadImportedObj(data.character,msg);
+    toast(esc(tx('Personaje cargado desde la mesa.','Character loaded from the table.')));
+  }catch(err){msg.textContent=tx('No se pudo cargar: ','Could not load: ')+err.message}
+}
+async function cloudSetPin(){
+  const msg=$('cloudMsg'),table=requireTableCode(msg);if(!table)return;
+  const pin=requirePin(msg);if(!pin)return;
+  msg.textContent=tx('Activando código numérico…','Activating numeric code…');
+  try{
+    await cloudFetch(CLOUD_API,{method:'PUT',headers:{'Content-Type':'application/json','x-table-pin':pin},body:JSON.stringify({table,pin,action:'set-pin'})});
+    cloudHasPin=true;renderCloudList();
+    msg.textContent=tx(`Código numérico activado para la mesa «${table}». Ya puedes cargar personajes.`,`Numeric code activated for table “${table}”. You can now load characters.`);
+  }catch(err){msg.textContent=tx('No se pudo activar el código: ','Could not activate code: ')+err.message}
 }
 async function cloudSave(){
   const msg=$('cloudMsg'),table=requireTableCode(msg);if(!table)return;
+  const pin=requirePin(msg);if(!pin)return;
   const p=buildCharExport();
   msg.textContent=tx('Guardando personaje en la mesa…','Saving character to the table…');
   try{
-    await cloudFetch(CLOUD_API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({table,character:p})});
+    await cloudFetch(CLOUD_API,{method:'PUT',headers:{'Content-Type':'application/json','x-table-pin':pin},body:JSON.stringify({table,pin,character:p})});
+    cloudHasPin=true;
     msg.textContent=tx(`Guardado en la mesa «${table}»: ${st.nm||tx('Sin nombre','No name')}.`,`Saved to table “${table}”: ${st.nm||tx('No name','No name')}.`);
     toast(esc(tx('Personaje guardado en la mesa.','Character saved to the table.')));
     cloudList();
@@ -2089,20 +2125,22 @@ async function cloudSave(){
 }
 async function cloudDelete(docId){
   const msg=$('cloudMsg'),table=requireTableCode(msg);if(!table)return;
+  const pin=requirePin(msg);if(!pin)return;
   if(cloudDelArm!==docId){cloudDelArm=docId;renderCloudList();return}
   cloudDelArm='';
   msg.textContent=tx('Quitando personaje de la mesa…','Removing character from the table…');
   try{
-    await cloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}&id=${encodeURIComponent(docId)}`,{method:'DELETE'});
+    await cloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}&id=${encodeURIComponent(docId)}`,{method:'DELETE',headers:{'x-table-pin':pin}});
     cloudRows=cloudRows.filter(r=>r.docId!==docId);renderCloudList();
     msg.textContent=tx('Personaje quitado de la mesa.','Character removed from the table.');
   }catch(err){msg.textContent=tx('No se pudo quitar: ','Could not remove: ')+err.message}
 }
 async function cloudBackupExport(){
   const msg=$('cloudMsg'),table=requireTableCode(msg);if(!table)return;
+  const pin=requirePin(msg);if(!pin)return;
   msg.textContent=tx('Generando respaldo de la mesa…','Generating table backup…');
   try{
-    const data=await cloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}`);
+    const data=await cloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}&full=1`,{headers:{'x-table-pin':pin}});
     const chars=Array.isArray(data.characters)?data.characters:[];
     const dn=new Date(),p2=v=>String(v).padStart(2,'0'),dt=`${dn.getFullYear()}-${p2(dn.getMonth()+1)}-${p2(dn.getDate())}`;
     downloadJson(`dnd-table-${table}-${dt}.json`,{app:'dnd-table-backup',v:1,table,at:dn.toISOString(),characters:chars});
@@ -2120,10 +2158,11 @@ function cloudBackupParse(text){
 async function cloudBackupRestore(replace){
   const msg=$('cloudMsg'),box=$('cloudBMsg'),table=requireTableCode(msg);
   if(!table||!cloudPendRestore)return;
+  const pin=requirePin(msg);if(!pin)return;
   msg.textContent=tx('Restaurando respaldo en la mesa…','Restoring backup to the table…');
   try{
-    const res=await cloudFetch(CLOUD_API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({table,characters:cloudPendRestore.characters,replace})});
-    cloudPendRestore=null;box.innerHTML='';
+    const res=await cloudFetch(CLOUD_API,{method:'PUT',headers:{'Content-Type':'application/json','x-table-pin':pin},body:JSON.stringify({table,pin,characters:cloudPendRestore.characters,replace})});
+    cloudHasPin=true;cloudPendRestore=null;box.innerHTML='';
     msg.textContent=tx(`Restaurados ${res.restored} personaje(s) en la mesa «${table}».`,`Restored ${res.restored} character(s) to table “${table}”.`);
     cloudList();
   }catch(err){msg.textContent=tx('No se pudo restaurar: ','Could not restore: ')+err.message}
@@ -2136,6 +2175,7 @@ document.addEventListener('click',e=>{
     const act=cb.dataset.cloud;
     if(act==='save')cloudSave();
     else if(act==='list')cloudList();
+    else if(act==='setpin')cloudSetPin();
     else if(act==='bexp')cloudBackupExport();
     else if(act==='rmerge')cloudBackupRestore(false);
     else if(act==='rreplace')cloudBackupRestore(true);
@@ -2143,7 +2183,7 @@ document.addEventListener('click',e=>{
     return;
   }
   const cl=e.target.closest('[data-cload]');
-  if(cl){const rec=cloudRows.find(r=>r.docId===cl.dataset.cload);if(rec){loadImportedObj(rec,$('cloudMsg'));toast(esc(tx('Personaje cargado desde la mesa.','Character loaded from the table.'))) }return}
+  if(cl){cloudLoadOne(cl.dataset.cload);return}
   const cd=e.target.closest('[data-cdel]');
   if(cd){cloudDelete(cd.dataset.cdel);return}
 });

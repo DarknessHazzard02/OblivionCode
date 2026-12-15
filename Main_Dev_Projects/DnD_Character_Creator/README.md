@@ -32,6 +32,15 @@ The adventure runs from level 1 to 6. In step 8 the player picks the character's
 - **Pouch:** gold to receive or pay (starts with the sheet's gold) and consumables with counters; a potion of healing has a "Drink" button that rolls 2d4+2 and heals you.
 - State lives in the browser under `creador-pj-juego` and resets when the character's class or name changes. The sheet code also carries it (`juego`: HP, slots, uses, hit dice, conditions, gold, items), so copying the code is a full backup; loading it restores the game too.
 
+## Cloud table (shared database) & backups
+
+In step 9 (**Save for the DM**), players can save and load characters using a shared **Table Code** (`4–32` characters) backed by **Netlify Functions + Netlify Blobs** (site-scoped, no accounts or logins required):
+
+- **Public list view:** Anyone with the Table Code can click **View table list** to see which characters are saved in that table (name, class, level, player, last updated).
+- **Numeric code (PIN) protection:** Loading a character's sheet, saving, deleting, downloading/restoring a table backup, or syncing the DM group requires the table's **4–8 digit numeric code** (verified server-side as a SHA-256 hash). The first save on a new table sets its numeric code.
+- **Database backups (`.json`):** Download the entire table's characters as one `.json` file (`dnd-table-<code>-<date>.json`) and restore it later (Merge or Replace), or download/load an individual character `.json` file.
+- **Offline-first:** `localStorage` remains the instant local cache; `sw.js` bypasses `/.netlify/functions/*` so offline mode still works cleanly.
+
 ## Several characters on one device
 
 The header has a **Character** list: up to 6 characters per browser (a shared laptop, or a player with two characters). "+ New character" starts a blank one and keeps the rest; "Remove this one" asks twice. Each keeps its own sheet and game state (`creador-pj-lista`, active one in `creador-pj-activo`). Loading a sheet code replaces the current character.
@@ -42,7 +51,7 @@ Only SRD rules: no book or adventure text is included.
 
 Linked from the creator's header. Four tabs, in order:
 
-1. **Group**: one row per player character (name, level, initiative bonus, AC, max HP, passive Perception, XP). Paste the sheet codes players copy in step 9 of the creator to add or update them in one go; the code carries a `mesa` summary with those numbers. When a player's XP reaches the next level, the page says so.
+1. **Group**: one row per player character (name, level, initiative bonus, AC, max HP, passive Perception, XP). Use **Cloud table → Sync party** (with the Table Code + numeric code) to pull or update the entire group in one click, or paste `PJ1:` sheet codes manually. Includes **Download / Restore table backup (`.json`)**. When a player's XP reaches the next level, the page says so.
 2. **Encounter**: pick SRD monsters (CR 0 to 6, with their attacks), and see base XP, the group-size multiplier, adjusted XP, the difficulty (easy, medium, hard, deadly) against the group's XP thresholds, the XP each player earns and how much of the adventuring day it uses. Encounters can be saved and loaded. **Your own monsters**: a form (name, type, CR up to 10, AC, HP, hit dice, initiative, attacks as `Name | bonus | damage`, notes) for anything not on the list; they are saved in the browser and show up marked "custom".
 3. **Combat**: initiative tracker. Monsters roll their own initiative and get average or rolled HP; players type their roll. It tracks turns and rounds, damage, healing and temporary HP, conditions with a duration in rounds (they end at the end of that creature's turn), concentration saves, death saves, and a log. Ending a combat can add the XP to the players (option). Each monster attack has a **Roll** button: d20 + bonus (natural 20 doubles the damage dice, natural 1 misses), the damage with its type, and the monster's own conditions applied (poisoned, frightened, blinded, prone, restrained give disadvantage; invisible gives advantage). A one-shot advantage/disadvantage selector covers the rest. Shortcut: N = next turn, P = previous.
 4. **Campaign**: session journal; quests with XP, gold and loot; completing one splits the XP among the group and puts the gold and items in the group treasure (with a history). **Backup**: download everything as a JSON file and load it on another device (it asks before replacing).
@@ -62,10 +71,12 @@ Beginners get explanations (glossary, how a turn works, what each condition does
 | `index.html` | HTML, CSS, JavaScript | The character creator in one file: rules data (levels 1 to 6), UI, sheet, export |
 | `mesa/index.html` | HTML, CSS, JavaScript | DM tools: group, encounters, combat, campaign, improvising |
 | `mesa/pantalla.html` | HTML, CSS, JavaScript | Player screen that reads the DM's saved state |
-| `sw.js` | JavaScript | Service worker: pages network-first with offline fallback, icons and fonts cached |
+| `netlify/functions/characters.mjs` | JavaScript (ESM) | Serverless API using site-scoped Netlify Blobs: public list by Table Code; PIN-protected load, save, delete, DM sync, and bulk backup/restore |
+| `package.json` | JSON | Minimal manifest for `@netlify/blobs` |
+| `sw.js` | JavaScript | Service worker: pages network-first with offline fallback, icons and fonts cached, API routes bypassed |
 | `manifest.webmanifest`, `icons/` | JSON, PNG | Installable app (generated icons) |
 | `docs/Guia_de_uso.pdf`, `docs/User_guide.pdf` | PDF | User guide for players and DM (Spanish / English); the header link picks the one for the current language |
-| `netlify.toml` | TOML | Publish settings and security headers; `sw.js` is never cached |
+| `netlify.toml` | TOML | Publish settings, functions directory and security headers; `sw.js` is never cached |
 
 ## How to run
 

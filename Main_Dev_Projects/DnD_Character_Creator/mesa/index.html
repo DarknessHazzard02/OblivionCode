@@ -51,7 +51,7 @@ header a.back{color:#cfe3f2;font-weight:600;display:inline-flex;min-height:36px;
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn.warnb{border-color:var(--dead);color:var(--dead)}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-select,input[type=text],input[type=number],input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+select,input[type=text],input[type=password],input[type=number],input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
 .warn{background:var(--redbg);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:15px}
@@ -198,9 +198,10 @@ textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);bor
     </div>
     <div class="step">
       <h2 data-en="Cloud table (shared database)">Mesa en la nube (base de datos)</h2>
-      <p class="hint" data-en="Share a Table Code with your players (4 to 32 letters, numbers, - or _). When they save in step 9 of the character creator, tap “Sync party” to load or update everyone in one click. You can also download or restore a full database backup.">Comparte un Código de mesa con tus jugadores (4 a 32 letras, números, - o _). Cuando guarden en el paso 9 del creador, toca «Sincronizar grupo» para cargar o actualizar a todos en un clic. También puedes descargar o restaurar un respaldo completo de la base de datos.</p>
+      <p class="hint" data-en="Share a Table Code and a numeric code (4 to 8 digits) with your players. Anyone can view the list with the Table Code, but loading, syncing or backing up requires the numeric code.">Comparte un Código de mesa y un código numérico (4 a 8 dígitos) con tus jugadores. Cualquiera puede ver la lista con el Código de mesa, pero cargar, sincronizar o respaldar requiere el código numérico.</p>
       <div class="acts" style="margin-top:0;align-items:flex-end">
-        <label for="dmTblCode" style="display:grid;gap:4px;font-weight:600;font-size:14px;flex:1 1 200px"><span data-en="Table code">Código de mesa</span><input type="text" id="dmTblCode" maxlength="32" autocomplete="off" spellcheck="false" placeholder="icespire-1"></label>
+        <label for="dmTblCode" style="display:grid;gap:4px;font-weight:600;font-size:14px;flex:1 1 180px"><span data-en="Table code">Código de mesa</span><input type="text" id="dmTblCode" maxlength="32" autocomplete="off" spellcheck="false" placeholder="icespire-1"></label>
+        <label for="dmTblPin" style="display:grid;gap:4px;font-weight:600;font-size:14px;flex:0 1 170px"><span data-en="Numeric code (4-8 digits)">Código numérico (4-8 dígitos)</span><input type="password" id="dmTblPin" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="1234"></label>
         <button class="btn pri" data-act="tsync" data-en="Sync party">Sincronizar grupo</button>
       </div>
       <div class="acts">
@@ -1026,8 +1027,8 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-cf=amt]')){e.preventDefault();const li=e.target.closest('[data-cid]');li&&li.querySelector('[data-act=dmg]').click()}});
 
-// ---- Mesa en la nube (Netlify Blobs) + respaldo completo ----
-const TKEY='creador-pj-mesa',CLOUD_API='/.netlify/functions/characters',TBL_RE=/^[a-z0-9][a-z0-9_-]{3,31}$/;
+// ---- Mesa en la nube (Netlify Blobs) + código numérico + respaldo completo ----
+const TKEY='creador-pj-mesa',CLOUD_API='/.netlify/functions/characters',TBL_RE=/^[a-z0-9][a-z0-9_-]{3,31}$/,PIN_RE=/^\d{4,8}$/;
 function dmGetTableCode(){
   const raw=($('dmTblCode')?$('dmTblCode').value:'').trim().toLowerCase();
   if($('dmTblCode')&&$('dmTblCode').value!==raw)$('dmTblCode').value=raw;
@@ -1039,6 +1040,11 @@ function dmRequireTable(){
   if(!TBL_RE.test(code)){msgBox('dmTblMsg',t('Escribe un código de mesa válido (4 a 32 caracteres: letras, números, - o _).','Enter a valid table code (4 to 32 characters: letters, numbers, - or _).'),1);return ''}
   return code;
 }
+function dmRequirePin(){
+  const pin=($('dmTblPin')?$('dmTblPin').value:'').trim();
+  if(!PIN_RE.test(pin)){msgBox('dmTblMsg',t('Escribe el código numérico de la mesa (4 a 8 dígitos) para continuar.','Enter the table numeric code (4 to 8 digits) to continue.'),1);if($('dmTblPin'))$('dmTblPin').focus();return ''}
+  return pin;
+}
 async function dmCloudFetch(url,opts){
   const res=await fetch(url,opts);
   const ct=res.headers.get('content-type')||'';
@@ -1049,9 +1055,10 @@ async function dmCloudFetch(url,opts){
 }
 async function dmTableSync(){
   const table=dmRequireTable();if(!table)return;
+  const pin=dmRequirePin();if(!pin)return;
   msgBox('dmTblMsg',t('Sincronizando personajes de la mesa…','Syncing table characters…'));
   try{
-    const data=await dmCloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}`);
+    const data=await dmCloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}&full=1`,{headers:{'x-table-pin':pin}});
     const chars=Array.isArray(data.characters)?data.characters:[];
     if(!chars.length){msgBox('dmTblMsg',t(`Mesa «${table}»: todavía no hay personajes guardados.`,`Table “${table}”: no saved characters yet.`));return}
     const ok=[],partial=[],skipped=[];
@@ -1074,9 +1081,10 @@ async function dmTableSync(){
 }
 async function dmTableBackupExport(){
   const table=dmRequireTable();if(!table)return;
+  const pin=dmRequirePin();if(!pin)return;
   msgBox('dmTblMsg',t('Generando respaldo de la mesa…','Generating table backup…'));
   try{
-    const data=await dmCloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}`);
+    const data=await dmCloudFetch(`${CLOUD_API}?table=${encodeURIComponent(table)}&full=1`,{headers:{'x-table-pin':pin}});
     const chars=Array.isArray(data.characters)?data.characters:[];
     const dn=new Date(),p2=v=>String(v).padStart(2,'0'),dt=`${dn.getFullYear()}-${p2(dn.getMonth()+1)}-${p2(dn.getDate())}`;
     const blob=new Blob([JSON.stringify({app:'dnd-table-backup',v:1,table,at:dn.toISOString(),characters:chars},null,2)],{type:'application/json'});
@@ -1100,9 +1108,10 @@ function dmTableBackupRead(file){
 }
 async function dmTableBackupRestore(replace){
   const table=dmRequireTable();if(!table||!UI.tblPend)return;
+  const pin=dmRequirePin();if(!pin)return;
   msgBox('dmTblMsg',t('Restaurando respaldo en la mesa…','Restoring backup to the table…'));
   try{
-    const res=await dmCloudFetch(CLOUD_API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({table,characters:UI.tblPend.characters,replace})});
+    const res=await dmCloudFetch(CLOUD_API,{method:'PUT',headers:{'Content-Type':'application/json','x-table-pin':pin},body:JSON.stringify({table,pin,characters:UI.tblPend.characters,replace})});
     UI.tblPend=null;$('dmTblBMsg').innerHTML='';
     msgBox('dmTblMsg',t(`Restaurados ${res.restored} personaje(s) en la mesa «${table}».`,`Restored ${res.restored} character(s) to table “${table}”.`));
   }catch(err){msgBox('dmTblMsg',t('No se pudo restaurar: ','Could not restore: ')+esc(err.message),1)}
