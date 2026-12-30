@@ -36,12 +36,12 @@ This repo is my public portfolio: data and BI showcase projects, plus everything
 
 | Project | What it is | Stack |
 |---|---|---|
-| [S&OP KPI Dashboard](Main_Dev_Projects/SOP_KPI_Dashboard/) | OEE, schedule adherence and coverage with cross-filtering SVG charts, a paginated table, a safe CSV export and a visible degraded state. No libraries | HTML, CSS, JavaScript |
-| [S&OP Star Schema](Main_Dev_Projects/SOP_Star_Schema/) | Star schema with the same KPIs in SQL and DAX, verified end to end in SQLite | SQL, DAX, Python |
-| [Inventory Coverage ETL](Main_Dev_Projects/Inventory_Coverage_ETL/) | Days of coverage and projected shortage date per item, with a data-quality report that counts every dropped row | Python |
-| [freeCodeCamp React & D3](Main_Dev_Projects/FCC_React_D3_Projects/) | 10 front-end projects (calculator, drum machine, choropleth, treemap...) behind one runner page | React, D3 |
-| [Battleship](Main_Dev_Projects/Odin_Battleship/) | Battleship against a computer that hunts after a hit; game logic tested with `node:test` | JavaScript |
-| [Weather App](Main_Dev_Projects/Odin_Weather_App/) | City search and 5-day forecast from Open-Meteo (no API key), with loading and error states | JavaScript |
+| [S&OP KPI Dashboard](Main_Dev_Projects/BI_Data/SOP_KPI_Dashboard/) | OEE, schedule adherence and coverage with cross-filtering SVG charts, a paginated table, a safe CSV export and a visible degraded state. No libraries | HTML, CSS, JavaScript |
+| [S&OP Star Schema](Main_Dev_Projects/BI_Data/SOP_Star_Schema/) | Star schema with the same KPIs in SQL and DAX, verified end to end in SQLite | SQL, DAX, Python |
+| [Inventory Coverage ETL](Main_Dev_Projects/BI_Data/Inventory_Coverage_ETL/) | Days of coverage and projected shortage date per item, with a data-quality report that counts every dropped row | Python |
+| [freeCodeCamp React & D3](Main_Dev_Projects/FreeCodeCamp/FCC_React_D3_Projects/) | 10 front-end projects (calculator, drum machine, choropleth, treemap...) behind one runner page | React, D3 |
+| [Battleship](Main_Dev_Projects/Odin_Project/Odin_Battleship/) | Battleship against a computer that hunts after a hit; game logic tested with `node:test` | JavaScript |
+| [Weather App](Main_Dev_Projects/Odin_Project/Odin_Weather_App/) | City search and 5-day forecast from Open-Meteo (no API key), with loading and error states | JavaScript |
 
 ---
 
@@ -53,11 +53,11 @@ Counts are of the exercises and projects in this repo. They are not certificatio
 
 | Area | In this repo | Where |
 |---|---|---|
-| Responsive Web Design | 5 projects + Cat Photo App | `Main_Dev_Projects/` (Tribute, Survey, Product Landing, Technical Docs, Portfolio), `HTML/freecodecamp` |
+| Responsive Web Design | 5 projects + Cat Photo App | `Main_Dev_Projects/FreeCodeCamp/` (Tribute, Survey, Product Landing, Technical Docs, Portfolio), `HTML/freecodecamp` |
 | JavaScript Algorithms & Front End | 30 exercises and projects | `JavaScript/freecodecamp` |
-| Front End Libraries & Data Visualization | 10 projects | `Main_Dev_Projects/FCC_React_D3_Projects` |
+| Front End Libraries & Data Visualization | 10 projects | `Main_Dev_Projects/FreeCodeCamp/FCC_React_D3_Projects` |
 | Back End & APIs, QA, Security (Node) | included in the 30 above | `JavaScript/freecodecamp` |
-| Relational Database (Bash + SQL) | 7 SQL + 8 Bash exercises, 3 Bash + SQL projects | `SQL/`, `Bash/`, `Main_Dev_Projects/` |
+| Relational Database (Bash + SQL) | 7 SQL + 8 Bash exercises, 3 Bash + SQL projects | `SQL/`, `Bash/`, `Main_Dev_Projects/FreeCodeCamp/` |
 | Python (scientific computing, data analysis, ML) | 26 exercises and projects | `Python/freecodecamp` |
 | Other languages | C# (5), Java, TypeScript, DAX, Power Query, PowerShell, VBA, YAML, JSON | `<Language>/freecodecamp` |
 
@@ -65,8 +65,8 @@ Counts are of the exercises and projects in this repo. They are not certificatio
 
 | Path | In this repo | Where |
 |---|---|---|
-| Foundations | 6 projects: Recipes, Landing Page, Rock Paper Scissors, Etch-a-Sketch, Calculator, Sign-up Form | `HTML/odin_project`, `Main_Dev_Projects/Odin_*` |
-| Full Stack JavaScript | 6 projects: Library, Tic Tac Toe, Restaurant Page, Todo List, Weather App, Battleship; 5 CS exercises | `Main_Dev_Projects/Odin_*`, `JavaScript/odin_project` |
+| Foundations | 6 projects: Recipes, Landing Page, Rock Paper Scissors, Etch-a-Sketch, Calculator, Sign-up Form | `HTML/odin_project`, `Main_Dev_Projects/Odin_Project/` |
+| Full Stack JavaScript | 6 projects: Library, Tic Tac Toe, Restaurant Page, Todo List, Weather App, Battleship; 5 CS exercises | `Main_Dev_Projects/Odin_Project/`, `JavaScript/odin_project` |
 | Ruby | 4 basics, 5 CS exercises, 5 projects: Mastermind, Hangman, Event Manager, Connect Four, Chess | `Ruby/odin_project` (written without a Ruby install; each has a self-check or spec to run) |
 
 Odin projects that use a bundler or test framework in the original curriculum (webpack, Jest) are built here with native ES modules and `node:test`, so nothing needs installing.
@@ -77,9 +77,9 @@ Odin projects that use a bundler or test framework in the original curriculum (w
 
 ```text
 OblivionCode
-├── agents                ← AI agent setup: one independent folder per agent (see agents/README.md)
+├── agents                ← AI agent setup: shared skills in _comun/skills + per-agent overrides
 │   ├── claude, codex, copilot, gemini, chatgpt-gpt
-│   └── _comun            ← git lock, commit seals, guards and templates shared by all
+│   └── _comun            ← shared skills, git lock, commit seals, guards and templates
 ├── Dev_Coding            ← single-language exercises
 │   └── <Language>        (Bash, C#, CSS, DAX, HTML, Java, JavaScript, JSON, PowerQuery,
 │                          PowerShell, Python, Ruby, SQL, Typescript, VBA, YAML)
@@ -87,17 +87,18 @@ OblivionCode
 │       ├── odin_project     ← The Odin Project (only where there is content)
 │       ├── other_sources    ← other courses and personal scripts
 │       └── blank.<ext>      ← scratch file
-└── Main_Dev_Projects     ← anything that combines languages, one folder per project
-    ├── Inventory_Coverage_ETL, SOP_Star_Schema, SOP_KPI_Dashboard   ← data & BI showcase
-    ├── Odin_*                                                         ← The Odin Project web projects
-    ├── Bike_Rental_Shop, FCC_React_D3_Projects, Number_Guessing_Game, Periodic_Table,
-    │   Personal_Portfolio, Product_Landing_Page, Survey_Form,
-    │   Technical_Documentation_Page, Tribute_Page                      ← freeCodeCamp projects
-    ├── DnD_Character_Creator, Password_Generator_Suite               ← personal web tools (on Netlify)
-    └── Main_Proj_A, Main_Proj_B                                       ← placeholders for future projects
+├── Extensions_VSC        ← curated VS Code extension profiles (Work & Personal) + reset .cmd scripts
+└── Main_Dev_Projects     ← multi-file projects grouped by track
+    ├── BI_Data           ← Inventory_Coverage_ETL, SOP_Star_Schema, SOP_KPI_Dashboard
+    ├── Web_Tools         ← DnD_Character_Creator, Password_Generator_Suite (on Netlify)
+    ├── FreeCodeCamp      ← Bike_Rental_Shop, FCC_React_D3_Projects, Number_Guessing_Game,
+    │                        Periodic_Table, Personal_Portfolio, Product_Landing_Page,
+    │                        Survey_Form, Technical_Documentation_Page, Tribute_Page
+    ├── Odin_Project      ← Odin_Battleship .. Odin_Weather_App (11 projects)
+    └── Myself            ← personal cards and pages
 ```
 
-Every project folder (all but the two placeholders) has its own README with what it does and how to run it.
+Every project folder has its own README with what it does and how to run it.
 
 ---
 
@@ -105,7 +106,7 @@ Every project folder (all but the two placeholders) has its own README with what
 
 | Kind | How |
 |---|---|
-| Web pages and dashboards | From the repo root: `python -m http.server 8765 --bind 127.0.0.1`, then open `http://127.0.0.1:8765/Main_Dev_Projects/<Project>/` |
+| Web pages and dashboards | From the repo root: `python -m http.server 8765 --bind 127.0.0.1`, then open `http://127.0.0.1:8765/Main_Dev_Projects/<Group>/<Project>/` |
 | Python | `python <file>.py` (the BI projects use only the standard library; `pyarrow` is optional) |
 | Node exercises | `node <file>.js`; Battleship tests: `node --test` in its folder |
 | Ruby | `ruby <file>.rb` or `ruby <file>.rb --check`; specs: `rspec spec/<file>_spec.rb` from the project folder |

@@ -1,4 +1,4 @@
-# Made by: Hazzard
+﻿# Made by: Hazzard
 # Instala la configuración de Codex en la raíz del repo, copiando desde agents/codex/.
 # Lo instalado está en .gitignore: se edita en agents/codex/, nunca en la copia.
 param(
@@ -14,8 +14,8 @@ $Pares = @(
     @{ Origen = "AGENTS.md"; Destino = "AGENTS.md" }
 )
 
-# .agents\skills lo comparte con Gemini: se copia carpeta por carpeta, sin borrar las del otro
-Install-SharedSkills -Origen (Join-Path $Origen "skills") -Destino (Join-Path $Repo ".agents\skills") -Agente "codex" -Quitar:$Quitar
+# .agents\skills lo comparte con Gemini: se copia carpeta por carpeta (comunes + propias), sin borrar las del otro
+Install-SharedSkills -Origen @((Join-Path $PSScriptRoot "..\_comun\skills"), (Join-Path $Origen "skills")) -Destino (Join-Path $Repo ".agents\skills") -Agente "codex" -Quitar:$Quitar
 
 foreach ($p in $Pares) {
     $destino = Join-Path $Repo $p.Destino

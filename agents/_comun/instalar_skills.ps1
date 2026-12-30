@@ -1,4 +1,4 @@
-# Made by: Hazzard
+﻿# Made by: Hazzard
 # Copia las skills de un agente a una carpeta que comparten varios agentes (.agents\skills) sin pisar ni
 # borrar las de otro. Cada agente lleva su lista en .instalado-<agente>.txt: al reinstalar o quitar,
 # solo toca las carpetas de su lista que ningún otro agente reclama.
@@ -18,7 +18,7 @@ function Get-SkillHash([string]$Carpeta) {
 
 function Install-SharedSkills {
     param(
-        [Parameter(Mandatory)][string]$Origen,
+        [Parameter(Mandatory)][string[]]$Origen,
         [Parameter(Mandatory)][string]$Destino,
         [Parameter(Mandatory)][string]$Agente,
         [switch]$Quitar
@@ -47,7 +47,9 @@ function Install-SharedSkills {
         return
     }
     if (-not $hayManifiestos -and (Test-Path -LiteralPath $Destino)) {
-        $deOrigen = @(Get-ChildItem -LiteralPath $Origen -Directory | ForEach-Object { $_.Name })
+        $deOrigen = @($Origen | Where-Object { Test-Path -LiteralPath $_ } |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory } |
+            ForEach-Object { $_.Name } | Select-Object -Unique)
         $propias = @(Get-ChildItem -LiteralPath $Destino -Directory | Where-Object { $deOrigen -contains $_.Name } |
             ForEach-Object { $_.Name })
     }
@@ -72,20 +74,23 @@ function Install-SharedSkills {
     }
 
     # ===============================================
-    # Copiar carpeta por carpeta
+    # Copiar carpeta por carpeta (comunes primero, propias encima)
     # ===============================================
     New-Item -ItemType Directory -Force -Path $Destino | Out-Null
     $instaladas = @()
-    foreach ($carpeta in Get-ChildItem -LiteralPath $Origen -Directory) {
-        $dest = Join-Path $Destino $carpeta.Name
-        if (Test-Path -LiteralPath $dest) {
-            if (($ajenas -contains $carpeta.Name) -and ((Get-SkillHash $dest) -ne (Get-SkillHash $carpeta.FullName))) {
-                Write-Warning "$($carpeta.Name): otro agente la instalo con otro SKILL.md; queda la version de $Agente"
+    foreach ($fuente in $Origen) {
+        if (-not (Test-Path -LiteralPath $fuente)) { continue }
+        foreach ($carpeta in Get-ChildItem -LiteralPath $fuente -Directory) {
+            $dest = Join-Path $Destino $carpeta.Name
+            if (Test-Path -LiteralPath $dest) {
+                if (($ajenas -contains $carpeta.Name) -and ($instaladas -notcontains $carpeta.Name) -and ((Get-SkillHash $dest) -ne (Get-SkillHash $carpeta.FullName))) {
+                    Write-Warning "$($carpeta.Name): otro agente la instalo con otro SKILL.md; queda la version de $Agente"
+                }
+                Remove-Item -LiteralPath $dest -Recurse -Force
             }
-            Remove-Item -LiteralPath $dest -Recurse -Force
+            Copy-Item -LiteralPath $carpeta.FullName -Destination $dest -Recurse -Force
+            if ($instaladas -notcontains $carpeta.Name) { $instaladas += $carpeta.Name }
         }
-        Copy-Item -LiteralPath $carpeta.FullName -Destination $dest -Recurse -Force
-        $instaladas += $carpeta.Name
     }
     Set-Content -LiteralPath $manifiesto -Value $instaladas -Encoding utf8
     Write-Host "Instalado: $($instaladas.Count) skills de $Agente en $Destino"

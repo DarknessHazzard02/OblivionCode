@@ -1,4 +1,4 @@
-# Made by: Hazzard
+﻿# Made by: Hazzard
 # Instala la configuración de Gemini CLI / Antigravity en la raíz del repo, copiando desde agents/gemini/.
 # Lo instalado está en .gitignore: se edita en agents/gemini/, nunca en la copia.
 param(
@@ -17,8 +17,8 @@ $Pares = @(
     @{ Origen = "commands"; Destino = ".gemini\commands" }
 )
 
-# .agents\skills lo comparte con Codex: se copia carpeta por carpeta, sin borrar las del otro
-Install-SharedSkills -Origen (Join-Path $Origen "skills") -Destino (Join-Path $Repo ".agents\skills") -Agente "gemini" -Quitar:$Quitar
+# .agents\skills lo comparte con Codex: se copia carpeta por carpeta (comunes + propias), sin borrar las del otro
+Install-SharedSkills -Origen @((Join-Path $PSScriptRoot "..\_comun\skills"), (Join-Path $Origen "skills")) -Destino (Join-Path $Repo ".agents\skills") -Agente "gemini" -Quitar:$Quitar
 
 foreach ($p in $Pares) {
     $destino = Join-Path $Repo $p.Destino
