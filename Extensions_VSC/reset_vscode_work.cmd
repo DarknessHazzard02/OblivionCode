@@ -6,7 +6,6 @@ setlocal EnableExtensions EnableDelayedExpansion
 
 set "PROFILE=Work"
 set "EXT_FILE=%~dp0extensions_work.txt"
-set "TMP_INSTALLED=%TEMP%\vscode_ext_installed_%RANDOM%.txt"
 
 echo ============================================================
 echo   VS Code Extensions Reset - %PROFILE%
@@ -75,7 +74,9 @@ for /f "usebackq eol=# tokens=*" %%E in ("%EXT_FILE%") do (
 echo.
 
 echo [3/3] Verifying installed extensions...
-call code --list-extensions > "%TMP_INSTALLED%" 2>nul
+for /f "usebackq delims=" %%E in (`code --list-extensions 2^>nul`) do (
+    set "INST_%%E=1"
+)
 
 set "OK=0"
 set "MISSING=0"
@@ -83,17 +84,14 @@ set "MISSING_LIST="
 for /f "usebackq eol=# tokens=*" %%E in ("%EXT_FILE%") do (
     set "EXT_ID=%%E"
     if not "!EXT_ID!"=="" (
-        findstr /i /x /c:"!EXT_ID!" "%TMP_INSTALLED%" >nul 2>&1
-        if errorlevel 1 (
+        if defined INST_!EXT_ID! (
+            set /a OK+=1
+        ) else (
             set /a MISSING+=1
             set "MISSING_LIST=!MISSING_LIST! !EXT_ID!"
-        ) else (
-            set /a OK+=1
         )
     )
 )
-
-if exist "%TMP_INSTALLED%" del /f /q "%TMP_INSTALLED%" >nul 2>&1
 
 echo ============================================================
 echo   Done ^(%PROFILE%^): %OK% of %TOTAL% target extensions verified.
