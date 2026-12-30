@@ -1,0 +1,46 @@
+# Made by: Hazzard
+# VS Code Extensions — Work (31)
+# Install latest versions via reset_vscode_work.cmd
+
+# Python, PySpark & Jupyter (3 — python & jupyter auto-install bundled sub-extensions)
+ms-python.python
+charliermarsh.ruff
+ms-toolsai.jupyter
+
+# Data, Parquet, CSV & Excel (4)
+ms-toolsai.datawrangler
+dvirtz.parquet-viewer
+mechatroner.rainbow-csv
+grapecity.gc-excelviewer
+
+# Power BI, DAX & Power Query (2)
+jianfajun.dax-language
+powerquery.vscode-powerquery
+
+# Databases: SQL Server (3)
+ms-mssql.mssql
+ms-mssql.sql-database-projects-vscode
+ms-mssql.data-workspace-vscode
+
+# Web & Flask Templates (5)
+esbenp.prettier-vscode
+dbaeumer.vscode-eslint
+formulahendry.auto-rename-tag
+wholroyd.jinja
+humao.rest-client
+
+# Git, GitHub, Config & Productivity (14)
+DavidAnson.vscode-markdownlint
+redhat.vscode-yaml
+eamodio.gitlens
+GitHub.vscode-pull-request-github
+github.vscode-github-actions
+ms-vscode.powershell
+tamasfe.even-better-toml
+mikestead.dotenv
+aaron-bond.better-comments
+Gruntfuggly.todo-tree
+usernamehw.errorlens
+streetsidesoftware.code-spell-checker
+pkief.material-icon-theme
+johnpapa.vscode-peacock
